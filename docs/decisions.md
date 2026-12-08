@@ -11,10 +11,11 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D3 | Implémentation de la boucle de Kai (qui appelle les outils) | 🚪➡️ | ✅ [ADR 0004](adr/0004-boucle-de-kai-en-python.md) — option A |
 | D4 | Contrat d'une capacité | 🚪➡️ | ✅ [ADR 0005](adr/0005-contrat-des-capacites.md) |
 | D5 | Stockage des secrets | 🚪➡️ | ⏳ À trancher |
-| D6 | Interface de chat | 🚪↔️ | ⏳ À trancher |
+| D6 | Interface de chat | 🚪↔️ | ✅ [ADR 0006](adr/0006-outillage-et-structure-du-projet.md) — REPL terminal |
 | D7 | Découpage des capacités : par domaine ou par appareil | 🚪↔️ (tôt), 🚪➡️ (tard) | ⏳ Avant la 2ᵉ capacité |
 | D8 | Parler directement à un sous-agent (handoff) | 🚪↔️ | 🕒 Après le MVP |
 | D9+ | Mémoire long terme, permissions des actions, mode proactif, où tourne Kai | — | 🕒 Après le MVP |
+| D10 | Outillage & structure (uv, Python 3.14, ruff/pytest/mypy, `src/`) | 🚪↔️ | ✅ [ADR 0006](adr/0006-outillage-et-structure-du-projet.md) |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 

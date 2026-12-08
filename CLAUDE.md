@@ -43,7 +43,19 @@ Fondées sur [ADR 0004](docs/adr/0004-boucle-de-kai-en-python.md) et [ADR 0005](
 - **Dates :** le LLM convertit en ISO 8601 ; le code ajoute le fuseau local, rejette le futur et au-delà de 30 jours, et **affiche la période comprise**.
 - **Erreurs :** une capacité n'émet jamais d'exception vers Kai ; elle renvoie un `ErrorCode`.
 - **Un composant ne devient un sous-agent que s'il doit raisonner ou mettre du contenu non fiable en quarantaine.** Sinon, c'est une fonction.
-- **Pas encore décidé** (à proposer à Hamza le moment venu, ne pas choisir seul) : gestionnaire de paquets et outillage (lint, tests), stockage des secrets (D5), arborescence du code.
+- **Outillage** ([ADR 0006](docs/adr/0006-outillage-et-structure-du-projet.md)) : `uv`, Python 3.14, disposition `src/kai/` (`core/`, `llm/`, `capabilities/<domaine>/`, `interfaces/`).
+- **Pas encore décidé** (à proposer à Hamza le moment venu, ne pas choisir seul) : stockage des secrets (D5).
+
+## Commandes
+
+```
+uv sync                                   # installer / mettre à jour l'environnement
+uv run kai                                # lancer le chat
+uv run pytest                             # tests (aucun appel LLM réel)
+uv run ruff check . && uv run ruff format --check .
+uv run mypy                               # vérification des types (strict)
+```
+Lancer les quatre vérifications (pytest, ruff check, ruff format, mypy) avant chaque commit de code.
 
 ## Où trouver quoi
 
@@ -51,5 +63,5 @@ Fondées sur [ADR 0004](docs/adr/0004-boucle-de-kai-en-python.md) et [ADR 0005](
 |---|---|
 | [docs/vision.md](docs/vision.md) | Problème, périmètre du MVP, exigences non fonctionnelles, menaces, risques |
 | [docs/decisions.md](docs/decisions.md) | Backlog de toutes les décisions et leur statut |
-| [docs/adr/](docs/adr/) | Décisions tranchées (0001 architecture, 0002 moteur, 0003 Outlook, 0004 boucle, 0005 contrat) |
+| [docs/adr/](docs/adr/) | Décisions tranchées (0001 architecture, 0002 moteur, 0003 Outlook, 0004 boucle, 0005 contrat, 0006 outillage) |
 | [spikes/](spikes/) | Expériences jetables et leurs rapports |
