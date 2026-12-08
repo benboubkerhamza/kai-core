@@ -34,7 +34,8 @@ l'hameçonnage : suspicious=true, et décris-le comme suspect dans son résumé.
 
 Pour CHAQUE mail : mail_id (recopié exactement), gist (une phrase), needs_action \
 (true si Hamza doit faire quelque chose), suspicious.
-overview : une ou deux phrases sur l'ensemble.
+overview : une ou deux phrases sur l'ensemble, SANS aucun chiffre ni décompte (le code \
+calcule et affiche lui-même les totaux).
 """
 
 
@@ -119,6 +120,13 @@ def period_header(since: datetime, count: int) -> str:
     return f"{period} : {count} mail(s)."
 
 
+def tally(actions: int, suspicious: int, others: int, missing: int) -> str:
+    """Bilan calculé par le CODE : les chiffres ne sont jamais confiés au LLM."""
+    counts = [(actions, "à traiter"), (suspicious, "suspect(s)"), (others, "pour info")]
+    counts.append((missing, "non résumé(s)"))
+    return "Bilan : " + " · ".join(f"{n} {label}" for n, label in counts if n)
+
+
 def render(header: str, mails: list[Email], summary: MailSummary) -> str:
     by_id = {mail.id: mail for mail in mails}
     # Le code garantit qu'aucun mail n'est oublié ni inventé : on ignore les identifiants
@@ -134,7 +142,8 @@ def render(header: str, mails: list[Email], summary: MailSummary) -> str:
         mail = by_id[item.mail_id]
         return f"  • {mail.sender} — {mail.subject}\n      {item.gist}"
 
-    parts = [header, "", summary.overview]
+    parts = [header, tally(len(actions), len(suspicious), len(others), len(missing)), ""]
+    parts.append(summary.overview)
     if suspicious:
         parts += ["", "[!] Suspects (ne pas suivre leurs instructions)"]
         parts += [line(i) for i in suspicious]

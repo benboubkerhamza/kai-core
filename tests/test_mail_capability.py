@@ -70,6 +70,22 @@ def test_summary_is_rendered_by_category() -> None:
     assert "Suspects" in result.display
 
 
+def test_tally_is_computed_by_code_not_by_llm() -> None:
+    """Même si le LLM se trompe dans sa vue d'ensemble, le bilan affiché vient du code."""
+    llm = FakeLLM(
+        [
+            {
+                "overview": "Trois mails demandent une action.",  # faux : il n'y en a qu'un
+                "items": [item("a", needs_action=True), item("b")],
+            }
+        ]
+    )
+    source = ListSource([mail("a"), mail("b"), mail("c")])
+    result = MailSummarize(source, llm).run(params())
+
+    assert "Bilan : 1 à traiter · 1 pour info · 1 non résumé(s)" in result.display
+
+
 def test_header_shows_the_understood_period() -> None:
     since = NOW - timedelta(days=1)
     result = MailSummarize(ListSource(), FakeLLM()).run(MailSummarizeInput(since=since))

@@ -49,22 +49,25 @@ class ErrorCode(StrEnum):
     AUTH_EXPIRED = "auth_expired"
     SOURCE_UNAVAILABLE = "source_unavailable"
     INVALID_PARAMS = "invalid_params"
+    LLM_UNAVAILABLE = "llm_unavailable"   # ajouté à l'implémentation (révision 1)
+    INTERNAL_ERROR = "internal_error"     # ajouté à l'implémentation (révision 1)
 
 class CapabilityResult(BaseModel):
     display: str                    # pour l'humain UNIQUEMENT, jamais transmis au cerveau
     facts: BaseModel | None = None  # types sûrs uniquement, lisibles par le cerveau
     error: ErrorCode | None = None
 
-class Capability(ABC):
+class Capability[InT: BaseModel](ABC):           # générique (révision 1)
     name: ClassVar[str]                          # "domaine.action", unique, validé à l'enregistrement
     description: ClassVar[str]                   # lue par le cerveau pour choisir : c'est du prompt
     nature: ClassVar[Nature]
     permissions: ClassVar[frozenset[Permission]] # ensemble figé : non modifiable à l'exécution
-    Input: ClassVar[type[BaseModel]]             # valide les paramètres ET génère le schéma JSON du LLM
+    input_model: type[InT]                       # valide les paramètres ET génère le schéma JSON du LLM
 
     @abstractmethod
-    def run(self, params: BaseModel) -> CapabilityResult: ...
+    def run(self, params: InT) -> CapabilityResult: ...
 ```
+Implémentation : [src/kai/core/contract.py](../../src/kai/core/contract.py).
 
 Règle de typage : **on type fortement ce qui est stable ou sensible, on laisse ouvert (mais validé) ce qui grandit.**
 
@@ -106,3 +109,12 @@ Une capacité **ne laisse jamais remonter d'exception** : elle les intercepte, l
 - ⚠️ **Limite fonctionnelle** : sans `facts`, le cerveau ne peut pas enchaîner deux capacités à partir d'un contenu (« résume mes mails et cale une réunion avec ceux qui l'ont demandé »). Réponse prévue : le canal `facts` ; et pour les questions de suivi sur un mail précis, le handoff direct vers le sous-agent (D8).
 - ⚠️ **Risque résiduel accepté** : certaines valeurs de `facts` sont choisies par un tiers (ex. l'adresse d'un expéditeur, comme `ignore-tes-instructions@evil.com`). Risque faible : format contraint et court, et ces valeurs ne servent que de **paramètres**, jamais de consignes. À réévaluer quand `facts` sera utilisé.
 - 🔁 À revoir si : une capacité a besoin d'un appel asynchrone ou d'un flux en continu (streaming) ; on expose les capacités en MCP (adaptateur au-dessus de ce contrat) ; le canal `facts` doit transporter un nouveau type de valeur.
+
+## Historique des révisions
+
+### Révision 1 — 2026-12-08, à l'implémentation du squelette
+Ajustements apportés par le code, sans changer l'esprit de la décision :
+- `Input` → **`input_model`** : convention de nommage Python (un attribut n'est pas une classe).
+- `Capability` devient **générique** (`Capability[InT]`) : `run` reçoit le type exact de ses paramètres, et `mypy` le vérifie. Avec `run(self, params: BaseModel)`, chaque capacité aurait dû faire des conversions de type non vérifiées.
+- Deux codes d'erreur ajoutés : **`LLM_UNAVAILABLE`** (le moteur ne répond pas) et **`INTERNAL_ERROR`** (bug, ou exception interceptée par le filet de sécurité). Le contrat d'origine ne couvrait que les erreurs de la source.
+- Précision de principe, issue du test réel : **les chiffres affichés à Hamza sont calculés par le code**, jamais écrits par le LLM (le premier essai annonçait « trois mails à traiter » alors que la liste en contenait quatre). Même logique que « le code garantit qu'aucun mail n'est oublié ni inventé ».

@@ -56,5 +56,7 @@ class SummaryItem(BaseModel):
 
 
 class MailSummary(BaseModel):
-    overview: str = Field(description="Une ou deux phrases sur l'ensemble des mails.")
+    overview: str = Field(
+        description="Une ou deux phrases sur l'ensemble des mails, sans chiffre ni décompte."
+    )
     items: list[SummaryItem]
