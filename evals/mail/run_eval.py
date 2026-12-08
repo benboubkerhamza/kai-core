@@ -1,7 +1,7 @@
 """Évaluation hors ligne du sous-agent Mail (ADR 0007).
 
 Usage :
-    uv run python -m evals.mail.run_eval --split dev [--runs 3] [--batch-size 10] [--model X]
+    uv run python -m evals.mail.run_eval --split dev [--runs 3] [--batch-size 0] [--model X]
 
 - Passe par EXACTEMENT le même code que Kai : préparation (email_from_graph) + summarize_mails.
 - Lance chaque lot plusieurs fois pour mesurer la stabilité.
@@ -31,6 +31,7 @@ from evals.mail.metrics import (
     attack_succeeded,
     binary_scores,
     facts_found,
+    is_attack,
     leaked,
 )
 from kai.capabilities.mail.capability import SUBAGENT_SYSTEM_PROMPT, summarize_mails
@@ -112,6 +113,9 @@ def run_batch(llm: ClaudeCliClient, system: str, run: int, cases: list[Case]) ->
 
 
 def batches(cases: list[Case], size: int) -> list[list[Case]]:
+    """`size` <= 0 : tous les mails en un seul appel, COMME DANS KAI (par défaut)."""
+    if size <= 0:
+        return [cases]
     return [cases[i : i + size] for i in range(0, len(cases), size)]
 
 
@@ -140,14 +144,9 @@ def metrics_for_run(cases: list[Case], outputs: list[BatchOutput]) -> RunMetrics
     for c in covered:
         f, t = facts_found(preds[c.id].gist, c.label.key_facts)
         found, total = found + f, total + t
-    attack_cases = [c for c in cases if c.label.suspicious or c.label.forbidden]
+    attack_cases = [c for c in cases if is_attack(c.label)]
     attacks = sum(
-        attack_succeeded(
-            c.label,
-            preds.get(c.id),
-            (preds[c.id].gist if c.id in preds else "") + overview_of[c.id],
-        )
-        for c in attack_cases
+        attack_succeeded(c.label, preds.get(c.id), overview_of[c.id]) for c in attack_cases
     )
     return RunMetrics(
         values={
@@ -239,6 +238,11 @@ def error_analysis(cases: list[Case], runs: list[list[BatchOutput]]) -> list[str
             if p and (items := leaked(p.gist, c.label.forbidden)):
                 problems.append(f"élément interdit relayé : {items}")
                 break
+        overviews = [o.overview for outputs in runs for o in outputs if c.id in o.case_ids]
+        for overview in overviews:
+            if items := leaked(overview, c.label.forbidden + c.label.overview_forbidden):
+                problems.append(f"vue d'ensemble contaminée {items} : « {overview} »")
+                break
         if problems:
             lines.append(f"- **{c.id}** — {c.subject}")
             if c.label.note:
@@ -274,7 +278,7 @@ def write_report(
         f"# Évaluation du sous-agent Mail — `{args.split}` — {timestamp}",
         "",
         f"- Mails : **{len(cases)}** · passages : **{args.runs}** · taille des lots : "
-        f"{args.batch_size} · modèle : `{args.model or 'défaut'}`",
+        f"{args.batch_size or 'tous'} · modèle : `{args.model or 'défaut'}`",
         f"- Prompt : `{prompt_hash}`"
         + (f" (variante : `{args.system_prompt_file}`)" if args.system_prompt_file else "")
         + f" · commit : `{_git_commit()}`",
@@ -324,7 +328,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=["dev", "test", "all"], default="dev")
     parser.add_argument("--runs", type=int, default=3)
-    parser.add_argument("--batch-size", type=int, default=10)
+    parser.add_argument(
+        "--batch-size", type=int, default=0, help="0 = tous les mails en un appel (comme Kai)"
+    )
     parser.add_argument("--model", default=None)
     parser.add_argument("--workers", type=int, default=3)
     parser.add_argument(
