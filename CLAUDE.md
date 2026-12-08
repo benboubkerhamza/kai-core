@@ -1,0 +1,55 @@
+# Kai — Knowledge Adaptive Intelligence
+
+Agent personnel d'Hamza : un agent principal (Kai) avec qui il discute et qui appelle des **capacités** (Mail, Agenda, Santé, TV…). MVP : chat dans le terminal → Kai → capacité Mail (sous-agent) qui résume une boîte Outlook de **test**.
+
+## Mode de travail
+
+L'objectif d'Hamza est **d'apprendre à penser comme un AI engineer** (cadrage, décisions, architecture). Écrire le code n'est pas l'objectif : Claude code, Hamza relit et décide.
+
+- **Hamza tranche toutes les décisions importantes.** Pour chacune : 2–3 options, leurs compromis, une recommandation argumentée. Ne jamais décider à sa place.
+- **Expliquer le pourquoi** des choix, nommer les patterns et principes utilisés (ex. « dual LLM », « porte à sens unique »).
+- **Challenger Hamza** quand il a tort, en l'expliquant. Il le demande explicitement.
+- **Vérifier avant de décider** : une hypothèse incertaine passe par un spike (`spikes/`) avant de devenir un ADR.
+- **Git :** commiter **sans demander** aux moments stratégiques (après un ADR, un spike, une étape qui fonctionne), puis le signaler à Hamza (hash + message). Vérifier `git status` avant chaque commit. **Ne jamais pousser (`git push`) sans son accord explicite**, demandé à chaque fois.
+- Répondre en français.
+
+### Processus de décision
+1. Ajouter la question à [docs/decisions.md](docs/decisions.md) avec type de porte, options, compromis, recommandation.
+2. Hamza tranche.
+3. Écrire l'ADR dans [docs/adr/](docs/adr/) (modèle : `0000-template.md`), avec la section « À revoir si ».
+4. Mettre à jour le statut dans `decisions.md` ; ne jamais effacer l'historique d'une décision rouverte.
+
+Nouvelle information → se demander : change-t-elle la **vision** ? une **décision prise** ? crée-t-elle une **nouvelle décision** ?
+
+## Règles de sécurité — non négociables
+
+Fondées sur [ADR 0004](docs/adr/0004-boucle-de-kai-en-python.md) et [ADR 0005](docs/adr/0005-contrat-des-capacites.md).
+
+1. **Le LLM n'a aucun outil.** `claude -p` est toujours appelé avec `--tools ""` et `--strict-mcp-config`, dans un dossier vide. Il produit une décision JSON ; **le code valide (forme + sens) puis exécute**.
+2. **Le cerveau de Kai ne reçoit jamais de contenu non fiable** : ni contenu de mail, ni `CapabilityResult.display`, ni message d'erreur externe, ni texte libre dérivé d'une source. Seulement : traces rédigées par le code, `ErrorCode`, et `facts` aux types sûrs (`int`, `bool`, enums, adresses e-mail validées).
+3. **`display` est affiché par le code directement à l'utilisateur.** Pas de reformulation par le cerveau.
+4. **Moindre privilège** : chaque capacité déclare ses `permissions` ; scope Graph `Mail.Read` uniquement. Toute future capacité d'écriture exige une confirmation d'Hamza.
+5. **Données de test uniquement** tant que le moteur passe par l'abonnement Claude Enterprise d'Accenture ([ADR 0002](docs/adr/0002-moteur-llm-claude-code-headless.md)). Ne jamais brancher la vraie boîte mail d'Hamza.
+6. **Aucun secret dans le code ni dans git** (jetons, identifiants, `.env`). Vérifier le `.gitignore` avant d'ajouter un fichier sensible.
+7. **Les logs ne contiennent pas de contenu de mail en clair.**
+
+## Architecture & conventions de code
+
+- **Python**, exécution locale sous Windows.
+- **Moteur LLM** derrière une interface `LLMClient` : aucun code n'appelle `claude` directement en dehors de son implémentation. Réglages validés : voir [spikes/claude_headless/README.md](spikes/claude_headless/README.md).
+- **Capacité** = une classe `Capability` (contrat : [ADR 0005](docs/adr/0005-contrat-des-capacites.md)) enregistrée auprès de Kai. **Ajouter une capacité ne doit jamais modifier le cœur.**
+- **Pydantic** pour tout modèle d'entrée/sortie ; les schémas JSON passés au LLM sont **générés** depuis ces modèles, jamais écrits à la main. La liste des capacités présentée au LLM est **fermée** (`enum` générée depuis le registre).
+- **Typage :** enums pour ce qui est stable ou sensible (`Nature`, `Permission`, `ErrorCode`) ; `str` validé pour ce qui grandit (noms de capacités, format `domaine.action`).
+- **Dates :** le LLM convertit en ISO 8601 ; le code ajoute le fuseau local, rejette le futur et au-delà de 30 jours, et **affiche la période comprise**.
+- **Erreurs :** une capacité n'émet jamais d'exception vers Kai ; elle renvoie un `ErrorCode`.
+- **Un composant ne devient un sous-agent que s'il doit raisonner ou mettre du contenu non fiable en quarantaine.** Sinon, c'est une fonction.
+- **Pas encore décidé** (à proposer à Hamza le moment venu, ne pas choisir seul) : gestionnaire de paquets et outillage (lint, tests), stockage des secrets (D5), arborescence du code.
+
+## Où trouver quoi
+
+| Fichier | Contenu |
+|---|---|
+| [docs/vision.md](docs/vision.md) | Problème, périmètre du MVP, exigences non fonctionnelles, menaces, risques |
+| [docs/decisions.md](docs/decisions.md) | Backlog de toutes les décisions et leur statut |
+| [docs/adr/](docs/adr/) | Décisions tranchées (0001 architecture, 0002 moteur, 0003 Outlook, 0004 boucle, 0005 contrat) |
+| [spikes/](spikes/) | Expériences jetables et leurs rapports |
