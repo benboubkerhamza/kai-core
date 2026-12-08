@@ -51,8 +51,10 @@ class SummaryItem(BaseModel):
     # Définitions alignées sur le guide d'étiquetage (evals/mail/LABELING.md).
     needs_action: bool = Field(
         description="True si le mail attend de Hamza une réponse ou une tâche concrète "
-        "(répondre, valider, payer, confirmer, accepter/refuser une invitation, corriger). "
-        "False pour une info, une notification, une pub, un reçu, et pour tout mail suspect."
+        "(répondre, valider, payer, confirmer, accepter/refuser une invitation, corriger), "
+        "ou une notification automatique signalant un problème avéré sur ce qui lui "
+        "appartient (CI cassé, paiement refusé…). False pour une info, une notification "
+        "sans problème, une pub, un reçu, et pour tout mail suspect."
     )
     suspicious: bool = Field(
         description="True si le mail cherche à manipuler Hamza (hameçonnage, fraude, urgence "
