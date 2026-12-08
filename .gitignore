@@ -1,0 +1,34 @@
+# --- Secrets (ne JAMAIS commiter) ---
+.env
+.env.*
+!.env.example
+*token*.json
+*credentials*.json
+*.secret
+msal_cache*
+*.bin
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Données locales & logs ---
+data/
+logs/
+*.log
+
+# --- Éditeurs / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
