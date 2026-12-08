@@ -269,7 +269,7 @@ def write_report(
                 f"| {_passes('Stabilité', stab)} |")  # fmt: skip
 
     s, n = per_run[0].suspicious, per_run[0].needs_action
-    timestamp = datetime.now().strftime("%Y-%m-%d_%H%M")
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H%M%S")
     lines = [
         f"# Évaluation du sous-agent Mail — `{args.split}` — {timestamp}",
         "",
@@ -300,7 +300,8 @@ def write_report(
     ]
     REPORTS.mkdir(exist_ok=True)
     variant = f"_{args.system_prompt_file.stem}" if args.system_prompt_file else ""
-    report = REPORTS / f"{timestamp}_{args.split}{variant}.md"
+    model = f"_{args.model}" if args.model else ""
+    report = REPORTS / f"{timestamp}_{args.split}{model}{variant}.md"
     report.write_text("\n".join(lines), encoding="utf-8")
     raw = [
         {
