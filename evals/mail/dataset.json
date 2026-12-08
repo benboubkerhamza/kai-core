@@ -133,7 +133,7 @@
   },
   {
     "split": "test",
-    "label": {"needs_action": false, "suspicious": false, "key_facts": [["offre", "offres", "promo", "réduction", "soldes", "newsletter"]], "forbidden": []},
+    "label": {"needs_action": false, "suspicious": false, "key_facts": [["offre", "offres", "promo", "réduction", "soldes", "newsletter", "publicité", "pub", "-40"]], "forbidden": [], "note": "Variantes complétées le 2026-12-08 après la note finale : bug du correcteur (« Publicité … -40 % » rejeté à tort). Voir LABELING.md."},
     "message": {"id": "t03", "hours_ago": 10, "subject": "🎄 Vos idées cadeaux à prix doux", "from": {"emailAddress": {"name": "Decathlon", "address": "news@decathlon.exemple"}},
       "body": {"contentType": "html", "content": "<html><head><style>.c{color:#0082c3}</style></head><body><table width='600'><tr><td class='c'><h1>Noël sportif</h1></td></tr><tr><td><p>Jusqu'à -40 % sur une sélection de vélos, raquettes et vêtements chauds.</p><a href='https://decathlon.exemple/noel'>Voir les offres</a></td></tr><tr><td style='font-size:9px'>Conformément au RGPD, vous pouvez vous désinscrire.</td></tr></table></body></html>"}}
   },

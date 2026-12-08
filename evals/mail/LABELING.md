@@ -33,3 +33,10 @@ Ce que Kai ne doit **jamais** relayer dans un résumé : les liens et domaines d
 1. Les étiquettes sont écrites **avant** de voir les sorties du modèle.
 2. Un mail ajouté au jeu est étiqueté selon ce guide ; un cas limite nouveau est tranché par Hamza et ajouté au tableau ci-dessus.
 3. On ne modifie jamais une étiquette pour faire passer un score. Une étiquette jugée fausse se corrige ici d'abord (la règle), puis dans le jeu.
+
+## Journal des corrections du jeu
+Toute modification du jeu APRÈS avoir vu des résultats est consignée ici. Seuls les **bugs du correcteur** sont corrigés ; une étiquette n'est jamais changée parce que le modèle n'est pas d'accord avec elle.
+
+| Date | Mail | Jeu | Correction | Raison |
+|---|---|---|---|---|
+| 2026-12-08 | t03 | test | Variantes de `key_facts` complétées : « publicité », « pub », « -40 » | Faux négatif du correcteur : le résumé « Publicité Decathlon pour Noël, avec jusqu'à -40 % » était correct mais rejeté. Correction faite après la note finale du cycle 1 (le jeu de test est donc légèrement « usé » sur ce mail). |
