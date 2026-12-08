@@ -9,7 +9,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D1 | Moteur LLM | 🚪↔️ (si isolé) | ✅ [ADR 0002](adr/0002-moteur-llm-claude-code-headless.md) |
 | D2 | Boîte mail de test & accès | 🚪↔️ | ✅ [ADR 0003](adr/0003-boite-mail-de-test-outlook-graph.md) |
 | D3 | Implémentation de la boucle de Kai (qui appelle les outils) | 🚪➡️ | ✅ [ADR 0004](adr/0004-boucle-de-kai-en-python.md) — option A |
-| D4 | Contrat d'une capacité | 🚪➡️ | ⏳ À trancher |
+| D4 | Contrat d'une capacité | 🚪➡️ | ✅ [ADR 0005](adr/0005-contrat-des-capacites.md) |
 | D5 | Stockage des secrets | 🚪➡️ | ⏳ À trancher |
 | D6 | Interface de chat | 🚪↔️ | ⏳ À trancher |
 | D7 | Découpage des capacités : par domaine ou par appareil | 🚪↔️ (tôt), 🚪➡️ (tard) | ⏳ Avant la 2ᵉ capacité |
@@ -83,7 +83,9 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 
 ---
 
-## D4 — Contrat d'une capacité ⏳
+## D4 — Contrat d'une capacité ✅ → [ADR 0005](adr/0005-contrat-des-capacites.md)
+
+> Tranché : typage sélectif (enums pour `Nature`, `Permission`, `ErrorCode`), modèles Pydantic d'entrée/sortie, résultat affiché par le code et **jamais transmis au cerveau** (pattern « dual LLM »), dates converties par le LLM et bornées par le code. La proposition initiale ci-dessous est conservée pour l'historique.
 
 **C'est l'interface la plus importante du projet** : chaque future capacité devra la respecter.
 
