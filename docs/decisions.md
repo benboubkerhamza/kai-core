@@ -16,6 +16,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D8 | Parler directement à un sous-agent (handoff) | 🚪↔️ | 🕒 Après le MVP |
 | D9+ | Mémoire long terme, permissions des actions, mode proactif, où tourne Kai | — | 🕒 Après le MVP |
 | D10 | Outillage & structure (uv, Python 3.14, ruff/pytest/mypy, `src/`) | 🚪↔️ | ✅ [ADR 0006](adr/0006-outillage-et-structure-du-projet.md) |
+| D11 | Stratégie d'évaluation | 🚪↔️ (à décider tôt) | ✅ [ADR 0007](adr/0007-strategie-d-evaluation.md) — jeu hybride ; seuils à confirmer |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 

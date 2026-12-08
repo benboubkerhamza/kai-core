@@ -57,6 +57,16 @@ uv run mypy                               # vérification des types (strict)
 ```
 Lancer les quatre vérifications (pytest, ruff check, ruff format, mypy) avant chaque commit de code.
 
+### Évaluation ([ADR 0007](docs/adr/0007-strategie-d-evaluation.md))
+```
+uv run python -m evals.mail.run_eval --split dev                  # vrai LLM, consomme du quota
+uv run python -m evals.mail.run_eval --split dev --system-prompt-file evals/mail/prompts/X.txt
+```
+- Tout changement du prompt du sous-agent, du modèle ou de la préparation des mails se juge **par une évaluation `dev`** avant/après, pas par une impression.
+- **`--split test` uniquement pour une note finale**, jamais pendant la mise au point.
+- Un score parfait est suspect : vérifier que l'évaluation sait détecter un système dégradé (ablation).
+- Les étiquettes du jeu sont validées par Hamza ; ne pas les modifier pour faire passer un score.
+
 ## Où trouver quoi
 
 | Fichier | Contenu |

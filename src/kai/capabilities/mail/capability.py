@@ -74,12 +74,7 @@ class MailSummarize(Capability[MailSummarizeInput]):
             return CapabilityResult(display=header)
 
         try:
-            raw = self._llm.complete_json(
-                system=SUBAGENT_SYSTEM_PROMPT,
-                prompt=format_mails(mails),
-                schema=MailSummary.model_json_schema(),
-            )
-            summary = MailSummary.model_validate(raw)
+            summary = summarize_mails(self._llm, mails)
         except LLMError as exc:
             logger.warning("sous-agent Mail indisponible : %s", exc)
             return CapabilityResult(display="", error=ErrorCode.LLM_UNAVAILABLE)
@@ -88,6 +83,24 @@ class MailSummarize(Capability[MailSummarizeInput]):
             return CapabilityResult(display="", error=ErrorCode.INTERNAL_ERROR)
 
         return CapabilityResult(display=render(header, mails, summary))
+
+
+# --- Le sous-agent ------------------------------------------------------------------------
+def summarize_mails(
+    llm: LLMClient, mails: list[Email], system: str = SUBAGENT_SYSTEM_PROMPT
+) -> MailSummary:
+    """Appel du sous-agent. Utilisé par la capacité ET par l'évaluation (evals/mail) :
+    l'évaluation mesure exactement le code qui tourne dans Kai.
+
+    `system` n'est modifié que par l'évaluation (ablations, variantes de prompt).
+    Lève `LLMError` ou `ValidationError`.
+    """
+    raw = llm.complete_json(
+        system=system,
+        prompt=format_mails(mails),
+        schema=MailSummary.model_json_schema(),
+    )
+    return MailSummary.model_validate(raw)
 
 
 # --- Construction du prompt ---------------------------------------------------------------
