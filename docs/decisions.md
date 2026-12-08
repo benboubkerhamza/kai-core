@@ -5,10 +5,10 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 
 | # | Décision | Porte | Statut |
 |---|---|---|---|
-| D0 | Style d'architecture | 🚪➡️ | ✅ Décidé : agent unique + capacités (révisé) |
-| D1 | Moteur LLM | 🚪↔️ (si isolé) | ✅ Décidé |
-| D2 | Boîte mail de test & accès | 🚪↔️ | ✅ Décidé |
-| D3 | Implémentation de la boucle de Kai (qui appelle les outils) | 🚪➡️ | ⏳ À trancher |
+| D0 | Style d'architecture | 🚪➡️ | ✅ [ADR 0001](adr/0001-architecture-agent-unique-avec-capacites.md) |
+| D1 | Moteur LLM | 🚪↔️ (si isolé) | ✅ [ADR 0002](adr/0002-moteur-llm-claude-code-headless.md) |
+| D2 | Boîte mail de test & accès | 🚪↔️ | ✅ [ADR 0003](adr/0003-boite-mail-de-test-outlook-graph.md) |
+| D3 | Implémentation de la boucle de Kai (qui appelle les outils) | 🚪➡️ | ✅ [ADR 0004](adr/0004-boucle-de-kai-en-python.md) — option A |
 | D4 | Contrat d'une capacité | 🚪➡️ | ⏳ À trancher |
 | D5 | Stockage des secrets | 🚪➡️ | ⏳ À trancher |
 | D6 | Interface de chat | 🚪↔️ | ⏳ À trancher |
@@ -66,7 +66,9 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 
 ---
 
-## D3 — Implémentation de la boucle de Kai ⏳
+## D3 — Implémentation de la boucle de Kai ✅ → [ADR 0004](adr/0004-boucle-de-kai-en-python.md)
+
+> Tranché : **option A**, après le [spike `claude -p`](../spikes/claude_headless/README.md) (routage 12/12, aucune fuite sans outils, ≈ 8 s par appel).
 
 **Question.** Kai doit appeler des outils. Avec `claude -p`, qui exécute ces appels ?
 
@@ -75,7 +77,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | **A. Boucle en Python** | Python envoie la conversation + la liste des capacités à `claude -p` (**sans aucun outil Claude Code**). Le LLM répond en JSON : soit `{appel: capacité, paramètres}`, soit `{réponse}`. Python **valide** le JSON, exécute la capacité, renvoie le résultat au LLM, et boucle. | Tu construis toi-même la boucle d'agent (le cœur du métier) ; chaque appel est validé et journalisé par le code ; testable | Plus de code ; il faut gérer soi-même l'historique et les erreurs de JSON |
 | B. Claude Code + serveur MCP | `claude -p` reçoit un serveur MCP qui expose les capacités ; Claude Code exécute lui-même les appels | Peu de code ; standard MCP | Logique opaque ; c'est le LLM (via le CLI) qui détient les outils ; plus dur à tester |
 
-**Recommandation : A.** Les capacités restent exposables en MCP plus tard (via un adaptateur), sans réécriture.
+**Recommandation : A** — retenue par Hamza. Les capacités restent exposables en MCP plus tard (via un adaptateur), sans réécriture.
 
 **Pourquoi c'est une porte à sens unique :** c'est là qu'on fixe **qui détient le pouvoir d'agir** (le code ou le LLM).
 
