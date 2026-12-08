@@ -1,0 +1,43 @@
+[project]
+name = "kai"
+version = "0.1.0"
+description = "Kai — Knowledge Adaptive Intelligence : agent personnel avec capacités"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "pydantic>=2.12",
+]
+
+[project.scripts]
+kai = "kai.interfaces.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+# --- Qualité (ADR 0006) -----------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+extend-exclude = ["docs", "spikes"]   # docs : blocs de code illustratifs ; spikes : code jetable
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]          # assert est normal dans les tests
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

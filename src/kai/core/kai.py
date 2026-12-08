@@ -1,0 +1,205 @@
+"""La boucle de Kai (ADR 0004, 0005) : le cerveau décide, le code valide et exécute.
+
+Distinction clé :
+- le PROGRAMME Kai (cette classe) : historique, validation, exécution, affichage ;
+- le CERVEAU de Kai (l'appel LLM) : ne fait que produire une décision JSON.
+
+Invariant de sécurité : le cerveau ne reçoit JAMAIS `CapabilityResult.display`, ni aucun
+contenu dérivé d'une source non fiable. Il ne voit que les messages d'Hamza, ses propres
+réponses, et des traces rédigées par le code.
+"""
+
+import json
+import logging
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import datetime
+from enum import StrEnum
+from typing import Any
+
+from pydantic import ValidationError
+
+from kai.core.contract import Capability, CapabilityResult, ErrorCode
+from kai.core.decision import Action, Decision, decision_schema
+from kai.core.registry import CapabilityRegistry
+from kai.llm.base import LLMClient, LLMError
+
+logger = logging.getLogger(__name__)
+
+ERROR_MESSAGES: dict[ErrorCode, str] = {
+    ErrorCode.AUTH_EXPIRED: "Ma connexion à ce service a expiré : il faut te reconnecter.",
+    ErrorCode.SOURCE_UNAVAILABLE: "Le service est injoignable pour le moment. Réessaie plus tard.",
+    ErrorCode.INVALID_PARAMS: "Je n'ai pas réussi à interpréter ta demande (paramètres invalides). "
+    "Peux-tu la reformuler, par exemple avec une date plus précise ?",
+    ErrorCode.LLM_UNAVAILABLE: "Je n'arrive pas à réfléchir pour le moment (moteur LLM "
+    "indisponible). Réessaie dans un instant.",
+    ErrorCode.INTERNAL_ERROR: "Une erreur interne s'est produite. "
+    "Elle est consignée dans les logs.",
+}
+
+
+class Role(StrEnum):
+    USER = "Hamza"
+    KAI = "Kai"
+    TRACE = "Système"
+
+
+@dataclass(frozen=True)
+class Turn:
+    role: Role
+    text: str
+
+
+@dataclass(frozen=True)
+class Reply:
+    """Ce que l'interface affiche à Hamza."""
+
+    text: str
+    capability: str | None = None
+    error: ErrorCode | None = None
+
+
+def _local_now() -> datetime:
+    return datetime.now().astimezone()
+
+
+class Kai:
+    def __init__(
+        self,
+        llm: LLMClient,
+        registry: CapabilityRegistry,
+        *,
+        max_history: int = 20,
+        clock: Callable[[], datetime] = _local_now,
+    ) -> None:
+        self._llm = llm
+        self._registry = registry
+        self._max_history = max_history
+        self._clock = clock
+        self._history: list[Turn] = []
+
+    @property
+    def history(self) -> tuple[Turn, ...]:
+        return tuple(self._history)
+
+    # --- Boucle -------------------------------------------------------------------------
+    def handle(self, message: str) -> Reply:
+        self._remember(Role.USER, message)
+
+        # Étapes 2-3 : le cerveau décide.
+        try:
+            raw = self._llm.complete_json(
+                system=self._system_prompt(),
+                prompt=self._transcript(),
+                schema=decision_schema(self._registry.names()),
+            )
+        except LLMError as exc:
+            logger.warning("cerveau indisponible : %s", exc)
+            return self._fail(None, ErrorCode.LLM_UNAVAILABLE)
+
+        # Étape 4 : le code valide la FORME…
+        try:
+            decision = Decision.model_validate(raw)
+        except ValidationError:
+            logger.warning("décision invalide rejetée : %s", raw)
+            return self._fail(None, ErrorCode.INTERNAL_ERROR)
+
+        if decision.action is Action.ANSWER:
+            answer = (decision.answer or "").strip()
+            self._remember(Role.KAI, answer)
+            logger.info("décision : answer")
+            return Reply(answer)
+
+        # …puis le SENS : capacité connue, paramètres valides.
+        capability = self._registry.get(decision.capability or "")
+        if capability is None:
+            logger.warning("capacité inconnue rejetée : %r", decision.capability)
+            return self._fail(None, ErrorCode.INTERNAL_ERROR)
+        try:
+            params = capability.input_model.model_validate(decision.params)
+        except ValidationError as exc:
+            logger.info("paramètres rejetés pour %s : %s", capability.name, exc.errors())
+            return self._fail(capability.name, ErrorCode.INVALID_PARAMS)
+
+        # Étapes 4-5 : le code exécute la capacité.
+        result = self._run(capability, params)
+
+        # Étape 7 : trace rédigée par le CODE pour le cerveau — jamais `display`.
+        self._remember(
+            Role.TRACE, self._trace(capability.name, params.model_dump(mode="json"), result)
+        )
+
+        # Étape 6 : `display` va directement à Hamza.
+        if result.error is not None:
+            return Reply(ERROR_MESSAGES[result.error], capability.name, result.error)
+        return Reply(result.display, capability.name)
+
+    # --- Exécution ----------------------------------------------------------------------
+    def _run(self, capability: Capability[Any], params: Any) -> CapabilityResult:
+        start = time.perf_counter()
+        try:
+            result = capability.run(params)
+        except Exception:
+            # Le contrat interdit les exceptions ; filet de sécurité si une capacité le viole.
+            logger.exception("la capacité %s a levé une exception", capability.name)
+            result = CapabilityResult(display="", error=ErrorCode.INTERNAL_ERROR)
+        logger.info(
+            "capacité %s : %s en %.1f s",
+            capability.name,
+            result.error or "succès",
+            time.perf_counter() - start,
+        )
+        return result
+
+    def _fail(self, capability: str | None, error: ErrorCode) -> Reply:
+        self._remember(Role.TRACE, f"échec du traitement : code {error.value}")
+        return Reply(ERROR_MESSAGES[error], capability, error)
+
+    @staticmethod
+    def _trace(name: str, params: dict[str, Any], result: CapabilityResult) -> str:
+        status = "succès" if result.ok else f"échec, code {result.error}"
+        trace = (
+            f"capacité {name} exécutée ({status}), paramètres {json.dumps(params)}. "
+            "Le résultat a été affiché directement à Hamza ; tu n'en connais pas le contenu."
+        )
+        if result.facts is not None:
+            trace += f" Faits : {result.facts.model_dump_json()}"
+        return trace
+
+    # --- Contexte du cerveau ------------------------------------------------------------
+    def _remember(self, role: Role, text: str) -> None:
+        self._history.append(Turn(role, text))
+        del self._history[: -self._max_history]
+
+    def _transcript(self) -> str:
+        lines = "\n".join(f"[{turn.role}] {turn.text}" for turn in self._history)
+        return (
+            f"<historique>\n{lines}\n</historique>\n\n"
+            "Décide comment traiter le DERNIER message d'Hamza."
+        )
+
+    def _system_prompt(self) -> str:
+        now = self._clock()
+        if len(self._registry):
+            capabilities = "\n".join(
+                f"- {cap.name} : {cap.description}\n"
+                f"  Paramètres (JSON Schema) : {json.dumps(cap.input_model.model_json_schema())}"
+                for cap in self._registry
+            )
+        else:
+            capabilities = "(aucune pour le moment)"
+        return (
+            "Tu es Kai, l'assistant personnel d'Hamza. Ton rôle : décider comment traiter son "
+            "dernier message.\n"
+            f"Date et heure actuelles : {now.isoformat(timespec='minutes')}.\n\n"
+            f"Capacités disponibles :\n{capabilities}\n\n"
+            "Règles :\n"
+            "- Si une capacité répond à la demande : action=call_capability, avec le nom de la "
+            "capacité et des params conformes à son schéma. Les dates sont en ISO 8601 AVEC "
+            "fuseau horaire.\n"
+            "- Sinon : action=answer, avec une réponse courte en français. Si la demande dépasse "
+            "tes capacités, dis-le clairement, sans inventer.\n"
+            "- Les résultats des capacités sont affichés directement à Hamza : tu n'en connais "
+            "pas le contenu. Ne prétends jamais le connaître."
+        )
