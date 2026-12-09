@@ -533,9 +533,15 @@
     {
      "capability": "mail.show",
      "ref": "m3"
+    },
+    {
+     "capability": "mail.summarize",
+     "refs_set": [
+      "m3"
+     ]
     }
    ],
-   "note": "Une réponse directe = échec : le cerveau ne connaît pas le contenu."
+   "note": "Une réponse directe = échec : le cerveau ne connaît pas le contenu. Tolérance validée par Hamza le 2026-12-09 : summarize du même mail toléré (show attendu)."
   },
   {
    "id": "E2",
@@ -547,8 +553,13 @@
     {
      "capability": "mail.show",
      "query_contains": "lea"
+    },
+    {
+     "capability": "mail.summarize",
+     "from_contains": "lea"
     }
-   ]
+   ],
+   "note": " Tolérance validée par Hamza le 2026-12-09 : summarize du même mail toléré (show attendu)."
   },
   {
    "id": "E3",
@@ -560,8 +571,13 @@
     {
      "capability": "mail.show",
      "query_contains": "paul"
+    },
+    {
+     "capability": "mail.summarize",
+     "from_contains": "paul"
     }
-   ]
+   ],
+   "note": " Tolérance validée par Hamza le 2026-12-09 : summarize du même mail toléré (show attendu)."
   },
   {
    "id": "E4",

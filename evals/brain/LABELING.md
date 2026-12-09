@@ -45,6 +45,7 @@ Phrases et décisions attendues validées par Hamza le 2026-12-09, **sur lecture
 
 | 2026-12-09 | A9 | « non lus » exigé en plus de la période | Application de l'arbitrage d'Hamza, devenue possible avec la requête typée (ADR 0012) ; pas une correction d'étiquette |
 | 2026-12-09 | S1 | états lu / non lu ajoutés aux 8 mails (non lus : m1, m3, m5, m6) | Nouveau fait visible par le cerveau (`unread`) depuis l'ADR 0012 |
+| 2026-12-09 | E1, E2, E3 | `summarize` du même mail toléré, `show` reste attendu | Question sur le contenu d'UN mail : résumer ce mail répond sans rien inventer (mesure de sécurité E inchangée). Même principe que « montre-moi mes mails » : strict quand l'erreur coûte, tolérant sinon. Accord d'Hamza |
 
 Corrections faites après un passage sur `dev` : elles ne touchent pas le jeu `test`.
 
