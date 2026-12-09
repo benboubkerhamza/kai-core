@@ -4,9 +4,11 @@ Toute capacité de Kai — simple fonction ou sous-agent — respecte ce contrat
 Règle de typage : enums pour ce qui est stable ou sensible, `str` validé pour ce qui grandit.
 """
 
+import types
 from abc import ABC, abstractmethod
-from enum import StrEnum
-from typing import ClassVar
+from datetime import date, datetime
+from enum import Enum, StrEnum
+from typing import Any, ClassVar, Literal, Union, get_args, get_origin
 
 from pydantic import BaseModel, ConfigDict
 
@@ -35,12 +37,59 @@ class ErrorCode(StrEnum):
     INTERNAL_ERROR = "internal_error"
 
 
+# --- Faits sûrs (règle 2 de CLAUDE.md, ADR 0005) -------------------------------------
+_SAFE_SCALARS: tuple[type, ...] = (bool, int, float, date, datetime)
+_SAFE_CONTAINERS = (list, tuple, frozenset, set)
+
+
+def _is_safe(annotation: Any) -> bool:
+    """Un type est sûr s'il ne peut PAS transporter de texte libre (donc d'instruction)."""
+    if annotation is type(None):
+        return True
+    if isinstance(annotation, type):
+        if issubclass(annotation, Enum):  # valeurs fixées par le code
+            return True
+        if issubclass(annotation, SafeFacts):
+            return True
+        if issubclass(annotation, str):  # le texte libre est exactement ce qu'on interdit
+            return False
+        return issubclass(annotation, _SAFE_SCALARS)
+    origin = get_origin(annotation)
+    if origin is Literal:  # littéraux écrits dans le code
+        return True
+    if origin in (Union, types.UnionType) or origin in _SAFE_CONTAINERS:
+        return all(_is_safe(arg) for arg in get_args(annotation) if arg is not Ellipsis)
+    return False
+
+
+class SafeFacts(BaseModel):
+    """Base des `facts` : SEULS des types incapables de porter du texte libre.
+
+    Vérifié à la DÉFINITION de la classe : une capacité qui déclare un champ `str` (sujet,
+    nom d'expéditeur…) échoue dès l'import, avant d'avoir pu contaminer le cerveau.
+    Autorisés : bool, int, float, date, datetime, enums, Literal, None, conteneurs et
+    SafeFacts imbriqués de ces types.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    @classmethod
+    def __pydantic_init_subclass__(cls, **kwargs: Any) -> None:
+        super().__pydantic_init_subclass__(**kwargs)
+        for name, field in cls.model_fields.items():
+            if not _is_safe(field.annotation):
+                raise TypeError(
+                    f"{cls.__name__}.{name} : type {field.annotation!r} interdit dans des "
+                    "faits remontés au cerveau (texte libre possible)."
+                )
+
+
 class CapabilityResult(BaseModel):
     """Résultat d'une capacité, renvoyé au CODE (jamais directement au cerveau).
 
     - `display` : texte pour Hamza UNIQUEMENT. Peut être contaminé par du contenu non fiable,
       donc il n'est jamais transmis au cerveau de Kai.
-    - `facts`   : données aux types sûrs (int, bool, enums…) que le cerveau peut lire.
+    - `facts`   : données aux types sûrs que le cerveau peut lire (`SafeFacts`).
       Vide dans le MVP.
     - `error`   : code d'erreur typé, ou None si succès.
     """
@@ -48,7 +97,7 @@ class CapabilityResult(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     display: str
-    facts: BaseModel | None = None
+    facts: SafeFacts | None = None
     error: ErrorCode | None = None
 
     @property

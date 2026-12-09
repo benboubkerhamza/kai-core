@@ -118,3 +118,11 @@ Ajustements apportés par le code, sans changer l'esprit de la décision :
 - `Capability` devient **générique** (`Capability[InT]`) : `run` reçoit le type exact de ses paramètres, et `mypy` le vérifie. Avec `run(self, params: BaseModel)`, chaque capacité aurait dû faire des conversions de type non vérifiées.
 - Deux codes d'erreur ajoutés : **`LLM_UNAVAILABLE`** (le moteur ne répond pas) et **`INTERNAL_ERROR`** (bug, ou exception interceptée par le filet de sécurité). Le contrat d'origine ne couvrait que les erreurs de la source.
 - Précision de principe, issue du test réel : **les chiffres affichés à Hamza sont calculés par le code**, jamais écrits par le LLM (le premier essai annonçait « trois mails à traiter » alors que la liste en contenait quatre). Même logique que « le code garantit qu'aucun mail n'est oublié ni inventé ».
+
+### Révision 2 — 2026-12-09, après la revue critique (lot 1)
+La revue a montré que plusieurs garanties de cet ADR n'étaient tenues que par convention. Elles sont désormais imposées par le code :
+- **`facts` est de type `SafeFacts`** : une classe qui refuse, dès sa définition, tout champ pouvant porter du texte libre (`str`, `bytes`, `dict`…). Seuls `bool`, `int`, `float`, `date`, `datetime`, enums, `Literal`, `None` et leurs conteneurs passent. La phrase « garanti par les types » devient vraie.
+- **Le cœur nettoie tout `display`** (caractères de contrôle de terminal, contrôles bidirectionnels) avant affichage, quelle que soit la capacité.
+- **Les exceptions sont journalisées sans leur message** (type et emplacement seulement), dans le cœur comme dans la capacité Mail.
+
+Restent à traiter (lot 2) : `permissions` et `nature` ne sont toujours appliquées par rien (D17), et le contrat n'a ni contexte ni phase de proposition (D16).

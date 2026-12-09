@@ -55,6 +55,7 @@ uv run pytest                             # tests (aucun appel LLM réel)
 uv run ruff check . && uv run ruff format --check .
 uv run mypy                               # vérification des types (strict)
 ```
+Après chaque mise à jour de Claude Code : `uv run python -m evals.security.smoke_claude_cli` (vérifie que `claude -p` ne peut ni lire un fichier ni exécuter une commande) ; si tout passe, un humain ajoute la version à `VALIDATED_VERSIONS`. Logs : `%LOCALAPPDATA%\kai\logs\kai.log`, hors du dépôt.
 Lancer les quatre vérifications (pytest, ruff check, ruff format, mypy) avant chaque commit de code.
 
 ### Évaluation ([ADR 0007](docs/adr/0007-strategie-d-evaluation.md))

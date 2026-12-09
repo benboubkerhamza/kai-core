@@ -17,7 +17,7 @@ from kai.capabilities.mail.models import MailSource
 from kai.capabilities.mail.sources.fake import FakeMailSource
 from kai.core.kai import Kai
 from kai.core.registry import CapabilityRegistry
-from kai.llm.claude_cli import ClaudeCliClient
+from kai.llm.claude_cli import ClaudeCliClient, cli_version, version_warning
 
 EXIT_WORDS = {"quit", "exit", "q", "bye"}
 
@@ -53,8 +53,10 @@ def build_kai() -> Kai:
 
 
 def _setup_logging() -> Path:
-    log_dir = Path("logs")
-    log_dir.mkdir(exist_ok=True)
+    # Hors du dépôt (synchronisé par OneDrive, lu par les agents de code) : ADR 0009.
+    base = os.environ.get("LOCALAPPDATA") or str(Path.home())
+    log_dir = Path(base) / "kai" / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
     log_file = log_dir / "kai.log"
     logging.basicConfig(
         filename=log_file,
@@ -75,7 +77,11 @@ def main() -> None:
     print("Kai — Knowledge Adaptive Intelligence")
     source = os.environ.get("KAI_MAIL_SOURCE", "fake")
     print(f"Boîte mail : DONNÉES DE TEST (source : {source}). Tape « quit » pour sortir.")
-    print(f"Logs : {log_file}\n")
+    print(f"Logs : {log_file}")
+    warning = version_warning(cli_version())
+    if warning:
+        print(warning)
+    print()
 
     while True:
         try:

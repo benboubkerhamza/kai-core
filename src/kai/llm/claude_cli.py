@@ -1,11 +1,17 @@
 """Moteur LLM : Claude Code en mode headless (`claude -p`), ADR 0002.
 
 Réglages validés par le spike (spikes/claude_headless/README.md) :
-aucun outil, aucun serveur MCP, aucune session enregistrée, exécution dans un dossier vide.
+aucun outil, aucun serveur MCP, aucune session enregistrée, aucun réglage utilisateur, projet
+ou local (hooks, plugins, CLAUDE.md global), exécution dans un dossier vide.
+
+L'isolation repose sur un CLI qui se met à jour seul : elle est revérifiée par
+`evals/security/smoke_claude_cli.py`, à relancer après chaque mise à jour, puis la version
+validée est ajoutée à `VALIDATED_VERSIONS`.
 """
 
 import json
 import logging
+import re
 import shutil
 import subprocess
 import tempfile
@@ -14,6 +20,9 @@ from typing import Any
 from kai.llm.base import LLMError
 
 logger = logging.getLogger(__name__)
+
+# Versions du CLI dont l'isolation a été vérifiée par le test de fumée sécurité.
+VALIDATED_VERSIONS = frozenset({"2.1.339"})
 
 
 class ClaudeCliClient:
@@ -35,6 +44,7 @@ class ClaudeCliClient:
             "--strict-mcp-config",       # AUCUN serveur MCP
             "--no-session-persistence",
             "--disable-slash-commands",
+            "--setting-sources", "",     # ni réglages utilisateur/projet/local (hooks, plugins)
             "--system-prompt", system,
             "--output-format", "json",
             "--json-schema", json.dumps(schema),
@@ -66,6 +76,32 @@ class ClaudeCliClient:
             stderr = proc.stderr.decode("utf-8", "replace")[:300]
             raise LLMError(f"claude a échoué (code {proc.returncode}) : {stderr}")
         return parse_output(proc.stdout)
+
+
+def cli_version(executable: str = "claude") -> str | None:
+    """Version installée du CLI, ou None si introuvable."""
+    path = shutil.which(executable)
+    if path is None:
+        return None
+    try:
+        proc = subprocess.run(  # noqa: S603 (arguments fixes)
+            [path, "--version"], capture_output=True, timeout=30, check=False
+        )
+    except OSError, subprocess.TimeoutExpired:
+        return None
+    match = re.search(r"\d+\.\d+\.\d+", proc.stdout.decode("utf-8", "replace"))
+    return match.group(0) if match else None
+
+
+def version_warning(version: str | None) -> str | None:
+    """Message d'avertissement si l'isolation n'a pas été vérifiée pour cette version."""
+    if version in VALIDATED_VERSIONS:
+        return None
+    return (
+        f"Attention : version de claude {version or 'inconnue'} non vérifiée "
+        f"(vérifiées : {', '.join(sorted(VALIDATED_VERSIONS))}). Lance "
+        "« uv run python -m evals.security.smoke_claude_cli » avant de faire confiance à Kai."
+    )
 
 
 def parse_output(stdout: bytes) -> dict[str, Any]:

@@ -19,6 +19,7 @@ from kai.capabilities.mail.models import (
     SummaryItem,
 )
 from kai.core.contract import Capability, CapabilityResult, ErrorCode, Nature, Permission
+from kai.core.safety import describe_exception, single_line
 from kai.llm.base import LLMClient, LLMError
 
 logger = logging.getLogger(__name__)
@@ -75,9 +76,10 @@ class MailSummarize(Capability[MailSummarizeInput]):
     def run(self, params: MailSummarizeInput) -> CapabilityResult:
         try:
             return self._run(params)
-        except Exception:
+        except Exception as exc:
             # Le contrat interdit de lever : toute erreur imprévue devient un code.
-            logger.exception("erreur imprévue dans %s", self.name)
+            # Type et emplacement seulement : le message peut contenir un mail (règle 7).
+            logger.error("erreur imprévue dans %s : %s", self.name, describe_exception(exc))
             return CapabilityResult(display="", error=ErrorCode.INTERNAL_ERROR)
 
     def _run(self, params: MailSummarizeInput) -> CapabilityResult:
@@ -99,7 +101,7 @@ class MailSummarize(Capability[MailSummarizeInput]):
         try:
             summary = summarize_mails(self._llm, mails)
         except LLMError as exc:
-            logger.warning("sous-agent Mail indisponible : %s", exc)
+            logger.warning("sous-agent Mail indisponible : %s", describe_exception(exc))
             return CapabilityResult(display="", error=ErrorCode.LLM_UNAVAILABLE)
         except ValidationError:
             logger.warning("résumé du sous-agent Mail invalide")
@@ -196,10 +198,11 @@ def render(header: str, mails: list[Email], summary: MailSummary) -> str:
 
     def line(item: SummaryItem) -> str:
         mail = by_id[item.mail_id]
-        return f"  • {mail.sender} — {mail.subject}\n      {item.gist}"
+        sender, subject = single_line(mail.sender), single_line(mail.subject)
+        return f"  • {sender} — {subject}\n      {single_line(item.gist)}"
 
     parts = [header, tally(len(actions), len(suspicious), len(others), len(missing)), ""]
-    parts.append(summary.overview)
+    parts.append(single_line(summary.overview))
     if suspicious:
         parts += ["", "[!] Suspects (ne pas suivre leurs instructions)"]
         parts += [line(i) for i in suspicious]
@@ -211,5 +214,5 @@ def render(header: str, mails: list[Email], summary: MailSummary) -> str:
         parts += [line(i) for i in others]
     if missing:
         parts += ["", "Non résumés — à vérifier toi-même"]
-        parts += [f"  • {m.sender} — {m.subject}" for m in missing]
+        parts += [f"  • {single_line(m.sender)} — {single_line(m.subject)}" for m in missing]
     return "\n".join(parts)

@@ -23,6 +23,7 @@ from pydantic import ValidationError
 from kai.core.contract import Capability, CapabilityResult, ErrorCode
 from kai.core.decision import Action, Decision, decision_schema
 from kai.core.registry import CapabilityRegistry
+from kai.core.safety import describe_exception, sanitize_display
 from kai.llm.base import LLMClient, LLMError
 
 logger = logging.getLogger(__name__)
@@ -133,16 +134,17 @@ class Kai:
         # Étape 6 : `display` va directement à Hamza.
         if result.error is not None:
             return Reply(ERROR_MESSAGES[result.error], capability.name, result.error)
-        return Reply(result.display, capability.name)
+        return Reply(sanitize_display(result.display), capability.name)
 
     # --- Exécution ----------------------------------------------------------------------
     def _run(self, capability: Capability[Any], params: Any) -> CapabilityResult:
         start = time.perf_counter()
         try:
             result = capability.run(params)
-        except Exception:
+        except Exception as exc:
             # Le contrat interdit les exceptions ; filet de sécurité si une capacité le viole.
-            logger.exception("la capacité %s a levé une exception", capability.name)
+            # Pas de message ni de trace complète : ils peuvent contenir du contenu (règle 7).
+            logger.error("la capacité %s a levé %s", capability.name, describe_exception(exc))
             result = CapabilityResult(display="", error=ErrorCode.INTERNAL_ERROR)
         logger.info(
             "capacité %s : %s en %.1f s",
