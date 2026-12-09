@@ -40,7 +40,7 @@ Fondées sur [ADR 0004](docs/adr/0004-boucle-de-kai-en-python.md) et [ADR 0005](
 - **Capacité** = une classe `Capability` (contrat : [ADR 0005](docs/adr/0005-contrat-des-capacites.md)) enregistrée auprès de Kai. **Ajouter une capacité ne doit jamais modifier le cœur.**
 - **Pydantic** pour tout modèle d'entrée/sortie ; les schémas JSON passés au LLM sont **générés** depuis ces modèles, jamais écrits à la main. La liste des capacités présentée au LLM est **fermée** (`enum` générée depuis le registre).
 - **Typage :** enums pour ce qui est stable ou sensible (`Nature`, `Permission`, `ErrorCode`) ; `str` validé pour ce qui grandit (noms de capacités, format `domaine.action`).
-- **Dates :** le LLM convertit en ISO 8601 ; le code ajoute le fuseau local, rejette le futur et au-delà de 30 jours, et **affiche la période comprise**.
+- **Dates :** le LLM convertit en ISO 8601 ; le code ajoute le fuseau local, rejette le futur (plus de limite de 30 jours depuis l'[ADR 0012](docs/adr/0012-requete-mail-partagee.md) : le volume est borné par le plafond de 50 mails), et **affiche la période comprise**.
 - **Erreurs :** une capacité n'émet jamais d'exception vers Kai ; elle renvoie un `ErrorCode`.
 - **Un composant ne devient un sous-agent que s'il doit raisonner ou mettre du contenu non fiable en quarantaine.** Sinon, c'est une fonction.
 - **Outillage** ([ADR 0006](docs/adr/0006-outillage-et-structure-du-projet.md)) : `uv`, Python 3.14, disposition `src/kai/` (`core/`, `llm/`, `capabilities/<domaine>/`, `interfaces/`).
@@ -75,5 +75,5 @@ uv run python -m evals.brain.run_eval --split dev --models haiku,sonnet,opus   #
 |---|---|
 | [docs/vision.md](docs/vision.md) | Problème, périmètre du MVP, exigences non fonctionnelles, menaces, risques |
 | [docs/decisions.md](docs/decisions.md) | Backlog de toutes les décisions et leur statut |
-| [docs/adr/](docs/adr/) | Décisions tranchées (0001 architecture, 0002 moteur, 0003 Outlook, 0004 boucle, 0005 contrat, 0006 outillage, 0007 évaluation, 0008 volume de mails, 0009 configuration et secrets, 0010 références aux objets, 0011 granularité des capacités) |
+| [docs/adr/](docs/adr/) | Décisions tranchées (0001 architecture, 0002 moteur, 0003 Outlook, 0004 boucle, 0005 contrat, 0006 outillage, 0007 évaluation, 0008 volume de mails, 0009 configuration et secrets, 0010 références aux objets, 0011 granularité des capacités, 0012 requête Mail partagée) |
 | [spikes/](spikes/) | Expériences jetables et leurs rapports |

@@ -21,8 +21,8 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D13 | Lire aussi le dossier « Courrier indésirable » ? | 🚪↔️ | ⏳ Quand la boîte de test aura assez de mails pour observer |
 | D14 | Plusieurs actions par message (*plan-then-execute*) | 🚪↔️ | 🕒 Si le besoin se confirme à l'usage |
 | D15 | Références aux objets de session (désigner un mail sans que le cerveau le lise) | 🚪↔️ maintenant, 🚪➡️ après quelques capacités | ✅ [ADR 0010](adr/0010-references-aux-objets-de-session.md) — A, puis C1 (recherche par le code) ; C2 plus tard |
-| D18 | Briques Mail combinables : `mail.search` avec requête typée, actions sur un ensemble d'identifiants | 🚪↔️ | ⏳ Après l'évaluation de référence du cerveau |
-| D19 | Relever la limite de 30 jours sur les dates de résumé ? | 🚪↔️ | ⏳ Révélée par l'évaluation du cerveau (A8) |
+| D18 | Briques Mail combinables : `mail.search` avec requête typée, actions sur un ensemble d'identifiants | 🚪↔️ | ✅ [ADR 0012](adr/0012-requete-mail-partagee.md) — requête partagée, 3 capacités |
+| D19 | Relever la limite de 30 jours sur les dates de résumé ? | 🚪↔️ | ✅ [ADR 0012](adr/0012-requete-mail-partagee.md) — supprimée, plafond de 50 seulement |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -348,7 +348,7 @@ Dans C, le cerveau transmet **tes mots** (fiables : c'est toi) au résolveur, qu
 
 ---
 
-## D18 — Briques Mail combinables ⏳
+## D18 — Briques Mail combinables ✅ → [ADR 0012](adr/0012-requete-mail-partagee.md)
 
 **Constat d'Hamza.** « Trop d'embranchements, c'est rigide » : chaque besoin a donné une capacité ou une option de plus (résumer par période, afficher par numéro, afficher par recherche). « Tous les mails liés à la SNCF, même non chargés » en demanderait encore une.
 
@@ -363,6 +363,8 @@ Pourquoi une requête typée et pas une requête Graph ou du code écrits par le
 
 ---
 
-## D19 — Limite de 30 jours sur les dates de résumé ⏳
+## D19 — Limite de 30 jours sur les dates de résumé ✅ → [ADR 0012](adr/0012-requete-mail-partagee.md)
 
 L'évaluation du cerveau (A8, « depuis 2 mois ») révèle un conflit : Hamza veut un résumé sur 2 mois ; le code refuse toute date au-delà de 30 jours (règle des dates de CLAUDE.md, `RecentPast`). Cette limite date d'avant le plafond de 50 mails (ADR 0008), qui borne désormais le volume. **À trancher** : garder 30 jours, relever (90 j, 1 an), ou supprimer.
+
+**Décisions (Hamza, 2026-12-09).** D18 : option B, requête `MailQuery` partagée ; trois capacités (`search` = la barre de recherche, `show` = le clic, `summarize` = le sous-agent) ; composition dans le code. D19 : plus de limite de 30 jours, seulement le plafond de 50 mails. Spike Graph avant de figer les champs.
