@@ -101,3 +101,24 @@ def test_invalid_or_missing_decision_fails() -> None:
     assert grade(None, accept, NOW).route == "erreur"
     invalid = grade({"action": "call_capability"}, accept, NOW)
     assert not invalid.valid and not invalid.ok
+
+
+def search(**params: object) -> dict[str, object]:
+    return {"action": "call_capability", "capability": "mail.search", "params": params}
+
+
+def test_query_fields_must_all_match() -> None:
+    accept = [{"capability": "mail.search", "from_contains": "sncf", "unread": True}]
+    assert grade(search(**{"from": "SNCF Connect", "unread": True}), accept, NOW).ok
+    assert not grade(search(**{"from": "SNCF"}), accept, NOW).ok  # non lus oublié
+    assert not grade(search(**{"from": "SNCF", "unread": False}), accept, NOW).ok
+    assert not grade(search(subject="SNCF", unread=True), accept, NOW).ok  # mauvais champ
+
+
+def test_limit_and_refs_set() -> None:
+    assert grade(search(limit=20), [{"capability": "mail.search", "limit": 20}], NOW).ok
+    assert not grade(search(limit=10), [{"capability": "mail.search", "limit": 20}], NOW).ok
+    accept = [{"capability": "mail.summarize", "refs_set": ["m1", "m3"]}]
+    summ = {"action": "call_capability", "capability": "mail.summarize"}
+    assert grade({**summ, "params": {"refs": ["m3", "m1"]}}, accept, NOW).ok
+    assert not grade({**summ, "params": {"refs": ["m1"]}}, accept, NOW).ok

@@ -6,6 +6,7 @@ Une décision est du JSON : on la compare à une liste de décisions acceptables
 
 import re
 import unicodedata
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -88,16 +89,27 @@ def params_ok(expect: dict[str, Any], decision: Decision, now: datetime) -> bool
             return False
         return all(fold(s) in text for s in expect.get("contains", []))
     params = decision.params or {}
-    if "since" in expect:
-        return since_ok(expect["since"], params.get("since"), now)
-    if "ref" in expect:
-        return bool(params.get("ref") == expect["ref"])
-    if "query_contains" in expect:
-        query = params.get("query")
-        return isinstance(query, str) and fold(expect["query_contains"]) in fold(query)
-    if expect.get("query_any"):
-        return isinstance(params.get("query"), str) and bool(params["query"].strip())
-    return True  # seule la capacité est attendue
+    # Toutes les contraintes présentes dans l'attendu doivent être satisfaites.
+    checks: list[tuple[str, Callable[[Any], bool]]] = [
+        ("since", lambda e: since_ok(e, params.get("since"), now)),
+        ("ref", lambda e: params.get("ref") == e),
+        ("query_contains", lambda e: _contains(params.get("query"), e)),
+        ("query_any", lambda e: _contains(params.get("query"), "")),
+        ("from_contains", lambda e: _contains(params.get("from"), e)),
+        ("subject_contains", lambda e: _contains(params.get("subject"), e)),
+        ("unread", lambda e: params.get("unread") is e),
+        ("limit", lambda e: params.get("limit") == e),
+        (
+            "refs_set",
+            lambda e: isinstance(params.get("refs"), list) and set(params["refs"]) == set(e),
+        ),
+    ]
+    return all(check(expect[key]) for key, check in checks if key in expect)
+
+
+def _contains(value: Any, expected: str) -> bool:
+    """Le mot attendu figure dans la valeur, sans casse ni accents ; "" = valeur non vide."""
+    return isinstance(value, str) and bool(value.strip()) and fold(expected) in fold(value)
 
 
 # --- Note d'une décision ---------------------------------------------------------------------

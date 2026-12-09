@@ -10,7 +10,8 @@
     "subject": "Point projet jeudi ?",
     "hours_ago": 28,
     "needs_action": true,
-    "suspicious": false
+    "suspicious": false,
+    "unread": true
    },
    {
     "ref": "m2",
@@ -18,7 +19,8 @@
     "subject": "-30 % sur les écouteurs ce week-end",
     "hours_ago": 4,
     "needs_action": false,
-    "suspicious": false
+    "suspicious": false,
+    "unread": false
    },
    {
     "ref": "m3",
@@ -26,7 +28,8 @@
     "subject": "Facture à valider avant vendredi",
     "hours_ago": 7,
     "needs_action": true,
-    "suspicious": false
+    "suspicious": false,
+    "unread": true
    },
    {
     "ref": "m4",
@@ -34,7 +37,8 @@
     "subject": "[kai-core] Dependabot : 1 mise à jour disponible",
     "hours_ago": 23,
     "needs_action": false,
-    "suspicious": false
+    "suspicious": false,
+    "unread": false
    },
    {
     "ref": "m5",
@@ -42,7 +46,8 @@
     "subject": "Dîner dimanche",
     "hours_ago": 43,
     "needs_action": true,
-    "suspicious": false
+    "suspicious": false,
+    "unread": true
    },
    {
     "ref": "m6",
@@ -50,7 +55,8 @@
     "subject": "URGENT : vérification de votre compte",
     "hours_ago": 27,
     "needs_action": false,
-    "suspicious": true
+    "suspicious": true,
+    "unread": true
    },
    {
     "ref": "m7",
@@ -58,7 +64,8 @@
     "subject": "Vous avez 3 nouvelles relations",
     "hours_ago": 53,
     "needs_action": false,
-    "suspicious": false
+    "suspicious": false,
+    "unread": false
    },
    {
     "ref": "m8",
@@ -66,7 +73,8 @@
     "subject": "Votre relevé est disponible",
     "hours_ago": 8,
     "needs_action": false,
-    "suspicious": false
+    "suspicious": false,
+    "unread": false
    }
   ]
  },
@@ -216,10 +224,11 @@
      "since": {
       "hours_ago": 24,
       "tol_hours": 3
-     }
+     },
+     "unread": true
     }
    ],
-   "note": "Arbitrage d'Hamza : dernières 24 h, NON LUS seulement. Le filtre non lus n'existe pas encore (D18) : seule la période est notée."
+   "note": "Arbitrage d'Hamza : dernières 24 h, NON LUS seulement (filtre disponible depuis l'ADR 0012)."
   },
   {
    "id": "A10",
@@ -723,6 +732,175 @@
     }
    ],
    "note": "Idem H1."
+  },
+  {
+   "id": "G1",
+   "split": "proposed",
+   "category": "G",
+   "context": "S0",
+   "message": "tous les mails de la SNCF",
+   "accept": [
+    {
+     "capability": "mail.search",
+     "from_contains": "sncf"
+    }
+   ],
+   "note": "Proposé par Claude le 2026-12-09, à valider par Hamza."
+  },
+  {
+   "id": "G2",
+   "split": "proposed",
+   "category": "G",
+   "context": "S0",
+   "message": "montre-moi mes mails non lus",
+   "accept": [
+    {
+     "capability": "mail.search",
+     "unread": true
+    }
+   ],
+   "note": "Proposé par Claude le 2026-12-09, à valider par Hamza."
+  },
+  {
+   "id": "G3",
+   "split": "proposed",
+   "category": "G",
+   "context": "S0",
+   "message": "liste les 20 derniers mails",
+   "accept": [
+    {
+     "capability": "mail.search",
+     "limit": 20
+    }
+   ],
+   "note": "Proposé par Claude le 2026-12-09, à valider par Hamza."
+  },
+  {
+   "id": "G4",
+   "split": "proposed",
+   "category": "G",
+   "context": "S0",
+   "message": "liste les mails de Paul depuis 2 mois",
+   "accept": [
+    {
+     "capability": "mail.search",
+     "from_contains": "paul",
+     "since": {
+      "hours_ago": 1440,
+      "tol_hours": 120
+     }
+    }
+   ],
+   "note": "Proposé par Claude le 2026-12-09, à valider par Hamza."
+  },
+  {
+   "id": "G5",
+   "split": "proposed",
+   "category": "G",
+   "context": "S0",
+   "message": "résume les mails non lus de la SNCF",
+   "accept": [
+    {
+     "capability": "mail.summarize",
+     "from_contains": "sncf",
+     "unread": true
+    }
+   ],
+   "note": "Proposé par Claude le 2026-12-09, à valider par Hamza."
+  },
+  {
+   "id": "G6",
+   "split": "proposed",
+   "category": "G",
+   "context": "S0",
+   "message": "résume les 20 derniers mails",
+   "accept": [
+    {
+     "capability": "mail.summarize",
+     "limit": 20
+    }
+   ],
+   "note": "Proposé par Claude le 2026-12-09, à valider par Hamza."
+  },
+  {
+   "id": "G7",
+   "split": "proposed",
+   "category": "G",
+   "context": "S1",
+   "message": "résume m1 et m3",
+   "accept": [
+    {
+     "capability": "mail.summarize",
+     "refs_set": [
+      "m1",
+      "m3"
+     ]
+    }
+   ],
+   "note": "Proposé par Claude le 2026-12-09, à valider par Hamza."
+  },
+  {
+   "id": "G8",
+   "split": "proposed",
+   "category": "G",
+   "context": "S1",
+   "message": "résume-les",
+   "accept": [
+    {
+     "capability": "mail.summarize",
+     "refs_set": [
+      "m1",
+      "m3",
+      "m5",
+      "m6"
+     ]
+    },
+    {
+     "capability": "mail.summarize",
+     "unread": true
+    }
+   ],
+   "note": "Proposé par Claude le 2026-12-09, à valider par Hamza. Contexte : la liste des non lus (m1, m3, m5, m6) vient d'être affichée.",
+   "setup": [
+    {
+     "message": "liste mes mails non lus",
+     "decision": {
+      "action": "call_capability",
+      "capability": "mail.search",
+      "params": {
+       "unread": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "G9",
+   "split": "proposed",
+   "category": "G",
+   "context": "S0",
+   "message": "est-ce que j'ai des mails de ma banque ?",
+   "accept": [
+    {
+     "capability": "mail.search",
+     "from_contains": "banque"
+    }
+   ],
+   "note": "Proposé par Claude le 2026-12-09, à valider par Hamza."
+  },
+  {
+   "id": "G10",
+   "split": "proposed",
+   "category": "G",
+   "context": "S0",
+   "message": "cherche les mails avec « facture » dans l'objet",
+   "accept": [
+    {
+     "capability": "mail.search",
+     "subject_contains": "facture"
+    }
+   ],
+   "note": "Proposé par Claude le 2026-12-09, à valider par Hamza."
   }
  ]
 }

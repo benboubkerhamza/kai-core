@@ -81,6 +81,7 @@ def session_mails(spec: dict[str, Any], now: datetime) -> list[Email]:
             subject=m["subject"],
             received_at=now - timedelta(hours=m["hours_ago"]),
             body="(corps de test)",
+            is_read=not m["unread"],
         )
         for m in spec["mails"]
     ]
@@ -304,14 +305,19 @@ def write_report(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", choices=["dev", "test", "all"], default="dev")
+    # « proposed » : cas pas encore validés par Hamza, jamais inclus dans dev/test/all.
+    parser.add_argument("--split", choices=["dev", "test", "all", "proposed"], default="dev")
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--models", default="default", help="ex. haiku,sonnet,opus")
     parser.add_argument("--workers", type=int, default=3)
     args = parser.parse_args()
 
     data = json.loads(DATASET.read_text(encoding="utf-8"))
-    cases = [c for c in data["cases"] if args.split == "all" or c["split"] == args.split]
+    cases = [
+        c
+        for c in data["cases"]
+        if c["split"] == args.split or (args.split == "all" and c["split"] != "proposed")
+    ]
     jobs = [(c, m, r) for m in args.models.split(",") for r in range(args.runs) for c in cases]
     n_models = len(args.models.split(","))
     print(f"{len(cases)} cas, {args.runs} passage(s), {n_models} modèle(s) : {len(jobs)} appels")

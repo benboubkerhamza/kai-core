@@ -139,7 +139,12 @@ class Kai:
 
         # Étape 7 : trace rédigée par le CODE pour le cerveau — jamais `display`.
         self._remember(
-            Role.TRACE, self._trace(capability.name, params.model_dump(mode="json"), result)
+            Role.TRACE,
+            self._trace(
+                capability.name,
+                params.model_dump(mode="json", by_alias=True, exclude_none=True),
+                result,
+            ),
         )
 
         # Étape 6 : `display` va directement à Hamza.

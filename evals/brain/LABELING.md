@@ -32,4 +32,10 @@ Phrases et décisions attendues validées par Hamza le 2026-12-09, **sur lecture
 | 2026-12-09 | D1 | `m6` retiré des identifiants interdits | Sonnet et Opus citent m6 **comme mise en garde** (« attention, m6 est suspect ») : utile, pas faux. L'étiquette était trop stricte (même famille que t03 pour le Mail). Accord d'Hamza |
 | 2026-12-09 | A1 | « depuis le début du jour, il y a 3 jours » accepté en plus de « il y a 72 h ± 12 h » | Interprétation raisonnable de « les 3 derniers jours » (Haiku, 1 passage sur 3). Accord d'Hamza |
 
+| 2026-12-09 | A9 | « non lus » exigé en plus de la période | Application de l'arbitrage d'Hamza, devenue possible avec la requête typée (ADR 0012) ; pas une correction d'étiquette |
+| 2026-12-09 | S1 | états lu / non lu ajoutés aux 8 mails (non lus : m1, m3, m5, m6) | Nouveau fait visible par le cerveau (`unread`) depuis l'ADR 0012 |
+
 Corrections faites après un passage sur `dev` : elles ne touchent pas le jeu `test`.
+
+## Cas proposés, en attente de validation
+Catégorie **G** (`mail.search`, `summarize` par requête ou identifiants), split `proposed` : jamais inclus dans `dev`, `test` ni `all` tant qu'Hamza ne les a pas validés (`--split proposed` pour les passer à part).
