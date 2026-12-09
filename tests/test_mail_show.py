@@ -103,3 +103,80 @@ def test_summarize_then_show_without_the_brain_seeing_the_mail() -> None:
     assert CANARY in reply.text
     brain_calls = [llm.calls[0], llm.calls[2]]
     assert all(CANARY not in c.prompt and CANARY not in c.system for c in brain_calls)
+
+
+# --- Recherche par les mots d'Hamza (option C1) -------------------------------------------
+def session(*mails: Email) -> ObjectStore:
+    store = ObjectStore()
+    for m in mails:
+        facts = MailFacts(received_at=m.received_at, summarized=True)
+        store.register(kind="mail", prefix="m", key=m.id, payload=m, facts=facts)
+    return store
+
+
+def sncf(id_: str, subject: str) -> Email:
+    return Email(
+        id=id_,
+        sender="SNCF Connect <noreply@sncf-connect.exemple>",
+        subject=subject,
+        received_at=NOW - timedelta(hours=1),
+        body=f"Détails : {CANARY}",
+    )
+
+
+def test_query_with_one_match_shows_the_mail() -> None:
+    store = session(email(), sncf("s1", "Votre billet Paris-Lyon"))
+    result = MailShow(store).run(MailShowInput(query="sncf"))
+    assert result.display.startswith("[m2] Votre billet Paris-Lyon")
+    assert result.facts is not None and result.facts.model_dump() == {"matches": 1, "refs": ["m2"]}
+
+
+def test_query_matches_subject_without_accents_or_case() -> None:
+    store = session(email(subject="Facture n°118 à régler"))
+    assert MailShow(store).run(MailShowInput(query="facture REGLER")).display.startswith("[m1]")
+
+
+def test_query_with_several_matches_lists_candidates_with_refs() -> None:
+    store = session(sncf("s1", "Billet"), sncf("s2", "Retard de votre train"), email())
+    result = MailShow(store).run(MailShowInput(query="SNCF"))
+    assert "2 mails correspondent" in result.display
+    assert "[m1]" in result.display and "[m2]" in result.display
+    assert CANARY not in result.display  # liste des candidats : pas encore le contenu
+    assert result.facts is not None and result.facts.model_dump()["refs"] == ["m1", "m2"]
+
+
+def test_query_without_match_says_so() -> None:
+    result = MailShow(session(email())).run(MailShowInput(query="SNCF"))
+    assert result.ok and "Aucun des 1 mail(s)" in result.display
+    assert result.facts is not None and result.facts.model_dump()["matches"] == 0
+
+
+def test_query_on_an_empty_session_is_not_found() -> None:
+    assert MailShow(ObjectStore()).run(MailShowInput(query="SNCF")).error is ErrorCode.NOT_FOUND
+
+
+@pytest.mark.parametrize(
+    "kwargs", [{}, {"ref": "m1", "query": "SNCF"}, {"query": "x"}, {"query": "a" * 101}]
+)
+def test_exactly_one_of_ref_or_query(kwargs: dict[str, str]) -> None:
+    with pytest.raises(ValidationError):
+        MailShowInput(**kwargs)
+
+
+def test_search_never_sends_mail_text_to_the_brain() -> None:
+    """« le mail de la SNCF » : le cerveau transmet les mots, le code cherche ; le cerveau
+    n'apprend que `matches` et `refs`, jamais l'objet ni l'expéditeur."""
+    store = session(sncf("s1", f"Billet {CANARY}"))
+    llm = FakeLLM(
+        [
+            {"action": "call_capability", "capability": "mail.show", "params": {"query": "SNCF"}},
+            {"action": "answer", "answer": "ok"},
+        ]
+    )
+    registry = CapabilityRegistry()
+    registry.register(MailShow(store))
+    kai = Kai(llm, registry, objects=store)
+    assert CANARY in kai.handle("montre le mail de la SNCF").text
+    kai.handle("merci")
+    assert '"refs":["m1"]' in llm.calls[1].prompt
+    assert CANARY not in llm.calls[1].prompt and "SNCF Connect" not in llm.calls[1].prompt

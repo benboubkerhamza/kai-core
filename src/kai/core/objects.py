@@ -15,7 +15,6 @@ from typing import Any
 from kai.core.contract import SafeFacts
 
 _PREFIX = re.compile(r"^[a-z]{1,3}$")
-REF_PATTERN = r"^[a-z]{1,3}[1-9][0-9]*$"
 BRAIN_VIEW_LIMIT = 50
 
 
@@ -57,6 +56,9 @@ class ObjectStore:
 
     def get(self, ref: str) -> SessionObject | None:
         return self._objects.get(ref)
+
+    def of_kind(self, kind: str) -> list[SessionObject]:
+        return [o for o in self._objects.values() if o.kind == kind]
 
     def __len__(self) -> int:
         return len(self._objects)

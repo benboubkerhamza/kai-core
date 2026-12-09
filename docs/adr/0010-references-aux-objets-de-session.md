@@ -46,3 +46,14 @@ Implémentation provisoire : la table est **injectée à la construction** des c
 - Hamza désigne surtout les mails par leur contenu → construire C.
 - Le nombre d'objets d'une session alourdit le contexte du cerveau → ne montrer que les plus récents ou les plus pertinents.
 - Une capacité a besoin d'exposer une valeur texte au cerveau → refuser ; trouver un fait sûr ou passer par une référence.
+
+## Historique des révisions
+
+### Révision 1 — 2026-12-09 : option C découpée, C1 adoptée tout de suite
+Hamza trouve « m1 » trop restrictif (« le mail de la SNCF »). L'option C est découpée en deux niveaux :
+- **C1 — recherche par le code** (adoptée par Hamza) : `mail.show` accepte un identifiant **ou** les mots d'Hamza (`query`), cherchés **par le code** (sans LLM, sans accents ni casse, tous les mots) dans l'expéditeur et l'objet **des mails de la session**. Rien n'est relu dans la boîte. Une recherche de texte ne peut pas être « convaincue » par un mail piégé ; un expéditeur qui usurpe un nom apparaît parmi les candidats affichés. Plusieurs résultats → liste avec identifiants, Hamza choisit.
+- **C2 — résolveur LLM en quarantaine** : seulement pour les références par le sens (« le mail qui parle de mon voyage »), si C1 ne suffit pas à l'usage.
+
+Pour que le cerveau sache **quel** mail a été trouvé (base de « réponds-lui » plus tard), les faits sûrs admettent un nouveau type, **`Ref`** : un texte au format strict (`^[a-z]{1,3}[1-9][0-9]{0,5}$`), créé par le code, incapable de porter une instruction. `mail.show` renvoie `{"matches": n, "refs": [...]}`.
+
+Limite assumée : seuls les mails déjà affichés dans la session sont cherchés. Chercher dans toute la boîte serait une autre capacité (`mail.search`).

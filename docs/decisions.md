@@ -20,7 +20,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D12 | Volume de mails : que faire quand il y en a trop pour un seul appel | 🚪↔️ | ✅ [ADR 0008](adr/0008-volume-de-mails.md) — A maintenant, en route vers C |
 | D13 | Lire aussi le dossier « Courrier indésirable » ? | 🚪↔️ | ⏳ Quand la boîte de test aura assez de mails pour observer |
 | D14 | Plusieurs actions par message (*plan-then-execute*) | 🚪↔️ | 🕒 Si le besoin se confirme à l'usage |
-| D15 | Références aux objets de session (désigner un mail sans que le cerveau le lise) | 🚪↔️ maintenant, 🚪➡️ après quelques capacités | ✅ [ADR 0010](adr/0010-references-aux-objets-de-session.md) — A maintenant, C ensuite |
+| D15 | Références aux objets de session (désigner un mail sans que le cerveau le lise) | 🚪↔️ maintenant, 🚪➡️ après quelques capacités | ✅ [ADR 0010](adr/0010-references-aux-objets-de-session.md) — A, puis C1 (recherche par le code) ; C2 plus tard |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -341,3 +341,5 @@ Dans C, le cerveau transmet **tes mots** (fiables : c'est toi) au résolveur, qu
 **Porte.** À double sens aujourd'hui (une seule capacité) ; le contrat des capacités change (elles enregistrent leurs objets), donc à sens unique après quelques capacités : c'est pour ça qu'on le fait maintenant.
 
 **Décision (Hamza, 2026-12-09).** A maintenant, C ensuite ; B rejetée. Choix par défaut validés (session, `m1`/`m2`, table générique dans le cœur, faits sûrs visibles par le cerveau).
+
+**Révision (Hamza, 2026-12-09).** « m1 » jugé trop restrictif. Option C découpée : **C1 — recherche par le code** dans l'expéditeur et l'objet des mails de la session (adoptée, implémentée dans `mail.show`) ; **C2 — résolveur LLM** pour les références par le sens, plus tard si besoin. Nouveau type de fait sûr `Ref`. Voir ADR 0010, révision 1.

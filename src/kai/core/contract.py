@@ -10,7 +10,8 @@ from datetime import date, datetime
 from enum import Enum, StrEnum
 from typing import Any, ClassVar, Literal, Union, get_args, get_origin
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, GetCoreSchemaHandler
+from pydantic_core import core_schema
 
 
 class Nature(StrEnum):
@@ -39,6 +40,28 @@ class ErrorCode(StrEnum):
 
 
 # --- Faits sûrs (règle 2 de CLAUDE.md, ADR 0005) -------------------------------------
+# Format des identifiants de session (ADR 0010) : 1 à 3 lettres puis un numéro (m1, e12).
+REF_PATTERN = r"^[a-z]{1,3}[1-9][0-9]{0,5}$"
+
+
+class Ref(str):
+    """Identifiant de session (`m4`) : un texte au format strict, créé par le code.
+
+    Seul texte admis dans des faits sûrs : son format (quelques lettres et chiffres) ne
+    peut porter aucune instruction. Validé à chaque création.
+    """
+
+    __slots__ = ()
+
+    @classmethod
+    def __get_pydantic_core_schema__(
+        cls, source: Any, handler: GetCoreSchemaHandler
+    ) -> core_schema.CoreSchema:
+        return core_schema.no_info_after_validator_function(
+            cls, core_schema.str_schema(pattern=REF_PATTERN)
+        )
+
+
 _SAFE_SCALARS: tuple[type, ...] = (bool, int, float, date, datetime)
 _SAFE_CONTAINERS = (list, tuple, frozenset, set)
 
@@ -50,7 +73,7 @@ def _is_safe(annotation: Any) -> bool:
     if isinstance(annotation, type):
         if issubclass(annotation, Enum):  # valeurs fixées par le code
             return True
-        if issubclass(annotation, SafeFacts):
+        if issubclass(annotation, (SafeFacts, Ref)):
             return True
         if issubclass(annotation, str):  # le texte libre est exactement ce qu'on interdit
             return False
@@ -68,8 +91,8 @@ class SafeFacts(BaseModel):
 
     Vérifié à la DÉFINITION de la classe : une capacité qui déclare un champ `str` (sujet,
     nom d'expéditeur…) échoue dès l'import, avant d'avoir pu contaminer le cerveau.
-    Autorisés : bool, int, float, date, datetime, enums, Literal, None, conteneurs et
-    SafeFacts imbriqués de ces types.
+    Autorisés : bool, int, float, date, datetime, enums, Literal, None, `Ref`, conteneurs
+    et SafeFacts imbriqués de ces types.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
