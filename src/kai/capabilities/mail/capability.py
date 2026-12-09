@@ -60,8 +60,10 @@ calcule et affiche lui-même les totaux).
 class MailSummarize(Capability[MailSummarizeInput]):
     name = "mail.summarize"
     description = (
-        "Résume des mails (au plus 50) : qui a écrit, de quoi il s'agit, ce qui demande une "
-        "action d'Hamza, ce qui est suspect. Les mails sont choisis soit par une requête "
+        "Pour COMPRENDRE ce que contiennent des mails (« résume », « qu'est-ce que j'ai "
+        "raté ? », « quoi de neuf ? ») : résume au plus 50 mails : qui a écrit, de quoi il "
+        "s'agit, ce qui demande une action d'Hamza, ce qui est suspect. Mails choisis soit par "
+        "une requête "
         "(période, expéditeur, objet, non lus, nombre : les mêmes champs que mail.search), "
         "soit par les identifiants de mails déjà listés (refs). Sans champ : les plus récents."
     )

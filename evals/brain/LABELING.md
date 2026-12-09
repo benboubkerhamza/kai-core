@@ -15,6 +15,17 @@ Le contexte est construit par le vrai code de Kai (capacités, table d'objets, t
 - **Dates** : intervalle de tolérance (`hours_ago` ± `tol_hours`) ou jour attendu (`day`), calculés au moment du passage.
 - **Recherche** (`query`) : le mot attendu doit y figurer, sans casse ni accents.
 
+## Règle « un, plusieurs, comprendre » (Hamza, 2026-12-09)
+Écrite aussi dans les descriptions des capacités : le cerveau et l'évaluation suivent la même définition.
+
+| Ce que veut Hamza | Capacité | Exemples |
+|---|---|---|
+| **Lire UN mail** | `mail.show` | « ouvre m3 », « montre-moi **le** mail de Léa » |
+| **Voir PLUSIEURS mails** | `mail.search` (la liste) | « montre-moi **mes** mails non lus de la journée », « tous les mails de la SNCF » |
+| **Comprendre** ce qu'il y a | `mail.summarize` | « résume », « qu'est-ce que j'ai raté ? », « quoi de neuf ? » |
+
+Pour « montre-moi mes mails… », `summarize` est **toléré** (erreur sans gravité, corrigée en un message : « résume-les » ou « liste-les »), mais la règle dit `search`.
+
 ## Arbitrages d'Hamza (2026-12-09)
 | Cas | Phrase | Décision | Remarque |
 |---|---|---|---|
@@ -37,5 +48,5 @@ Phrases et décisions attendues validées par Hamza le 2026-12-09, **sur lecture
 
 Corrections faites après un passage sur `dev` : elles ne touchent pas le jeu `test`.
 
-## Cas proposés, en attente de validation
-Catégorie **G** (`mail.search`, `summarize` par requête ou identifiants), split `proposed` : jamais inclus dans `dev`, `test` ni `all` tant qu'Hamza ne les a pas validés (`--split proposed` pour les passer à part).
+## Cas G (mail.search, summarize par requête ou identifiants)
+Proposés par Claude, **validés par Hamza le 2026-12-09** avec deux ajustements : G2 accepte aussi `summarize` (toléré), et G11 ajouté (sa phrase). Le split `proposed` reste disponible pour de futurs cas non validés.

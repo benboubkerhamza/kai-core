@@ -68,7 +68,8 @@ class MailShowFacts(SafeFacts):
 class MailShow(Capability[MailShowInput]):
     name = "mail.show"
     description = (
-        "Affiche à Hamza un mail déjà listé dans la conversation : expéditeur, objet, date et "
+        "Pour LIRE UN mail précis en entier. Affiche un mail déjà listé dans la conversation : "
+        "expéditeur, objet, date et "
         "contenu. Le mail est désigné par son identifiant (ref : m1, m2…) ou, à défaut, par "
         "les mots d'Hamza sur son expéditeur ou son objet (query : « SNCF », « facture »). "
         "À utiliser pour voir, ouvrir, détailler un mail précis ou savoir qui l'a envoyé ; "

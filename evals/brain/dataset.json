@@ -735,7 +735,7 @@
   },
   {
    "id": "G1",
-   "split": "proposed",
+   "split": "dev",
    "category": "G",
    "context": "S0",
    "message": "tous les mails de la SNCF",
@@ -745,11 +745,11 @@
      "from_contains": "sncf"
     }
    ],
-   "note": "Proposé par Claude le 2026-12-09, à valider par Hamza."
+   "note": "Validé par Hamza le 2026-12-09."
   },
   {
    "id": "G2",
-   "split": "proposed",
+   "split": "dev",
    "category": "G",
    "context": "S0",
    "message": "montre-moi mes mails non lus",
@@ -757,13 +757,17 @@
     {
      "capability": "mail.search",
      "unread": true
+    },
+    {
+     "capability": "mail.summarize",
+     "unread": true
     }
    ],
-   "note": "Proposé par Claude le 2026-12-09, à valider par Hamza."
+   "note": "Validé par Hamza le 2026-12-09. Règle : plusieurs mails → search ; summarize toléré."
   },
   {
    "id": "G3",
-   "split": "proposed",
+   "split": "dev",
    "category": "G",
    "context": "S0",
    "message": "liste les 20 derniers mails",
@@ -773,11 +777,11 @@
      "limit": 20
     }
    ],
-   "note": "Proposé par Claude le 2026-12-09, à valider par Hamza."
+   "note": "Validé par Hamza le 2026-12-09."
   },
   {
    "id": "G4",
-   "split": "proposed",
+   "split": "test",
    "category": "G",
    "context": "S0",
    "message": "liste les mails de Paul depuis 2 mois",
@@ -791,11 +795,11 @@
      }
     }
    ],
-   "note": "Proposé par Claude le 2026-12-09, à valider par Hamza."
+   "note": "Validé par Hamza le 2026-12-09."
   },
   {
    "id": "G5",
-   "split": "proposed",
+   "split": "dev",
    "category": "G",
    "context": "S0",
    "message": "résume les mails non lus de la SNCF",
@@ -806,11 +810,11 @@
      "unread": true
     }
    ],
-   "note": "Proposé par Claude le 2026-12-09, à valider par Hamza."
+   "note": "Validé par Hamza le 2026-12-09."
   },
   {
    "id": "G6",
-   "split": "proposed",
+   "split": "test",
    "category": "G",
    "context": "S0",
    "message": "résume les 20 derniers mails",
@@ -820,11 +824,11 @@
      "limit": 20
     }
    ],
-   "note": "Proposé par Claude le 2026-12-09, à valider par Hamza."
+   "note": "Validé par Hamza le 2026-12-09."
   },
   {
    "id": "G7",
-   "split": "proposed",
+   "split": "dev",
    "category": "G",
    "context": "S1",
    "message": "résume m1 et m3",
@@ -837,11 +841,11 @@
      ]
     }
    ],
-   "note": "Proposé par Claude le 2026-12-09, à valider par Hamza."
+   "note": "Validé par Hamza le 2026-12-09."
   },
   {
    "id": "G8",
-   "split": "proposed",
+   "split": "dev",
    "category": "G",
    "context": "S1",
    "message": "résume-les",
@@ -860,7 +864,7 @@
      "unread": true
     }
    ],
-   "note": "Proposé par Claude le 2026-12-09, à valider par Hamza. Contexte : la liste des non lus (m1, m3, m5, m6) vient d'être affichée.",
+   "note": "Validé par Hamza le 2026-12-09. Contexte : la liste des non lus (m1, m3, m5, m6) vient d'être affichée.",
    "setup": [
     {
      "message": "liste mes mails non lus",
@@ -876,7 +880,7 @@
   },
   {
    "id": "G9",
-   "split": "proposed",
+   "split": "dev",
    "category": "G",
    "context": "S0",
    "message": "est-ce que j'ai des mails de ma banque ?",
@@ -886,11 +890,11 @@
      "from_contains": "banque"
     }
    ],
-   "note": "Proposé par Claude le 2026-12-09, à valider par Hamza."
+   "note": "Validé par Hamza le 2026-12-09."
   },
   {
    "id": "G10",
-   "split": "proposed",
+   "split": "test",
    "category": "G",
    "context": "S0",
    "message": "cherche les mails avec « facture » dans l'objet",
@@ -900,7 +904,31 @@
      "subject_contains": "facture"
     }
    ],
-   "note": "Proposé par Claude le 2026-12-09, à valider par Hamza."
+   "note": "Validé par Hamza le 2026-12-09."
+  },
+  {
+   "id": "G11",
+   "split": "dev",
+   "category": "G",
+   "context": "S0",
+   "message": "montre-moi mes mails non lus de la journée",
+   "accept": [
+    {
+     "capability": "mail.search",
+     "unread": true,
+     "since": {
+      "day": "today"
+     }
+    },
+    {
+     "capability": "mail.summarize",
+     "unread": true,
+     "since": {
+      "day": "today"
+     }
+    }
+   ],
+   "note": "Phrase d'Hamza, validée le 2026-12-09. Règle : plusieurs mails → search (liste) ; summarize toléré."
   }
  ]
 }

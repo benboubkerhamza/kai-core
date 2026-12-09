@@ -34,10 +34,11 @@ class MailSearchFacts(SafeFacts):
 class MailSearch(Capability[MailQuery]):
     name = "mail.search"
     description = (
-        "Cherche des mails dans la boîte et les LISTE (expéditeur, objet, date, lu ou non), "
-        "comme la barre de recherche d'Outlook : par période, expéditeur, mot de l'objet, "
-        "non lus, nombre. À utiliser pour trouver ou lister des mails ; pour les résumer, "
-        "utiliser mail.summarize ; pour en lire un en entier, mail.show."
+        "Pour VOIR PLUSIEURS mails : les cherche dans la boîte et les LISTE (expéditeur, "
+        "objet, date, lu ou non), comme la barre de recherche d'Outlook, par période, "
+        "expéditeur, mot de l'objet, non lus, nombre. Ex. « liste… », « cherche… », « tous les "
+        "mails de la SNCF », « montre-moi mes mails non lus ». Pour lire UN mail : mail.show ; "
+        "pour comprendre ou résumer : mail.summarize."
     )
     nature = Nature.FUNCTION
     permissions = frozenset({Permission.MAIL_READ})
