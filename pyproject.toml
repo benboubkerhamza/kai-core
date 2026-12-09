@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Kai — Knowledge Adaptive Intelligence : agent personnel avec capacités"
 requires-python = ">=3.14,<3.15"
 dependencies = [
+    "msal>=1.39.0",
     "pydantic>=2.12",
 ]
 
