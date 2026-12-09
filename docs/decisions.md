@@ -150,6 +150,22 @@ Proposition (à discuter) :
 **Recommandation.** Par domaine. Pour la TV, les deux découpages se confondent.
 **Quand trancher :** avant la 2ᵉ capacité.
 
+### Élargissement (2026-12-09) : la granularité à l'intérieur d'un domaine
+
+Ce qui précède (domaine ou appareil) reste valable : Outlook et Gmail sont des **sources** du domaine Mail, pas des capacités. Mais la vraie question, maintenant que la 2ᵉ capacité arrive (`mail.show`, « montre-moi m2 », ADR 0010), est : **à quelle finesse découpe-t-on un domaine ?**
+
+| Option | Exemple | + | − |
+|---|---|---|---|
+| **A. Capacités fines** : une par travail | `mail.summarize`, `mail.show`, plus tard `mail.search`, `mail.categorize` | Chacune a **ses droits** (lire ≠ écrire : indispensable à D17), **sa nature** (`mail.show` est une fonction sans LLM, `mail.summarize` un sous-agent), son schéma d'entrée simple, son évaluation | La liste vue par le cerveau grandit : risque de confusion entre capacités proches, prompt plus long |
+| B. Une capacité par domaine, avec un paramètre `action` | `mail(action="summarize" \| "show" \| …)` | Liste courte pour le cerveau | Droits et nature mélangés dans une seule capacité : la politique ne peut plus distinguer lire et écrire, sauf à recréer A à l'intérieur ; schéma d'entrée en union complexe |
+| C. Agent de domaine hiérarchique | Le cerveau appelle « l'agent Mail », qui choisit lui-même ses outils | Le cerveau reste simple | Un appel LLM de plus à chaque demande ; l'agent qui choisit les outils lit les mails : c'est la **zone dangereuse**. C'est le handoff (D8), pas le routage par défaut |
+
+**Critère de découpage** (issu de la discussion sur résumer/classer) : une capacité par **travail demandé par Hamza**, et on sépare dès que les **droits** ou la **nature** diffèrent. Pas une capacité par formulation : « classer à l'affichage » reste un champ de `mail.summarize`.
+
+**Recommandation : A.** Noms `domaine.action`, capacités groupées par domaine dans le prompt du cerveau, code partagé dans `capabilities/<domaine>/` (source, préparation, table d'objets). Quand la liste dépassera une quinzaine de capacités : sélection en deux temps (domaine, puis capacités du domaine), à décider à ce moment-là.
+
+**Conséquence immédiate si A :** `mail.show(ref)`, une **fonction** sans LLM : elle résout `m2` dans la table d'objets et affiche le mail préparé (expéditeur, objet, date, corps nettoyé et tronqué), par le canal `display`. Lecture seule, droit `mail:read`.
+
 ---
 
 ## D8 — Parler directement à un sous-agent (handoff) ⏳ (avancée le 2026-12-09)
