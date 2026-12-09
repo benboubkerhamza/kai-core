@@ -19,10 +19,11 @@ Lancer :
   uv run python spikes/graph_auth/spike.py
 """
 
-import base64
+
 import json
 import os
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from typing import Any
@@ -39,7 +40,7 @@ GRAPH = "https://graph.microsoft.com/v1.0"
 SELECT = "id,subject,from,receivedDateTime,body,isRead"
 
 
-def get_token(client_id: str) -> str:
+def get_token(client_id: str) -> tuple[str, str]:
     app = msal.PublicClientApplication(client_id, authority=AUTHORITY)
     flow = app.initiate_device_flow(scopes=SCOPES)
     if "user_code" not in flow:
@@ -48,17 +49,9 @@ def get_token(client_id: str) -> str:
     result = app.acquire_token_by_device_flow(flow)
     if "access_token" not in result:
         sys.exit(f"Échec de l'authentification : {result.get('error')}")
-    return str(result["access_token"])
-
-
-def token_scopes(token: str) -> str:
-    """Les jetons Graph des comptes perso peuvent être opaques : on tente, sans garantie."""
-    try:
-        payload = token.split(".")[1]
-        payload += "=" * (-len(payload) % 4)
-        return str(json.loads(base64.urlsafe_b64decode(payload)).get("scp", "?"))
-    except (IndexError, ValueError):
-        return "(jeton opaque, scopes non lisibles)"
+    # Les jetons des comptes perso sont opaques : les scopes accordés se lisent dans la
+    # réponse du serveur d'authentification, pas dans le jeton.
+    return str(result["access_token"]), str(result.get("scope", "?"))
 
 
 def graph_get(token: str, url: str) -> dict[str, Any]:
@@ -92,9 +85,15 @@ def main() -> None:
     client_id = os.environ.get("KAI_GRAPH_CLIENT_ID")
     if not client_id:
         sys.exit("Définis KAI_GRAPH_CLIENT_ID (identifiant d'application Entra).")
-    token = get_token(client_id)
+    token, scopes = get_token(client_id)
     print("\nQ1 ✓ jeton obtenu")
-    print(f"Q2 scopes du jeton : {token_scopes(token)}")
+    print(f"Q2 scopes accordés : {scopes}")
+    # Test négatif du moindre privilège : l'agenda n'a pas été demandé, Graph doit refuser.
+    try:
+        graph_get(token, f"{GRAPH}/me/events?$top=1")
+        print("Q2 ✗ l'agenda est lisible : le jeton a plus de droits que Mail.Read")
+    except urllib.error.HTTPError as exc:
+        print(f"Q2 ✓ agenda refusé (HTTP {exc.code}), comme attendu")
     for folder in ("inbox", "junkemail"):
         inspect_folder(token, folder)
 
