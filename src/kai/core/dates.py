@@ -25,5 +25,19 @@ def normalize_recent_past(value: datetime, now: datetime | None = None) -> datet
     return value
 
 
+def normalize_past(value: datetime, now: datetime | None = None) -> datetime:
+    """Ajoute le fuseau local si absent et rejette le futur. Sans limite d'ancienneté : le
+    volume est borné par le plafond de mails (ADR 0012, D19)."""
+    now = now or datetime.now().astimezone()
+    if value.tzinfo is None:
+        value = value.astimezone()
+    if value > now + FUTURE_TOLERANCE:
+        raise ValueError("la date est dans le futur")
+    return value
+
+
+Past = Annotated[datetime, AfterValidator(normalize_past)]
+"""Une date passée, toujours avec fuseau horaire (ADR 0012)."""
+
 RecentPast = Annotated[datetime, AfterValidator(normalize_recent_past)]
 """Une date passée récente (≤ 30 jours), toujours avec fuseau horaire."""

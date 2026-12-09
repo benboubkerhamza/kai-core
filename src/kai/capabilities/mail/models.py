@@ -19,6 +19,7 @@ class Email(BaseModel):
     subject: str
     received_at: datetime
     body: str
+    is_read: bool | None = None  # None : inconnu (source qui ne le fournit pas)
 
 
 class MailSourceError(Exception):

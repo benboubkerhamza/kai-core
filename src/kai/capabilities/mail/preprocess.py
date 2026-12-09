@@ -125,4 +125,5 @@ def email_from_graph(message: GraphMessage) -> Email:
         subject=message.subject or "(sans objet)",
         received_at=message.receivedDateTime,
         body=truncate(strip_quoted_reply(text)),
+        is_read=message.isRead,
     )

@@ -1,0 +1,178 @@
+[
+ {
+  "probe": "01 date + tri",
+  "status": 200,
+  "count": 12,
+  "error": null,
+  "next": false,
+  "total": null
+ },
+ {
+  "probe": "02 non lus seuls (sans tri)",
+  "status": 200,
+  "count": 8,
+  "error": null,
+  "next": false,
+  "total": null
+ },
+ {
+  "probe": "03 non lus + date + tri (date d'abord)",
+  "status": 200,
+  "count": 8,
+  "error": null,
+  "next": false,
+  "total": null
+ },
+ {
+  "probe": "04 non lus + date + tri (non lus d'abord)",
+  "status": 200,
+  "count": 8,
+  "error": null,
+  "next": false,
+  "total": null
+ },
+ {
+  "probe": "05 expéditeur : égalité exacte d'adresse",
+  "status": 200,
+  "count": 0,
+  "error": null,
+  "next": false,
+  "total": null
+ },
+ {
+  "probe": "06 expéditeur : contains(adresse)",
+  "status": 200,
+  "count": 5,
+  "error": null,
+  "next": false,
+  "total": null
+ },
+ {
+  "probe": "07 expéditeur : startswith(nom)",
+  "status": 200,
+  "count": 0,
+  "error": null,
+  "next": false,
+  "total": null
+ },
+ {
+  "probe": "08 objet : contains(subject)",
+  "status": 200,
+  "count": 1,
+  "error": null,
+  "next": false,
+  "total": null
+ },
+ {
+  "probe": "09 $search from:",
+  "status": 200,
+  "count": 5,
+  "error": null,
+  "next": false,
+  "total": null
+ },
+ {
+  "probe": "10 $search subject:",
+  "status": 200,
+  "count": 1,
+  "error": null,
+  "next": false,
+  "total": null
+ },
+ {
+  "probe": "11 $search mot libre",
+  "status": 200,
+  "count": 1,
+  "error": null,
+  "next": false,
+  "total": null
+ },
+ {
+  "probe": "12 $search + $filter date",
+  "status": 400,
+  "count": null,
+  "error": "SearchWithFilter",
+  "next": false,
+  "total": null
+ },
+ {
+  "probe": "13 $search + $orderby",
+  "status": 400,
+  "count": null,
+  "error": "SearchWithOrderBy",
+  "next": false,
+  "total": null
+ },
+ {
+  "probe": "14 $search KQL avec date",
+  "status": 200,
+  "count": 5,
+  "error": null,
+  "next": false,
+  "total": null
+ },
+ {
+  "probe": "15 $search KQL isread:false",
+  "status": 200,
+  "count": 5,
+  "error": null,
+  "next": false,
+  "total": null
+ },
+ {
+  "probe": "16 $count avec filtre date",
+  "status": 200,
+  "count": 12,
+  "error": null,
+  "next": false,
+  "total": 12
+ },
+ {
+  "probe": "17 date+non lus+contains(adr)+tri",
+  "status": 200,
+  "count": 5,
+  "error": null,
+  "next": false,
+  "total": null
+ },
+ {
+  "probe": "18 date+contains(adr)+contains(objet)+tri",
+  "status": 200,
+  "count": 1,
+  "error": null,
+  "next": false,
+  "total": null
+ },
+ {
+  "probe": "19 contains(nom) (1er mot du nom)",
+  "status": 200,
+  "count": 5,
+  "error": null,
+  "next": false,
+  "total": null
+ },
+ {
+  "probe": "20 contains(nom) OU contains(adr)",
+  "status": 200,
+  "count": 5,
+  "error": null,
+  "next": false,
+  "total": null
+ },
+ {
+  "probe": "21 contains(adr) en MAJUSCULES (casse ?)",
+  "status": 200,
+  "count": 5,
+  "error": null,
+  "next": false,
+  "total": null
+ },
+ {
+  "probe": "22 contains(objet) en MAJUSCULES (casse ?)",
+  "status": 200,
+  "count": 1,
+  "error": null,
+  "next": false,
+  "total": null
+ }
+]

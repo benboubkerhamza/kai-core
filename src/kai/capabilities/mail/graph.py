@@ -35,3 +35,4 @@ class GraphMessage(BaseModel):
     sender: GraphRecipient | None = Field(default=None, alias="from")
     receivedDateTime: datetime
     body: GraphBody
+    isRead: bool | None = None
