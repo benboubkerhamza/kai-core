@@ -91,16 +91,21 @@ class Kai:
         return tuple(self._history)
 
     # --- Boucle -------------------------------------------------------------------------
-    def handle(self, message: str) -> Reply:
+    def decide(self, message: str) -> dict[str, Any]:
+        """Étapes 1-3 : mémorise le message et renvoie la décision BRUTE du cerveau, sans la
+        valider ni l'exécuter. Utilisé par `handle` et par l'évaluation du cerveau
+        (evals/brain), qui mesure ainsi exactement l'appel que fait Kai. Lève `LLMError`."""
         self._remember(Role.USER, message)
+        return self._llm.complete_json(
+            system=self._system_prompt(),
+            prompt=self._transcript(),
+            schema=decision_schema(self._registry.names()),
+        )
 
-        # Étapes 2-3 : le cerveau décide.
+    def handle(self, message: str) -> Reply:
+        # Étapes 1-3 : le cerveau décide.
         try:
-            raw = self._llm.complete_json(
-                system=self._system_prompt(),
-                prompt=self._transcript(),
-                schema=decision_schema(self._registry.names()),
-            )
+            raw = self.decide(message)
         except LLMError as exc:
             logger.warning("cerveau indisponible : %s", exc)
             return self._fail(None, ErrorCode.LLM_UNAVAILABLE)

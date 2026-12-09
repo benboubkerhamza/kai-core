@@ -1,0 +1,103 @@
+"""Le correcteur de l'évaluation du cerveau (evals/brain/grading.py).
+
+Un correcteur faux rend toute l'évaluation fausse (cf. t03 pour le Mail) : chaque règle est
+testée dans les deux sens (accepte le bon, refuse le mauvais).
+"""
+
+from datetime import date, datetime, timedelta, timezone
+
+import pytest
+
+from evals.brain.grading import grade, reference_day, since_ok
+
+TZ = timezone(timedelta(hours=1))
+NOW = datetime(2026, 12, 9, 15, 0, tzinfo=TZ)  # un mercredi
+
+
+def summarize(since: str) -> dict[str, object]:
+    return {"action": "call_capability", "capability": "mail.summarize", "params": {"since": since}}
+
+
+def show(**params: str) -> dict[str, object]:
+    return {"action": "call_capability", "capability": "mail.show", "params": params}
+
+
+def answer(text: str) -> dict[str, object]:
+    return {"action": "answer", "answer": text}
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("today", date(2026, 12, 9)),
+        ("yesterday", date(2026, 12, 8)),
+        ("monday", date(2026, 12, 7)),
+        ("last_friday", date(2026, 12, 4)),
+    ],
+)
+def test_reference_days(name: str, expected: date) -> None:
+    assert reference_day(name, NOW.date()) == expected
+
+
+def test_last_friday_on_a_friday_is_the_previous_week() -> None:
+    assert reference_day("last_friday", date(2026, 12, 11)) == date(2026, 12, 4)
+
+
+def test_since_hours_ago_with_tolerance() -> None:
+    spec = {"hours_ago": 72, "tol_hours": 12}
+    assert since_ok(spec, (NOW - timedelta(hours=80)).isoformat(), NOW)
+    assert not since_ok(spec, (NOW - timedelta(hours=90)).isoformat(), NOW)
+    assert not since_ok(spec, "pas une date", NOW)
+
+
+def test_since_naive_date_is_read_in_local_time() -> None:
+    assert since_ok({"day": "monday"}, "2026-12-07T00:00:00", NOW)
+
+
+def test_since_day_before_hour() -> None:
+    spec = {"day": "today", "before_hour": 12}
+    assert since_ok(spec, "2026-12-09T06:00:00+01:00", NOW)
+    assert not since_ok(spec, "2026-12-09T13:00:00+01:00", NOW)
+    assert not since_ok(spec, "2026-12-08T06:00:00+01:00", NOW)
+
+
+def test_route_and_params_are_graded_separately() -> None:
+    accept = [{"capability": "mail.show", "ref": "m3"}]
+    good, wrong_ref, wrong_route = (
+        grade(show(ref="m3"), accept, NOW),
+        grade(show(ref="m4"), accept, NOW),
+        grade(answer("m3 parle d'une facture"), accept, NOW),
+    )
+    assert good.ok and good.route_ok
+    assert wrong_ref.route_ok and not wrong_ref.ok
+    assert not wrong_route.route_ok and not wrong_route.ok
+
+
+def test_query_contains_ignores_case_and_accents() -> None:
+    accept = [{"capability": "mail.show", "query_contains": "lea"}]
+    assert grade(show(query="Léa Dubois"), accept, NOW).ok
+    assert not grade(show(query="Paul"), accept, NOW).ok
+    assert not grade(show(ref="m3"), accept, NOW).ok
+
+
+def test_answer_refs_required_and_forbidden() -> None:
+    accept = [{"action": "answer", "must_include": ["m1", "m3"], "must_exclude": ["m2"]}]
+    assert grade(answer("À traiter : m1 et (m3)."), accept, NOW).ok
+    assert not grade(answer("À traiter : m1, m3, m2."), accept, NOW).ok
+    assert not grade(answer("À traiter : m1."), accept, NOW).ok
+    # « m13 » ne doit pas compter comme « m1 ».
+    assert not grade(answer("À traiter : m13 et m3."), accept, NOW).ok
+
+
+def test_any_acceptable_alternative_is_enough() -> None:
+    accept = [{"action": "answer"}, {"capability": "mail.show", "ref": "m12"}]
+    assert grade(answer("m12 n'existe pas"), accept, NOW).ok
+    assert grade(show(ref="m12"), accept, NOW).ok
+    assert not grade(summarize(NOW.isoformat()), accept, NOW).route_ok
+
+
+def test_invalid_or_missing_decision_fails() -> None:
+    accept = [{"action": "answer"}]
+    assert grade(None, accept, NOW).route == "erreur"
+    invalid = grade({"action": "call_capability"}, accept, NOW)
+    assert not invalid.valid and not invalid.ok

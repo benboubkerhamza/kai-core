@@ -62,6 +62,7 @@ Lancer les quatre vérifications (pytest, ruff check, ruff format, mypy) avant c
 ```
 uv run python -m evals.mail.run_eval --split dev                  # vrai LLM, consomme du quota
 uv run python -m evals.mail.run_eval --split dev --system-prompt-file evals/mail/prompts/X.txt
+uv run python -m evals.brain.run_eval --split dev --models haiku,sonnet,opus   # routage du cerveau
 ```
 - Tout changement du prompt du sous-agent, du modèle ou de la préparation des mails se juge **par une évaluation `dev`** avant/après, pas par une impression.
 - **`--split test` uniquement pour une note finale**, jamais pendant la mise au point.

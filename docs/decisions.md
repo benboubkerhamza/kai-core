@@ -21,6 +21,8 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D13 | Lire aussi le dossier « Courrier indésirable » ? | 🚪↔️ | ⏳ Quand la boîte de test aura assez de mails pour observer |
 | D14 | Plusieurs actions par message (*plan-then-execute*) | 🚪↔️ | 🕒 Si le besoin se confirme à l'usage |
 | D15 | Références aux objets de session (désigner un mail sans que le cerveau le lise) | 🚪↔️ maintenant, 🚪➡️ après quelques capacités | ✅ [ADR 0010](adr/0010-references-aux-objets-de-session.md) — A, puis C1 (recherche par le code) ; C2 plus tard |
+| D18 | Briques Mail combinables : `mail.search` avec requête typée, actions sur un ensemble d'identifiants | 🚪↔️ | ⏳ Après l'évaluation de référence du cerveau |
+| D19 | Relever la limite de 30 jours sur les dates de résumé ? | 🚪↔️ | ⏳ Révélée par l'évaluation du cerveau (A8) |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -343,3 +345,24 @@ Dans C, le cerveau transmet **tes mots** (fiables : c'est toi) au résolveur, qu
 **Décision (Hamza, 2026-12-09).** A maintenant, C ensuite ; B rejetée. Choix par défaut validés (session, `m1`/`m2`, table générique dans le cœur, faits sûrs visibles par le cerveau).
 
 **Révision (Hamza, 2026-12-09).** « m1 » jugé trop restrictif. Option C découpée : **C1 — recherche par le code** dans l'expéditeur et l'objet des mails de la session (adoptée, implémentée dans `mail.show`) ; **C2 — résolveur LLM** pour les références par le sens, plus tard si besoin. Nouveau type de fait sûr `Ref`. Voir ADR 0010, révision 1.
+
+---
+
+## D18 — Briques Mail combinables ⏳
+
+**Constat d'Hamza.** « Trop d'embranchements, c'est rigide » : chaque besoin a donné une capacité ou une option de plus (résumer par période, afficher par numéro, afficher par recherche). « Tous les mails liés à la SNCF, même non chargés » en demanderait encore une.
+
+**Piste.** Un agent est aussi souple que ses outils sont **généraux et combinables** :
+1. **Trouver** : `mail.search` avec une **requête typée** (`from`, `subject`, `since`, `until`, `unread`…), traduite par le code en requête Graph sur toute la boîte ; les résultats entrent dans la table d'objets.
+2. **Agir sur un ensemble** : `mail.summarize(identifiants)`, `mail.show(identifiant)`, plus tard catégoriser, brouillon.
+3. **Enchaîner** : plan du cerveau (D14).
+
+Pourquoi une requête typée et pas une requête Graph ou du code écrits par le LLM : souple dans ce qu'elle exprime, bornée dans ce qu'elle fait (lecture seule, champs connus, validés par le code). C1 (recherche dans `mail.show`) devient « chercher d'abord dans la session ».
+
+**Ordre convenu.** Évaluation de référence du cerveau d'abord ; puis D18 ; puis la même évaluation, pour juger la refonte sur des chiffres.
+
+---
+
+## D19 — Limite de 30 jours sur les dates de résumé ⏳
+
+L'évaluation du cerveau (A8, « depuis 2 mois ») révèle un conflit : Hamza veut un résumé sur 2 mois ; le code refuse toute date au-delà de 30 jours (règle des dates de CLAUDE.md, `RecentPast`). Cette limite date d'avant le plafond de 50 mails (ADR 0008), qui borne désormais le volume. **À trancher** : garder 30 jours, relever (90 j, 1 an), ou supprimer.

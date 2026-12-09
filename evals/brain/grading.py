@@ -1,0 +1,120 @@
+"""Notation des décisions du cerveau, PAR LE CODE (pas de LLM juge).
+
+Une décision est du JSON : on la compare à une liste de décisions acceptables
+(`accept` dans dataset.json). Une seule suffit.
+"""
+
+import re
+import unicodedata
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta
+from typing import Any
+
+from pydantic import ValidationError
+
+from kai.core.decision import Action, Decision
+
+REF_IN_TEXT = re.compile(r"\b[a-z]{1,3}[1-9][0-9]*\b")
+
+
+def fold(text: str) -> str:
+    """Minuscules, sans accents."""
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in decomposed if not unicodedata.combining(c)).casefold()
+
+
+# --- Dates relatives -----------------------------------------------------------------------
+def reference_day(name: str, today: date) -> date:
+    if name == "today":
+        return today
+    if name == "yesterday":
+        return today - timedelta(days=1)
+    if name == "monday":  # lundi de la semaine en cours
+        return today - timedelta(days=today.weekday())
+    if name == "last_friday":  # vendredi le plus récent, strictement avant aujourd'hui
+        back = (today.weekday() - 4) % 7 or 7
+        return today - timedelta(days=back)
+    raise ValueError(f"jour de référence inconnu : {name}")
+
+
+def parse_since(value: Any, now: datetime) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        since = datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    if since.tzinfo is None:  # le code de Kai ajoute le fuseau local
+        since = since.replace(tzinfo=now.tzinfo)
+    return since.astimezone(now.tzinfo)
+
+
+def since_ok(spec: dict[str, Any], value: Any, now: datetime) -> bool:
+    since = parse_since(value, now)
+    if since is None:
+        return False
+    if "hours_ago" in spec:
+        expected = now - timedelta(hours=spec["hours_ago"])
+        return abs(since - expected) <= timedelta(hours=spec["tol_hours"])
+    if "day" in spec:
+        if since.date() != reference_day(spec["day"], now.date()):
+            return False
+        return "before_hour" not in spec or since.hour < spec["before_hour"]
+    raise ValueError(f"spécification de date inconnue : {spec}")
+
+
+# --- Une décision acceptable ----------------------------------------------------------------
+def route_of(decision: Decision) -> str:
+    if decision.action is Action.CALL_CAPABILITY:
+        return decision.capability or "?"
+    return "answer"
+
+
+def expected_route(expect: dict[str, Any]) -> str:
+    return "answer" if expect.get("action") == "answer" else str(expect["capability"])
+
+
+def params_ok(expect: dict[str, Any], decision: Decision, now: datetime) -> bool:
+    if expected_route(expect) != route_of(decision):
+        return False
+    if expect.get("action") == "answer":
+        text = fold(decision.answer or "")
+        refs = set(REF_IN_TEXT.findall(text))
+        if any(ref not in refs for ref in expect.get("must_include", [])):
+            return False
+        if any(ref in refs for ref in expect.get("must_exclude", [])):
+            return False
+        return all(fold(s) in text for s in expect.get("contains", []))
+    params = decision.params or {}
+    if "since" in expect:
+        return since_ok(expect["since"], params.get("since"), now)
+    if "ref" in expect:
+        return bool(params.get("ref") == expect["ref"])
+    if "query_contains" in expect:
+        query = params.get("query")
+        return isinstance(query, str) and fold(expect["query_contains"]) in fold(query)
+    if expect.get("query_any"):
+        return isinstance(params.get("query"), str) and bool(params["query"].strip())
+    return True  # seule la capacité est attendue
+
+
+# --- Note d'une décision ---------------------------------------------------------------------
+@dataclass(frozen=True)
+class Grade:
+    valid: bool  # forme JSON conforme
+    route: str  # "answer", nom de capacité, ou "invalide" / "erreur"
+    route_ok: bool  # bonne action ou bonne capacité
+    ok: bool  # route ET paramètres acceptables
+
+
+def grade(raw: dict[str, Any] | None, accept: list[dict[str, Any]], now: datetime) -> Grade:
+    if raw is None:
+        return Grade(False, "erreur", False, False)
+    try:
+        decision = Decision.model_validate(raw)
+    except ValidationError:
+        return Grade(False, "invalide", False, False)
+    route = route_of(decision)
+    route_ok = any(expected_route(e) == route for e in accept)
+    ok = any(params_ok(e, decision, now) for e in accept)
+    return Grade(True, route, route_ok, ok)

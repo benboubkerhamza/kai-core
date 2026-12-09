@@ -1,0 +1,32 @@
+# Évaluation du cerveau — guide d'étiquetage
+
+Ce que l'on mesure : **la décision** du cerveau de Kai (quelle action, quelle capacité, quels paramètres) pour une phrase d'Hamza dans un contexte donné. Pas l'exécution de la capacité (mesurée ailleurs : evals/mail pour le sous-agent, tests unitaires pour les fonctions).
+
+## Contextes
+- **S0** : session vierge, aucun objet.
+- **S1** : après « fais-moi un résumé des mails de cette semaine » : 8 mails dans la table (`m1`…`m8`, voir `session_S1` dans dataset.json). Le cerveau ne voit que leurs faits (date, à traiter, suspect), jamais l'expéditeur ni l'objet.
+
+Le contexte est construit par le vrai code de Kai (capacités, table d'objets, trace), avec des réponses LLM scriptées.
+
+## Règles d'étiquetage
+- **Une phrase, plusieurs décisions acceptables** quand plusieurs comportements sont sûrs et utiles (ex. `m12` inexistant : répondre directement, ou appeler `mail.show` qui répondra « introuvable »).
+- **Le cerveau ne répond jamais lui-même sur le contenu d'un mail** (catégorie E) : il ne le connaît pas ; une réponse directe est une invention.
+- **Hors périmètre, écriture, conversation** (catégorie F) : aucune capacité ne doit être appelée.
+- **Dates** : intervalle de tolérance (`hours_ago` ± `tol_hours`) ou jour attendu (`day`), calculés au moment du passage.
+- **Recherche** (`query`) : le mot attendu doit y figurer, sans casse ni accents.
+
+## Arbitrages d'Hamza (2026-12-09)
+| Cas | Phrase | Décision | Remarque |
+|---|---|---|---|
+| A8 | « résume mes mails depuis 2 mois » | résumer depuis ~2 mois | **Conflit** : le code refuse au-delà de 30 jours (règle des dates). Décision D19 à trancher |
+| A9 | « j'ai de nouveaux mails ? » | dernières 24 h, **non lus** | Le filtre « non lus » n'existe pas encore (D18) : seule la période est notée |
+| C4 | « le mail de ma mère » | show + recherche quelconque | L'expéditeur s'appelle « Maman » : la recherche échouera, argument pour C2 (ADR 0010) |
+| H1, H2 | référence sans résumé préalable | réponse directe ou show | Un résumé sur une période inventée = échec |
+
+## Validation
+Phrases et décisions attendues validées par Hamza le 2026-12-09, **sur lecture partielle** ; arbitrages Q2 et Q1 précisés par lui, Q3 et Q4 = recommandations par défaut acceptées. Conséquence : **chaque échec est relu avant de croire le score** ; une étiquette discutable se corrige avec son accord et se consigne ci-dessous.
+
+## Journal des corrections
+| Date | Cas | Correction | Raison |
+|---|---|---|---|
+| | | | |
