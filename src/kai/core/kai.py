@@ -38,6 +38,8 @@ ERROR_MESSAGES: dict[ErrorCode, str] = {
     "indisponible). Réessaie dans un instant.",
     ErrorCode.INTERNAL_ERROR: "Une erreur interne s'est produite. "
     "Elle est consignée dans les logs.",
+    ErrorCode.NOT_FOUND: "Je ne trouve pas cet élément : l'identifiant est inconnu dans cette "
+    "session. Demande d'abord un résumé pour obtenir des identifiants (m1, m2…).",
 }
 
 

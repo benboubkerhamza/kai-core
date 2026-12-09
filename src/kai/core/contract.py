@@ -35,6 +35,7 @@ class ErrorCode(StrEnum):
     INVALID_PARAMS = "invalid_params"
     LLM_UNAVAILABLE = "llm_unavailable"
     INTERNAL_ERROR = "internal_error"
+    NOT_FOUND = "not_found"  # identifiant inconnu ou expiré (ADR 0010)
 
 
 # --- Faits sûrs (règle 2 de CLAUDE.md, ADR 0005) -------------------------------------
