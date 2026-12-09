@@ -266,3 +266,21 @@ Sa mémoire peut contenir du contenu non fiable parce qu'elle est en quarantaine
 ## D14 — Plusieurs actions par message (*plan-then-execute*) 🕒
 
 Aujourd'hui le cerveau rend **une** décision par message (« résume puis classe » impossible). Ce n'est pas une contrainte de sécurité : enchaîner des actions sur les mêmes paramètres ne demande pas de voir le contenu. Le cerveau écrirait un plan de plusieurs étapes, exécuté par le code. Seule limite de fond : le cerveau ne peut pas décider **en fonction du contenu** (« s'il y a une facture, alors… ») ; ce raisonnement se fait dans la quarantaine (agent Mail). **À trancher** si le besoin se confirme à l'usage.
+
+---
+
+## Revue critique du 2026-12-09 → plan en trois lots
+
+Revue indépendante : [docs/reviews/2026-12-09-revue-critique-architecture.md](reviews/2026-12-09-revue-critique-architecture.md). Plan validé par Hamza :
+
+**Lot 1 — Rendre vraies les garanties déjà décidées** (corrections, pas de nouvelle décision) : `facts` limité aux types sûrs (C1) ; nettoyage des caractères de contrôle de l'affichage (I1) ; logs hors du dépôt et sans contenu de mail (I5) ; contrôle de version et test de fumée sécurité de `claude -p` (I2).
+
+**Lot 2 — Avant D8, une décision à la fois :**
+- **D15** — Références aux objets de session (C3, patron CaMeL) ;
+- **D16** — Contrat en deux phases et confirmation tenue par le code (I3, I4) ;
+- **D17** — Provenance des décisions et application des permissions par le cœur (C2, I6) ;
+- codes d'erreur génériques + messages par capacité (I5).
+
+**Lot 3 — Avant toute écriture :** application Entra et cache distincts par niveau de droit (C2) ; « brouillon d'abord » pour l'envoi ; évaluation du cerveau et attaques visant le classement (I8) ; spike processus persistant (I7).
+
+**Correction de la feuille de route de l'agent Mail (après discussion avec Hamza).** Pour l'écriture des catégories, l'agent contaminé ne rédige **pas** de plan libre : un lecteur en quarantaine remplit une catégorie par mail (liste fermée), et **le code** fabrique le plan, retire les suspects, l'affiche et attend la confirmation. Un appel par mail limite l'influence d'un mail piégé à sa propre catégorie (à mesurer). Classer d'après le contenu reste influençable par ce contenu : on borne l'influence, on ne la supprime pas.
