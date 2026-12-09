@@ -22,7 +22,7 @@ from pydantic import (
 
 from kai.capabilities.mail.models import Email
 from kai.core.contract import REF_PATTERN
-from kai.core.dates import Past
+from kai.core.dates import Past, UpperBound
 from kai.core.safety import single_line
 
 MAX_LIMIT = 200  # garde-fou d'une liste ; le résumé reste plafonné à 50 (ADR 0008)
@@ -36,7 +36,7 @@ class MailQuery(BaseModel):
     since: Past | None = Field(
         default=None, description="Mails reçus à partir de cette date (ISO 8601, avec fuseau)."
     )
-    until: Past | None = Field(
+    until: UpperBound | None = Field(
         default=None, description="Mails reçus avant cette date (ISO 8601, avec fuseau)."
     )
     sender: str | None = Field(

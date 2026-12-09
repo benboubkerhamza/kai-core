@@ -39,5 +39,15 @@ def normalize_past(value: datetime, now: datetime | None = None) -> datetime:
 Past = Annotated[datetime, AfterValidator(normalize_past)]
 """Une date passée, toujours avec fuseau horaire (ADR 0012)."""
 
+
+def with_local_tz(value: datetime) -> datetime:
+    """Ajoute le fuseau local si absent, sans autre contrainte."""
+    return value if value.tzinfo is not None else value.astimezone()
+
+
+UpperBound = Annotated[datetime, AfterValidator(with_local_tz)]
+"""Borne de fin d'une période : peut être dans le futur (« jusqu'à ce soir minuit ») ; une
+borne future ne fait rien lire de plus. Bug révélé par l'évaluation du cerveau (G11)."""
+
 RecentPast = Annotated[datetime, AfterValidator(normalize_recent_past)]
 """Une date passée récente (≤ 30 jours), toujours avec fuseau horaire."""

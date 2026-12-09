@@ -100,3 +100,10 @@ def test_combined_like_the_sncf_example() -> None:
     )
     assert ids(query) == ["a"]
     assert not matches(query, BOX[1])  # même expéditeur, mais déjà lu
+
+
+def test_until_may_be_in_the_future() -> None:
+    """Bug G11 : « mes mails de la journée » → until = demain 00:00, dans le futur."""
+    tomorrow = (NOW + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    query = MailQuery(since=NOW - timedelta(hours=3), until=tomorrow)
+    assert query.until == tomorrow
