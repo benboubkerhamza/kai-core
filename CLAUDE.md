@@ -73,5 +73,5 @@ uv run python -m evals.mail.run_eval --split dev --system-prompt-file evals/mail
 |---|---|
 | [docs/vision.md](docs/vision.md) | Problème, périmètre du MVP, exigences non fonctionnelles, menaces, risques |
 | [docs/decisions.md](docs/decisions.md) | Backlog de toutes les décisions et leur statut |
-| [docs/adr/](docs/adr/) | Décisions tranchées (0001 architecture, 0002 moteur, 0003 Outlook, 0004 boucle, 0005 contrat, 0006 outillage) |
+| [docs/adr/](docs/adr/) | Décisions tranchées (0001 architecture, 0002 moteur, 0003 Outlook, 0004 boucle, 0005 contrat, 0006 outillage, 0007 évaluation, 0008 volume de mails) |
 | [spikes/](spikes/) | Expériences jetables et leurs rapports |

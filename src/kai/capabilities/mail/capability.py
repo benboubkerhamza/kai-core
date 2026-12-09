@@ -23,6 +23,11 @@ from kai.llm.base import LLMClient, LLMError
 
 logger = logging.getLogger(__name__)
 
+# Plafond du nombre de mails confiés au sous-agent en un seul appel (ADR 0008).
+# Valeur provisoire : l'évaluation n'a mesuré que 29 mails par appel ; un test de montée en
+# charge fixera le vrai seuil (et dira s'il faut un map-reduce au-delà).
+MAX_MAILS = 50
+
 SUBAGENT_SYSTEM_PROMPT = """\
 Tu es le sous-agent Mail de Kai. Tu résumes les mails d'Hamza, en français.
 
@@ -60,9 +65,12 @@ class MailSummarize(Capability[MailSummarizeInput]):
     permissions = frozenset({Permission.MAIL_READ})
     input_model = MailSummarizeInput
 
-    def __init__(self, source: MailSource, llm: LLMClient) -> None:
+    def __init__(self, source: MailSource, llm: LLMClient, max_mails: int = MAX_MAILS) -> None:
+        if max_mails < 1:
+            raise ValueError("max_mails doit être au moins 1")
         self._source = source
         self._llm = llm
+        self._max_mails = max_mails
 
     def run(self, params: MailSummarizeInput) -> CapabilityResult:
         try:
@@ -84,6 +92,10 @@ class MailSummarize(Capability[MailSummarizeInput]):
         if not mails:
             return CapabilityResult(display=header)
 
+        mails, skipped = keep_most_recent(mails, self._max_mails)
+        if skipped:
+            header += "\n" + overflow_notice(skipped, self._max_mails)
+
         try:
             summary = summarize_mails(self._llm, mails)
         except LLMError as exc:
@@ -94,6 +106,19 @@ class MailSummarize(Capability[MailSummarizeInput]):
             return CapabilityResult(display="", error=ErrorCode.INTERNAL_ERROR)
 
         return CapabilityResult(display=render(header, mails, summary))
+
+
+def keep_most_recent(mails: list[Email], limit: int) -> tuple[list[Email], int]:
+    """Garde les `limit` mails les plus récents, dans leur ordre d'origine.
+
+    Renvoie aussi le nombre de mails écartés, pour que le code l'affiche : un mail écarté
+    n'est jamais passé sous silence.
+    """
+    if len(mails) <= limit:
+        return mails, 0
+    newest = sorted(mails, key=lambda m: m.received_at, reverse=True)[:limit]
+    kept_ids = {m.id for m in newest}
+    return [m for m in mails if m.id in kept_ids], len(mails) - limit
 
 
 # --- Le sous-agent ------------------------------------------------------------------------
@@ -142,6 +167,13 @@ def period_header(since: datetime, count: int) -> str:
     if count == 0:
         return f"{period} : aucun mail sur cette période."
     return f"{period} : {count} mail(s)."
+
+
+def overflow_notice(skipped: int, limit: int) -> str:
+    return (
+        f"Seuls les {limit} plus récents sont résumés : "
+        f"{skipped} mail(s) plus ancien(s) non résumé(s). Réduis la période pour les voir."
+    )
 
 
 def tally(actions: int, suspicious: int, others: int, missing: int) -> str:

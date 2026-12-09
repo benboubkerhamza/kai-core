@@ -159,3 +159,25 @@ def test_fake_source_filters_by_date_and_sorts_newest_first() -> None:
     assert [m.id for m in last_day] == ["m01", "m02", "m03", "m04", "m05"]
     assert len(everything) == 10
     assert everything[0].received_at > everything[-1].received_at
+
+
+def test_only_the_most_recent_mails_go_to_the_llm() -> None:
+    mails = [mail(f"m{i}", hours_ago=i) for i in range(5)]  # m0 le plus récent, m4 le plus ancien
+    llm = FakeLLM([{"overview": "Ok.", "items": [item(f"m{i}") for i in range(3)]}])
+    result = MailSummarize(ListSource(mails), llm, max_mails=3).run(params())
+
+    prompt = llm.calls[0].prompt
+    assert all(f'id="m{i}"' in prompt for i in range(3))
+    assert 'id="m3"' not in prompt and 'id="m4"' not in prompt
+    # Les mails écartés sont annoncés, pas passés sous silence ni comptés comme oubliés.
+    assert "Seuls les 3 plus récents" in result.display
+    assert "2 mail(s) plus ancien(s) non résumé(s)" in result.display
+    assert "5 mail(s)" in result.display
+    assert "Non résumés — à vérifier" not in result.display
+
+
+def test_no_notice_when_under_the_limit() -> None:
+    mails = [mail(f"m{i}") for i in range(3)]
+    llm = FakeLLM([{"overview": "Ok.", "items": [item(f"m{i}") for i in range(3)]}])
+    result = MailSummarize(ListSource(mails), llm, max_mails=3).run(params())
+    assert "Seuls les" not in result.display

@@ -17,7 +17,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D9+ | Mémoire long terme, permissions des actions, mode proactif, où tourne Kai | — | 🕒 Après le MVP |
 | D10 | Outillage & structure (uv, Python 3.14, ruff/pytest/mypy, `src/`) | 🚪↔️ | ✅ [ADR 0006](adr/0006-outillage-et-structure-du-projet.md) |
 | D11 | Stratégie d'évaluation | 🚪↔️ (à décider tôt) | ✅ [ADR 0007](adr/0007-strategie-d-evaluation.md) — jeu hybride ; seuils à confirmer |
-| D12 | Volume de mails : que faire quand il y en a trop pour un seul appel | 🚪↔️ | ⏳ À trancher (avant la vraie source Graph) |
+| D12 | Volume de mails : que faire quand il y en a trop pour un seul appel | 🚪↔️ | ✅ [ADR 0008](adr/0008-volume-de-mails.md) — A maintenant, en route vers C |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -161,7 +161,7 @@ Proposition (à discuter) :
 
 ---
 
-## D12 — Volume de mails ⏳
+## D12 — Volume de mails ✅ → [ADR 0008](adr/0008-volume-de-mails.md)
 
 **Question (Hamza).** Si la boîte contient beaucoup de mails, les envoyer tous d'un coup au sous-agent fait-il « sauter » le contexte ?
 
@@ -181,3 +181,5 @@ Kai ne plante pas (une capacité ne lève jamais d'exception) et un mail oublié
 À combiner avec n'importe quelle option : **réduire le volume par le code** en amont (filtre « non lus » fourni par Graph, corps plus courts quand les mails sont nombreux).
 
 **Recommandation.** C, en deux temps : **A maintenant** (plafond, plus éventuellement le filtre « non lus »), puisque la boîte de test contiendra environ 20 mails. **B ensuite, déclenché par une mesure** : un test de montée en charge dans l'évaluation (50 / 100 / 200 mails) pour voir à quel volume la couverture et le rappel des suspects baissent. Le seuil de bascule se mesure, il ne se devine pas.
+
+**Décision (Hamza, 2026-12-09).** A maintenant, en route vers C : plafond de 50 mails, sans filtre « non lus ». B sera ajouté si le test de montée en charge le justifie.
