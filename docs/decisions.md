@@ -13,12 +13,13 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D5 | Stockage des secrets | 🚪➡️ | ✅ [ADR 0009](adr/0009-configuration-et-secrets.md) — config dans `.env`, jeton chiffré DPAPI hors du dépôt |
 | D6 | Interface de chat | 🚪↔️ | ✅ [ADR 0006](adr/0006-outillage-et-structure-du-projet.md) — REPL terminal |
 | D7 | Découpage des capacités : par domaine ou par appareil | 🚪↔️ (tôt), 🚪➡️ (tard) | ⏳ Avant la 2ᵉ capacité |
-| D8 | Parler directement à un sous-agent (handoff) | 🚪↔️ | 🕒 Après le MVP |
+| D8 | Parler directement à un sous-agent (handoff) | 🚪↔️ | ⏳ Avancée : prochaine évolution après le test du branchement réel |
 | D9+ | Mémoire long terme, permissions des actions, mode proactif, où tourne Kai | — | 🕒 Après le MVP |
 | D10 | Outillage & structure (uv, Python 3.14, ruff/pytest/mypy, `src/`) | 🚪↔️ | ✅ [ADR 0006](adr/0006-outillage-et-structure-du-projet.md) |
 | D11 | Stratégie d'évaluation | 🚪↔️ (à décider tôt) | ✅ [ADR 0007](adr/0007-strategie-d-evaluation.md) — jeu hybride ; seuils à confirmer |
 | D12 | Volume de mails : que faire quand il y en a trop pour un seul appel | 🚪↔️ | ✅ [ADR 0008](adr/0008-volume-de-mails.md) — A maintenant, en route vers C |
 | D13 | Lire aussi le dossier « Courrier indésirable » ? | 🚪↔️ | ⏳ Quand la boîte de test aura assez de mails pour observer |
+| D14 | Plusieurs actions par message (*plan-then-execute*) | 🚪↔️ | 🕒 Si le besoin se confirme à l'usage |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -150,7 +151,7 @@ Proposition (à discuter) :
 
 ---
 
-## D8 — Parler directement à un sous-agent (handoff) 🕒
+## D8 — Parler directement à un sous-agent (handoff) ⏳ (avancée le 2026-12-09)
 
 **Idée (Hamza).** « Kai, passe-moi l'agent Santé », puis discuter avec lui directement, et basculer vers un autre (« @agenda … ») sans repasser par Kai.
 
@@ -209,8 +210,59 @@ Réservoir d'idées, rangées par niveau de risque. Aucune n'est décidée ; cha
 | **Date de fin** (`until`) dans la demande | 🟢 Lecture | Pour « la semaine dernière » ; aujourd'hui seul `since` existe |
 | **Chercher** un mail (par expéditeur, sujet, mot-clé) | 🟢 Lecture | |
 | Résumé de **grands volumes** (map-reduce) | 🟢 Lecture | Prévu par l'ADR 0008, déclenché par un test de montée en charge |
-| **Ranger** réellement les mails (dossiers, catégories Outlook, marquer comme lu) | 🟠 Écriture | `Mail.ReadWrite` ; confirmation ; risque d'injection qui fait agir Kai |
+| **Ranger** réellement les mails : **catégories Outlook** (préférence d'Hamza), plutôt que des dossiers | 🟠 Écriture | Voir « Règles pour les capacités d'écriture » ci-dessous |
 | Préparer un **brouillon** de réponse | 🟠 Écriture | |
 | **Répondre / transférer** | 🔴 Envoi | Le plus risqué : conception de sécurité dédiée |
 
-Rappel : **D7 (découpage des capacités)** est à trancher avant la 2ᵉ capacité.
+Rappel : **D7 (découpage des capacités)** est à trancher avant la 2ᵉ capacité. Piste discutée : « résumer » et « classer » à l'affichage sont deux vues du même travail → un champ « catégorie » dans la sortie du sous-agent actuel et un paramètre d'affichage, plutôt qu'une capacité séparée. **On découpe selon le travail et les droits, pas selon chaque formulation.**
+
+---
+
+## Révision de D8 et feuille de route de l'agent Mail (discussion du 2026-12-09)
+
+**Constat d'Hamza.** Les limites actuelles gênent : une seule action par message, pas de questions de suivi sur le contenu, mails relus à chaque demande. Elles viennent de l'**implémentation minimale du MVP**, pas de l'architecture.
+
+**Les deux protections de Kai** (rappel, car elles guident tout ce qui suit) :
+1. **Ce qu'un LLM peut déclencher** : jamais d'outil de Claude Code ; seulement des capacités en liste fermée, **proposées** en JSON puis vérifiées et exécutées par le code.
+2. **Ce qu'un LLM lit** : celui qui choisit des actions ne doit pas lire de contenu non fiable ; sinon (agent Mail avec capacités), compensations proportionnées.
+
+|  | Lit du contenu non fiable | N'en lit pas |
+|---|---|---|
+| **Peut déclencher des actions** | ⚠️ Zone dangereuse → compensations | ✅ Cerveau de Kai |
+| **Ne peut rien déclencher** | ✅ Sous-agent Mail actuel | — |
+
+**Cible du handoff (scénario d'Hamza).**
+1. « Passe-moi l'agent Mail » → le **code** bascule la conversation. L'agent n'a encore rien lu.
+2. « Résume mes 20 derniers mails » → l'agent **propose** `mail.fetch(20)` ; le code exécute (lecture : sans confirmation) ; l'agent résume. **Dès lors, l'agent est contaminé.**
+3. « Classe-les avec les catégories Outlook » → l'agent a les mails **dans sa mémoire de conversation** (pas de relecture) et **propose** un plan ; le code le vérifie ; **Hamza confirme** ; le code appelle Graph.
+
+Sa mémoire peut contenir du contenu non fiable parce qu'elle est en quarantaine : ce qu'il produit ne va qu'à Hamza, jamais au cerveau de Kai.
+
+**Capacités de l'agent Mail, par niveau.**
+| Capacités | Verdict |
+|---|---|
+| Lecture (récupérer, chercher, compter) | ✅ Sa sortie ne va qu'à Hamza : aucun canal de fuite |
+| Écriture réversible (catégoriser, déplacer) | ⚠️ Avec les règles ci-dessous |
+| Envoi, suppression | ❌ Pas sans conception dédiée |
+| Outils de Claude Code | ❌ Jamais |
+
+**Règles pour les capacités d'écriture** (dans le code, pas dans le prompt) :
+- le LLM **propose** un plan, le code le **vérifie**, Hamza **confirme**, le code **exécute** ;
+- liste fermée d'actions : catégoriser, déplacer, créer un dossier ; **jamais** supprimer ni envoyer ;
+- catégories et dossiers choisis par Hamza ; **un mail suspect n'est jamais touché** ;
+- plans courts (contre la fatigue de confirmation) ; **journal d'annulation** ;
+- droit `Mail.ReadWrite` = nouvelle décision (il permet aussi de supprimer : la seule barrière est notre code) ;
+- barre d'évaluation plus haute avant d'activer l'écriture : une erreur de rangement **cache** un mail ;
+- alternative à préférer quand c'est possible : **une règle Outlook** rédigée une fois (ce qui s'applique en continu et de façon prévisible est une règle, pas un agent).
+
+**Feuille de route.**
+1. Tester le branchement réel tel quel (en cours).
+2. **D8** : handoff, agent Mail avec mémoire et capacités de lecture.
+3. Catégories à l'affichage, évaluées.
+4. Écriture des catégories dans Outlook, avec confirmation (décision sur `Mail.ReadWrite`).
+
+---
+
+## D14 — Plusieurs actions par message (*plan-then-execute*) 🕒
+
+Aujourd'hui le cerveau rend **une** décision par message (« résume puis classe » impossible). Ce n'est pas une contrainte de sécurité : enchaîner des actions sur les mêmes paramètres ne demande pas de voir le contenu. Le cerveau écrirait un plan de plusieurs étapes, exécuté par le code. Seule limite de fond : le cerveau ne peut pas décider **en fonction du contenu** (« s'il y a une facture, alors… ») ; ce raisonnement se fait dans la quarantaine (agent Mail). **À trancher** si le besoin se confirme à l'usage.
