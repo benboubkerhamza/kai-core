@@ -20,7 +20,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D12 | Volume de mails : que faire quand il y en a trop pour un seul appel | 🚪↔️ | ✅ [ADR 0008](adr/0008-volume-de-mails.md) — A maintenant, en route vers C |
 | D13 | Lire aussi le dossier « Courrier indésirable » ? | 🚪↔️ | ⏳ Quand la boîte de test aura assez de mails pour observer |
 | D14 | Plusieurs actions par message (*plan-then-execute*) | 🚪↔️ | 🕒 Si le besoin se confirme à l'usage |
-| D15 | Références aux objets de session (désigner un mail sans que le cerveau le lise) | 🚪↔️ maintenant, 🚪➡️ après quelques capacités | ⏳ À trancher (lot 2) |
+| D15 | Références aux objets de session (désigner un mail sans que le cerveau le lise) | 🚪↔️ maintenant, 🚪➡️ après quelques capacités | ✅ [ADR 0010](adr/0010-references-aux-objets-de-session.md) — A maintenant, C ensuite |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -288,7 +288,7 @@ Revue indépendante : [docs/reviews/2026-12-09-revue-critique-architecture.md](r
 
 ---
 
-## D15 — Références aux objets de session ⏳
+## D15 — Références aux objets de session ✅ → [ADR 0010](adr/0010-references-aux-objets-de-session.md)
 
 **Problème (revue, C3).** Le cerveau ne peut pas désigner un mail : il n'en voit ni l'expéditeur, ni l'objet, ni le résumé (dual LLM). Donc « réponds au 2ᵉ mail », « classe ceux-là », « dis-m'en plus sur celui de Paul » sont impossibles, et plus tard l'enchaînement (D14) et l'envoi aussi. Lui donner le contenu casserait la règle 2.
 
@@ -321,3 +321,5 @@ Dans C, le cerveau transmet **tes mots** (fiables : c'est toi) au résolveur, qu
 **Recommandation : A maintenant, C ensuite.** A apporte toute la mécanique (table, identifiants, résolution par le code) sans aucun risque nouveau, et suffit pour « m2 » ou « les mails à traiter ». C s'ajoute par-dessus, sans rien casser, quand désigner par numéro deviendra pénible à l'usage. B est rejetée : elle fait entrer du texte d'attaquant dans le cerveau.
 
 **Porte.** À double sens aujourd'hui (une seule capacité) ; le contrat des capacités change (elles enregistrent leurs objets), donc à sens unique après quelques capacités : c'est pour ça qu'on le fait maintenant.
+
+**Décision (Hamza, 2026-12-09).** A maintenant, C ensuite ; B rejetée. Choix par défaut validés (session, `m1`/`m2`, table générique dans le cœur, faits sûrs visibles par le cerveau).
