@@ -7,8 +7,8 @@ from kai.capabilities.mail.models import (
     Email,
     MailAuthError,
     MailSourceError,
-    MailSummarizeInput,
 )
+from kai.capabilities.mail.query import MailQuery, MailSummarizeInput, matches
 from kai.capabilities.mail.sources.fake import FakeMailSource
 from kai.core.contract import ErrorCode
 from kai.llm.base import LLMError
@@ -32,10 +32,12 @@ class ListSource:
         self.mails = mails or []
         self.error = error
 
-    def list_since(self, since: datetime) -> list[Email]:
+    def find(self, query: MailQuery) -> list[Email]:
         if self.error:
             raise self.error
-        return [m for m in self.mails if m.received_at >= since]
+        # Filtre sans retrier : l'ordre des mails de test est celui de la liste.
+        found = [m for m in self.mails if matches(query, m)]
+        return found[: query.limit] if query.limit else found
 
 
 def item(mail_id: str, needs_action: bool = False, suspicious: bool = False) -> dict[str, object]:
@@ -153,8 +155,8 @@ def test_invalid_llm_output_becomes_error_code() -> None:
 # --- Source de faux mails ---------------------------------------------------------------------
 def test_fake_source_filters_by_date_and_sorts_newest_first() -> None:
     source = FakeMailSource(clock=lambda: NOW)
-    last_day = source.list_since(NOW - timedelta(hours=24))
-    everything = source.list_since(NOW - timedelta(days=30))
+    last_day = source.find(MailQuery(since=NOW - timedelta(hours=24)))
+    everything = source.find(MailQuery(since=NOW - timedelta(days=30)))
 
     assert [m.id for m in last_day] == ["m01", "m02", "m03", "m04", "m05"]
     assert len(everything) == 10

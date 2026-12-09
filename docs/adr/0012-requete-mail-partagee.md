@@ -1,6 +1,6 @@
 # ADR 0012 — Une requête Mail typée, partagée par trois capacités
 
-- **Statut :** Accepté (champs exacts de la requête à confirmer par le spike Graph)
+- **Statut :** Accepté ; champs confirmés par le [spike Graph](../../spikes/graph_search/README.md) (tout tient dans un seul `$filter` + tri), implémenté le 2026-12-09
 - **Date :** 2026-12-09
 - **Décideur :** Hamza
 - **Type de porte :** 🚪↔️ (une capacité, un domaine) ; le modèle `MailQuery` deviendra une porte à sens unique quand d'autres capacités Mail s'appuieront dessus

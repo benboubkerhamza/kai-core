@@ -1,12 +1,14 @@
 """Modèles de la capacité Mail."""
 
 from datetime import datetime
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from kai.core.contract import SafeFacts
-from kai.core.dates import RecentPast
+
+if TYPE_CHECKING:
+    from kai.capabilities.mail.query import MailQuery
 
 
 class Email(BaseModel):
@@ -31,19 +33,13 @@ class MailAuthError(MailSourceError):
 
 
 class MailSource(Protocol):
-    """D'où viennent les mails : faux mails aujourd'hui, Microsoft Graph demain (ADR 0003)."""
+    """D'où viennent les mails : faux mails ou Microsoft Graph (ADR 0003).
 
-    def list_since(self, since: datetime) -> list[Email]: ...
+    `find` applique une requête typée (ADR 0012) et renvoie les mails complets (corps
+    compris), du plus récent au plus ancien.
+    """
 
-
-# --- Entrée de la capacité (validée par le code, schéma JSON généré pour le cerveau) ---
-class MailSummarizeInput(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    since: RecentPast = Field(
-        description="Début de la période à résumer, ISO 8601 avec fuseau horaire "
-        "(30 jours maximum dans le passé)."
-    )
+    def find(self, query: MailQuery) -> list[Email]: ...
 
 
 # --- Sortie du sous-agent (structurée, validée par le code) -----------------------------
@@ -80,5 +76,6 @@ class MailFacts(SafeFacts):
 
     received_at: datetime
     summarized: bool
+    unread: bool | None = None
     needs_action: bool | None = None
     suspicious: bool | None = None

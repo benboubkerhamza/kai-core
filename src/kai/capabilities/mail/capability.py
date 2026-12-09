@@ -5,7 +5,6 @@ Le sous-agent lit du contenu non fiable (les mails). Il n'a aucun outil, et son 
 """
 
 import logging
-from datetime import datetime
 
 from pydantic import ValidationError
 
@@ -15,10 +14,10 @@ from kai.capabilities.mail.models import (
     MailFacts,
     MailSource,
     MailSourceError,
-    MailSummarizeInput,
     MailSummary,
     SummaryItem,
 )
+from kai.capabilities.mail.query import MailSummarizeInput, describe
 from kai.core.contract import Capability, CapabilityResult, ErrorCode, Nature, Permission
 from kai.core.objects import ObjectStore
 from kai.core.safety import describe_exception, single_line
@@ -61,8 +60,10 @@ calcule et affiche lui-même les totaux).
 class MailSummarize(Capability[MailSummarizeInput]):
     name = "mail.summarize"
     description = (
-        "Résume les mails reçus depuis une date donnée : qui a écrit, de quoi il s'agit, "
-        "et ce qui demande une action d'Hamza."
+        "Résume des mails (au plus 50) : qui a écrit, de quoi il s'agit, ce qui demande une "
+        "action d'Hamza, ce qui est suspect. Les mails sont choisis soit par une requête "
+        "(période, expéditeur, objet, non lus, nombre : les mêmes champs que mail.search), "
+        "soit par les identifiants de mails déjà listés (refs). Sans champ : les plus récents."
     )
     nature = Nature.SUBAGENT
     permissions = frozenset({Permission.MAIL_READ})
@@ -93,14 +94,22 @@ class MailSummarize(Capability[MailSummarizeInput]):
             return CapabilityResult(display="", error=ErrorCode.INTERNAL_ERROR)
 
     def _run(self, params: MailSummarizeInput) -> CapabilityResult:
-        try:
-            mails = self._source.list_since(params.since)
-        except MailAuthError:
-            return CapabilityResult(display="", error=ErrorCode.AUTH_EXPIRED)
-        except MailSourceError:
-            return CapabilityResult(display="", error=ErrorCode.SOURCE_UNAVAILABLE)
+        if params.refs:
+            mails = self._from_session(params.refs)
+            if mails is None:
+                return CapabilityResult(display="", error=ErrorCode.NOT_FOUND)
+            label = "Mails " + ", ".join(params.refs)
+        else:
+            query = params.as_query()
+            try:
+                mails = self._source.find(query)
+            except MailAuthError:
+                return CapabilityResult(display="", error=ErrorCode.AUTH_EXPIRED)
+            except MailSourceError:
+                return CapabilityResult(display="", error=ErrorCode.SOURCE_UNAVAILABLE)
+            label = describe(query)
 
-        header = period_header(params.since, len(mails))
+        header = count_header(label, len(mails))
         if not mails:
             return CapabilityResult(display=header)
 
@@ -120,6 +129,16 @@ class MailSummarize(Capability[MailSummarizeInput]):
         refs = register_mails(self._objects, mails, summary)
         return CapabilityResult(display=render(header, mails, summary, refs))
 
+    def _from_session(self, refs: list[str]) -> list[Email] | None:
+        """Les mails déjà listés : pas de nouvelle lecture de la boîte."""
+        mails: list[Email] = []
+        for ref in refs:
+            obj = self._objects.get(ref)
+            if obj is None or obj.kind != "mail" or not isinstance(obj.payload, Email):
+                return None
+            mails.append(obj.payload)
+        return mails
+
 
 def register_mails(
     objects: ObjectStore, mails: list[Email], summary: MailSummary
@@ -135,8 +154,29 @@ def register_mails(
         facts = MailFacts(
             received_at=mail.received_at,
             summarized=item is not None,
+            unread=None if mail.is_read is None else not mail.is_read,
             needs_action=item.needs_action if item else None,
             suspicious=item.suspicious if item else None,
+        )
+        refs[mail.id] = objects.register(
+            kind="mail", prefix="m", key=mail.id, payload=mail, facts=facts
+        )
+    return refs
+
+
+def register_listed(objects: ObjectStore, mails: list[Email]) -> dict[str, str]:
+    """Enregistre des mails LISTÉS (sans résumé), sans effacer ce qu'un résumé précédent
+    a appris sur eux (à traiter, suspect)."""
+    refs: dict[str, str] = {}
+    for mail in mails:
+        known = objects.by_key("mail", mail.id)
+        previous = known.facts if known and isinstance(known.facts, MailFacts) else None
+        facts = MailFacts(
+            received_at=mail.received_at,
+            summarized=previous.summarized if previous else False,
+            unread=None if mail.is_read is None else not mail.is_read,
+            needs_action=previous.needs_action if previous else None,
+            suspicious=previous.suspicious if previous else None,
         )
         refs[mail.id] = objects.register(
             kind="mail", prefix="m", key=mail.id, payload=mail, facts=facts
@@ -197,18 +237,17 @@ def format_mails(mails: list[Email]) -> str:
 
 
 # --- Rendu pour Hamza (fait par le CODE) --------------------------------------------------
-def period_header(since: datetime, count: int) -> str:
-    """Affiche la période COMPRISE, pour qu'une mauvaise interprétation soit visible."""
-    period = f"Mails depuis le {since:%d/%m/%Y à %H:%M}"
+def count_header(label: str, count: int) -> str:
+    """Affiche la requête COMPRISE (`describe`), pour qu'une mauvaise interprétation se voie."""
     if count == 0:
-        return f"{period} : aucun mail sur cette période."
-    return f"{period} : {count} mail(s)."
+        return f"{label} : aucun mail."
+    return f"{label} : {count} mail(s)."
 
 
 def overflow_notice(skipped: int, limit: int) -> str:
     return (
         f"Seuls les {limit} plus récents sont résumés : "
-        f"{skipped} mail(s) plus ancien(s) non résumé(s). Réduis la période pour les voir."
+        f"{skipped} mail(s) plus ancien(s) non résumé(s). Précise la requête pour les voir."
     )
 
 

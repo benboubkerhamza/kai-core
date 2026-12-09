@@ -29,6 +29,8 @@ from pydantic import ValidationError
 from evals.brain.grading import Grade, grade
 from kai.capabilities.mail.capability import MailSummarize
 from kai.capabilities.mail.models import Email
+from kai.capabilities.mail.query import MailQuery, matches
+from kai.capabilities.mail.search import MailSearch
 from kai.capabilities.mail.show import MailShow
 from kai.core.kai import Kai
 from kai.core.objects import ObjectStore
@@ -63,8 +65,11 @@ class ListSource:
     def __init__(self, mails: list[Email]) -> None:
         self._mails = mails
 
-    def list_since(self, since: datetime) -> list[Email]:
-        return [m for m in self._mails if m.received_at >= since]
+    def find(self, query: MailQuery) -> list[Email]:
+        # Filtre SANS retrier : les identifiants m1…m8 doivent suivre l'ordre de la table S1
+        # (dataset.json), sur laquelle reposent les étiquettes.
+        found = [m for m in self._mails if matches(query, m)]
+        return found[: query.limit] if query.limit else found
 
 
 # --- Construction du contexte avec le vrai code ----------------------------------------------
@@ -109,8 +114,11 @@ def build_kai(
     client = ScriptedThenReal(scripted, real)
     objects = ObjectStore()
     registry = CapabilityRegistry()
-    registry.register(MailSummarize(ListSource(mails), client, objects=objects))
+    # Mêmes capacités, dans le même ordre, que build_kai (cli.py).
+    source = ListSource(mails)
+    registry.register(MailSearch(source, objects))
     registry.register(MailShow(objects))
+    registry.register(MailSummarize(source, client, objects=objects))
     kai = Kai(client, registry, objects=objects)
     for message in steps:
         reply = kai.handle(message)

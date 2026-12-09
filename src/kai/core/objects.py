@@ -57,6 +57,10 @@ class ObjectStore:
     def get(self, ref: str) -> SessionObject | None:
         return self._objects.get(ref)
 
+    def by_key(self, kind: str, key: str) -> SessionObject | None:
+        ref = self._by_key.get((kind, key))
+        return self._objects.get(ref) if ref else None
+
     def of_kind(self, kind: str) -> list[SessionObject]:
         return [o for o in self._objects.values() if o.kind == kind]
 

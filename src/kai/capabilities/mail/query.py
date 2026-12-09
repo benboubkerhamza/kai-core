@@ -4,16 +4,24 @@ Le cerveau REMPLIT cette structure ; le code la valide puis la traduit (requête
 filtrage local pour la fausse source). Souple dans ce qu'elle exprime, bornée dans ce qu'elle
 fait : lecture seule, champs connus.
 
-Statut : modèle provisoire. Les champs exacts seront confirmés par le spike Graph
-(spikes/graph_search) avant d'être branchés aux capacités.
+Champs confirmés par le spike Graph (spikes/graph_search) : tout tient dans un seul
+`$filter` + tri, sur un compte perso.
 """
 
 import unicodedata
-from typing import Self
+from typing import Annotated, Self
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 from kai.capabilities.mail.models import Email
+from kai.core.contract import REF_PATTERN
 from kai.core.dates import Past
 from kai.core.safety import single_line
 
@@ -90,3 +98,46 @@ def apply_query(query: MailQuery, mails: list[Email]) -> list[Email]:
     found = sorted((m for m in mails if matches(query, m)), key=lambda m: m.received_at)
     found.reverse()
     return found[: query.limit] if query.limit else found
+
+
+def describe(query: MailQuery) -> str:
+    """La requête COMPRISE, en clair, affichée par le code : une mauvaise interprétation
+    du cerveau (mauvaise date, mauvais expéditeur) se voit tout de suite."""
+    parts: list[str] = []
+    if query.sender:
+        parts.append(f"de « {query.sender} »")
+    if query.subject:
+        parts.append(f"objet contenant « {query.subject} »")
+    if query.unread is not None:
+        parts.append("non lus" if query.unread else "déjà lus")
+    if query.since:
+        parts.append(f"depuis le {query.since:%d/%m/%Y à %H:%M}")
+    if query.until:
+        parts.append(f"jusqu'au {query.until:%d/%m/%Y à %H:%M}")
+    if query.limit:
+        parts.append(f"les {query.limit} plus récents")
+    return "Mails " + (", ".join(parts) if parts else "les plus récents")
+
+
+# --- Entrée de mail.summarize : une requête, ou des identifiants déjà affichés ---------------
+SessionRef = Annotated[str, StringConstraints(pattern=REF_PATTERN)]
+
+
+class MailSummarizeInput(MailQuery):
+    refs: list[SessionRef] | None = Field(
+        default=None,
+        min_length=1,
+        max_length=50,
+        description="Identifiants de mails déjà listés (m1, m2…) à résumer. Exclusif avec les "
+        "autres champs : soit des identifiants, soit une requête.",
+    )
+
+    @model_validator(mode="after")
+    def _refs_or_query(self) -> Self:
+        query_fields = self.model_dump(exclude={"refs"}, exclude_none=True)
+        if self.refs and query_fields:
+            raise ValueError("donner soit des identifiants (refs), soit une requête, pas les deux")
+        return self
+
+    def as_query(self) -> MailQuery:
+        return MailQuery.model_validate(self.model_dump(exclude={"refs"}, by_alias=True))

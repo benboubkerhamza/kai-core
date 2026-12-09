@@ -10,11 +10,19 @@ from typing import Any
 import pytest
 
 from kai.capabilities.mail.models import MailAuthError, MailSourceError
+from kai.capabilities.mail.query import MailQuery
 from kai.capabilities.mail.sources import graph
-from kai.capabilities.mail.sources.graph import GRAPH, GraphMailSource, first_page_url
+from kai.capabilities.mail.sources.graph import (
+    GRAPH,
+    GraphMailSource,
+    build_filter,
+    first_page_url,
+    odata_string,
+)
 from kai.capabilities.mail.sources.graph_auth import MsalTokenProvider
 
 SINCE = datetime(2026, 12, 1, 9, 30, tzinfo=UTC)
+Q = MailQuery(since=SINCE)
 
 
 def message(id_: str, html: str = "<p>Bonjour</p>") -> dict[str, Any]:
@@ -45,7 +53,7 @@ def source(fake: FakeGraph, **kwargs: Any) -> GraphMailSource:
 
 def test_first_page_filters_inbox_since_date_in_utc() -> None:
     paris = timezone(timedelta(hours=1))
-    url = first_page_url(SINCE.astimezone(paris))
+    url = first_page_url(MailQuery(since=SINCE.astimezone(paris)))
     query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
     assert url.startswith(f"{GRAPH}/me/mailFolders/inbox/messages?")
     assert query["$filter"] == ["receivedDateTime ge 2026-12-01T09:30:00Z"]
@@ -53,9 +61,9 @@ def test_first_page_filters_inbox_since_date_in_utc() -> None:
 
 
 def test_messages_go_through_the_same_preparation_as_fixtures() -> None:
-    first = first_page_url(SINCE)
+    first = first_page_url(Q)
     fake = FakeGraph({first: {"value": [message("m1", "<style>x</style><p>Réunion à 10h</p>")]}})
-    [mail] = source(fake).list_since(SINCE)
+    [mail] = source(fake).find(Q)
     assert mail.id == "m1"
     assert mail.sender == "Alice <alice@exemple.com>"
     assert mail.body == "Réunion à 10h"
@@ -63,7 +71,7 @@ def test_messages_go_through_the_same_preparation_as_fixtures() -> None:
 
 
 def test_follows_pages() -> None:
-    first = first_page_url(SINCE)
+    first = first_page_url(Q)
     second = f"{GRAPH}/me/mailFolders/inbox/messages?$skip=50"
     fake = FakeGraph(
         {
@@ -71,21 +79,21 @@ def test_follows_pages() -> None:
             second: {"value": [message("m2")]},
         }
     )
-    assert [m.id for m in source(fake).list_since(SINCE)] == ["m1", "m2"]
+    assert [m.id for m in source(fake).find(Q)] == ["m1", "m2"]
 
 
 def test_token_is_never_sent_outside_graph() -> None:
-    first = first_page_url(SINCE)
+    first = first_page_url(Q)
     fake = FakeGraph(
         {first: {"value": [message("m1")], "@odata.nextLink": "https://attaquant.example/vol"}}
     )
     with pytest.raises(MailSourceError):
-        source(fake).list_since(SINCE)
+        source(fake).find(Q)
     assert all(url.startswith(GRAPH + "/") for url, _ in fake.calls)
 
 
 def test_stops_paginating_at_the_safety_limit() -> None:
-    first = first_page_url(SINCE)
+    first = first_page_url(Q)
     second = f"{GRAPH}/page2"
     fake = FakeGraph(
         {
@@ -93,15 +101,15 @@ def test_stops_paginating_at_the_safety_limit() -> None:
             second: {"value": [message("m3")]},
         }
     )
-    assert [m.id for m in source(fake, max_fetch=2).list_since(SINCE)] == ["m1", "m2"]
+    assert [m.id for m in source(fake, max_fetch=2).find(Q)] == ["m1", "m2"]
     assert len(fake.calls) == 1
 
 
 def test_unexpected_message_format_fails_loudly() -> None:
-    first = first_page_url(SINCE)
+    first = first_page_url(Q)
     fake = FakeGraph({first: {"value": [{"id": "m1"}]}})
     with pytest.raises(MailSourceError):
-        source(fake).list_since(SINCE)
+        source(fake).find(Q)
 
 
 def test_auth_error_from_token_provider_propagates() -> None:
@@ -109,7 +117,7 @@ def test_auth_error_from_token_provider_propagates() -> None:
         raise MailAuthError("expiré")
 
     with pytest.raises(MailAuthError):
-        GraphMailSource(expired, fetch=FakeGraph({})).list_since(SINCE)
+        GraphMailSource(expired, fetch=FakeGraph({})).find(Q)
 
 
 # --- Transport HTTP --------------------------------------------------------------------
@@ -169,3 +177,57 @@ def test_expired_token_means_login_required() -> None:
 def test_silent_token_is_returned() -> None:
     app = FakeMsalApp([{"username": "test"}], {"access_token": "abc"})
     assert MsalTokenProvider(app)() == "abc"
+
+
+# --- Traduction de la requête typée en $filter (ADR 0012, spike graph_search) --------------
+def test_full_query_becomes_one_filter_sorted_newest_first() -> None:
+    query = MailQuery.model_validate(
+        {
+            "since": "2026-10-01T00:00:00+02:00",
+            "until": "2026-12-01T00:00:00+01:00",
+            "from": "SNCF",
+            "subject": "billet",
+            "unread": True,
+            "limit": 20,
+        }
+    )
+    assert build_filter(query) == (
+        "receivedDateTime ge 2026-09-30T22:00:00Z and receivedDateTime lt 2026-11-30T23:00:00Z"
+        " and isRead eq false and (contains(from/emailAddress/name, 'SNCF') or "
+        "contains(from/emailAddress/address, 'SNCF')) and contains(subject, 'billet')"
+    )
+    params = urllib.parse.parse_qs(urllib.parse.urlparse(first_page_url(query)).query)
+    assert params["$orderby"] == ["receivedDateTime desc"]
+    assert params["$top"] == ["20"]
+
+
+def test_sorted_property_is_always_in_the_filter() -> None:
+    # Graph exige la propriété triée dans le filtre : même sans date demandée.
+    assert build_filter(MailQuery(subject="x")).startswith("receivedDateTime ge 1900-01-01")
+
+
+def test_llm_values_cannot_rewrite_the_odata_filter() -> None:
+    """Injection OData : une apostrophe dans une valeur venue du LLM doit être échappée."""
+    hostile = "l'agence') or (true"
+    assert odata_string(hostile) == "'l''agence'') or (true'"
+    clause = build_filter(MailQuery(subject=hostile))
+    assert "contains(subject, 'l''agence'') or (true')" in clause
+    # Une seule paire de délimiteurs de littéral réellement ouverte/fermée par le code.
+    assert clause.count(" or (true'") == 1 and "') or (true" not in clause.replace("''", "")
+
+
+def test_limit_stops_reading_pages() -> None:
+    query = MailQuery(since=SINCE, limit=2)
+    first = first_page_url(query)
+    fake = FakeGraph(
+        {first: {"value": [message("m1"), message("m2")], "@odata.nextLink": f"{GRAPH}/p2"}}
+    )
+    assert [m.id for m in source(fake).find(query)] == ["m1", "m2"]
+    assert len(fake.calls) == 1
+
+
+def test_read_state_comes_from_graph() -> None:
+    first = first_page_url(Q)
+    fake = FakeGraph({first: {"value": [{**message("m1"), "isRead": False}]}})
+    [mail] = source(fake).find(Q)
+    assert mail.is_read is False

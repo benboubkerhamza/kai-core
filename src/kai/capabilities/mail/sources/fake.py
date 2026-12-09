@@ -2,7 +2,8 @@
 
 Les mails sont stockés au FORMAT MICROSOFT GRAPH (HTML, champs Graph) et passent par la même
 étape de préparation que les futurs vrais mails (ADR 0007). Seule différence : la date est
-relative (`hours_ago`), pour que la boîte reste toujours dans la fenêtre des 30 jours.
+relative (`hours_ago`), pour que la boîte reste toujours récente. Elle filtre avec le même
+modèle de requête que Graph (`apply_query`, ADR 0012).
 """
 
 import json
@@ -15,6 +16,7 @@ from typing import Any
 from kai.capabilities.mail.graph import GraphMessage
 from kai.capabilities.mail.models import Email
 from kai.capabilities.mail.preprocess import email_from_graph
+from kai.capabilities.mail.query import MailQuery, apply_query
 
 
 def _local_now() -> datetime:
@@ -39,11 +41,7 @@ class FakeMailSource:
         self._entries: list[dict[str, Any]] = json.loads(text)
         self._clock = clock
 
-    def list_since(self, since: datetime) -> list[Email]:
+    def find(self, query: MailQuery) -> list[Email]:
         now = self._clock()
         mails = [email_from_graph(graph_message_from_fixture(e, now)) for e in self._entries]
-        return sorted(
-            (mail for mail in mails if mail.received_at >= since),
-            key=lambda mail: mail.received_at,
-            reverse=True,
-        )
+        return apply_query(query, mails)
