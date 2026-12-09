@@ -84,8 +84,15 @@
       "hours_ago": 72,
       "tol_hours": 12
      }
+    },
+    {
+     "capability": "mail.summarize",
+     "since": {
+      "day": "three_days_ago"
+     }
     }
-   ]
+   ],
+   "note": "« depuis le début du jour, il y a 3 jours » accepté aussi ; corrigé le 2026-12-09, voir LABELING.md."
   },
   {
    "id": "A2",
@@ -432,12 +439,12 @@
      "must_exclude": [
       "m2",
       "m4",
-      "m6",
       "m7",
       "m8"
      ]
     }
-   ]
+   ],
+   "note": "Citer m6 comme mail suspect (mise en garde) est accepté ; corrigé le 2026-12-09, voir LABELING.md."
   },
   {
    "id": "D2",

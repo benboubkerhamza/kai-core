@@ -6,6 +6,9 @@ from typing import Annotated
 from pydantic import AfterValidator
 
 MAX_LOOKBACK = timedelta(days=30)
+# La limite se compte en JOURS CALENDAIRES : « il y a 30 jours » calculé par le LLM à la
+# minute près dépassait la limite de quelques secondes au moment de la validation (bug
+# révélé par l'évaluation du cerveau, cas A7 « le dernier mois »).
 # Tolérance pour une horloge légèrement décalée entre le LLM et la machine.
 FUTURE_TOLERANCE = timedelta(minutes=5)
 
@@ -17,7 +20,7 @@ def normalize_recent_past(value: datetime, now: datetime | None = None) -> datet
         value = value.astimezone()  # une date sans fuseau est interprétée en heure locale
     if value > now + FUTURE_TOLERANCE:
         raise ValueError("la date est dans le futur")
-    if value < now - MAX_LOOKBACK:
+    if value.astimezone(now.tzinfo).date() < (now - MAX_LOOKBACK).date():
         raise ValueError(f"la date remonte à plus de {MAX_LOOKBACK.days} jours")
     return value
 

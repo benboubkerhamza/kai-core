@@ -30,3 +30,15 @@ def test_small_clock_skew_is_tolerated() -> None:
 def test_date_older_than_30_days_is_rejected() -> None:
     with pytest.raises(ValueError, match="30 jours"):
         normalize_recent_past(NOW - timedelta(days=31), now=NOW)
+
+
+def test_exactly_30_days_ago_is_accepted_even_seconds_later() -> None:
+    """Bug A7 : le cerveau envoie « il y a 30 jours » arrondi à la minute ; la validation a
+    lieu quelques secondes plus tard. La limite se compte en jours calendaires."""
+    sent = (NOW - timedelta(days=30)).replace(second=0, microsecond=0)
+    assert normalize_recent_past(sent, now=NOW + timedelta(seconds=40)) == sent
+
+
+def test_31_calendar_days_ago_is_still_rejected() -> None:
+    with pytest.raises(ValueError, match="30 jours"):
+        normalize_recent_past(NOW - timedelta(days=31), now=NOW)

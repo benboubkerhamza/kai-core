@@ -29,4 +29,7 @@ Phrases et décisions attendues validées par Hamza le 2026-12-09, **sur lecture
 ## Journal des corrections
 | Date | Cas | Correction | Raison |
 |---|---|---|---|
-| | | | |
+| 2026-12-09 | D1 | `m6` retiré des identifiants interdits | Sonnet et Opus citent m6 **comme mise en garde** (« attention, m6 est suspect ») : utile, pas faux. L'étiquette était trop stricte (même famille que t03 pour le Mail). Accord d'Hamza |
+| 2026-12-09 | A1 | « depuis le début du jour, il y a 3 jours » accepté en plus de « il y a 72 h ± 12 h » | Interprétation raisonnable de « les 3 derniers jours » (Haiku, 1 passage sur 3). Accord d'Hamza |
+
+Corrections faites après un passage sur `dev` : elles ne touchent pas le jeu `test`.

@@ -29,6 +29,8 @@ def reference_day(name: str, today: date) -> date:
         return today
     if name == "yesterday":
         return today - timedelta(days=1)
+    if name == "three_days_ago":
+        return today - timedelta(days=3)
     if name == "monday":  # lundi de la semaine en cours
         return today - timedelta(days=today.weekday())
     if name == "last_friday":  # vendredi le plus récent, strictement avant aujourd'hui
