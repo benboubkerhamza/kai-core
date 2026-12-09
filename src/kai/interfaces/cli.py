@@ -16,6 +16,7 @@ from kai.capabilities.mail.capability import MailSummarize
 from kai.capabilities.mail.models import MailSource
 from kai.capabilities.mail.sources.fake import FakeMailSource
 from kai.core.kai import Kai
+from kai.core.objects import ObjectStore
 from kai.core.registry import CapabilityRegistry
 from kai.llm.claude_cli import ClaudeCliClient, cli_version, version_warning
 
@@ -48,8 +49,9 @@ def build_mail_source() -> MailSource:
 def build_kai() -> Kai:
     llm = ClaudeCliClient(model=os.environ.get("KAI_MODEL"))
     registry = CapabilityRegistry()
-    registry.register(MailSummarize(source=build_mail_source(), llm=llm))
-    return Kai(llm, registry)
+    objects = ObjectStore()  # table de la session, partagée entre Kai et les capacités
+    registry.register(MailSummarize(source=build_mail_source(), llm=llm, objects=objects))
+    return Kai(llm, registry, objects=objects)
 
 
 def _setup_logging() -> Path:

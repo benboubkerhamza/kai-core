@@ -12,6 +12,7 @@ from pydantic import ValidationError
 from kai.capabilities.mail.models import (
     Email,
     MailAuthError,
+    MailFacts,
     MailSource,
     MailSourceError,
     MailSummarizeInput,
@@ -19,6 +20,7 @@ from kai.capabilities.mail.models import (
     SummaryItem,
 )
 from kai.core.contract import Capability, CapabilityResult, ErrorCode, Nature, Permission
+from kai.core.objects import ObjectStore
 from kai.core.safety import describe_exception, single_line
 from kai.llm.base import LLMClient, LLMError
 
@@ -66,12 +68,20 @@ class MailSummarize(Capability[MailSummarizeInput]):
     permissions = frozenset({Permission.MAIL_READ})
     input_model = MailSummarizeInput
 
-    def __init__(self, source: MailSource, llm: LLMClient, max_mails: int = MAX_MAILS) -> None:
+    def __init__(
+        self,
+        source: MailSource,
+        llm: LLMClient,
+        max_mails: int = MAX_MAILS,
+        objects: ObjectStore | None = None,
+    ) -> None:
         if max_mails < 1:
             raise ValueError("max_mails doit être au moins 1")
         self._source = source
         self._llm = llm
         self._max_mails = max_mails
+        # Table partagée avec Kai (point d'assemblage) ; sinon, une table privée.
+        self._objects = objects if objects is not None else ObjectStore()
 
     def run(self, params: MailSummarizeInput) -> CapabilityResult:
         try:
@@ -107,7 +117,31 @@ class MailSummarize(Capability[MailSummarizeInput]):
             logger.warning("résumé du sous-agent Mail invalide")
             return CapabilityResult(display="", error=ErrorCode.INTERNAL_ERROR)
 
-        return CapabilityResult(display=render(header, mails, summary))
+        refs = register_mails(self._objects, mails, summary)
+        return CapabilityResult(display=render(header, mails, summary, refs))
+
+
+def register_mails(
+    objects: ObjectStore, mails: list[Email], summary: MailSummary
+) -> dict[str, str]:
+    """Donne à chaque mail affiché un identifiant de session (`m1`…) et ses faits sûrs.
+
+    Renvoie {identifiant du mail : identifiant de session}.
+    """
+    items = {item.mail_id: item for item in summary.items}
+    refs: dict[str, str] = {}
+    for mail in mails:
+        item = items.get(mail.id)
+        facts = MailFacts(
+            received_at=mail.received_at,
+            summarized=item is not None,
+            needs_action=item.needs_action if item else None,
+            suspicious=item.suspicious if item else None,
+        )
+        refs[mail.id] = objects.register(
+            kind="mail", prefix="m", key=mail.id, payload=mail, facts=facts
+        )
+    return refs
 
 
 def keep_most_recent(mails: list[Email], limit: int) -> tuple[list[Email], int]:
@@ -185,8 +219,15 @@ def tally(actions: int, suspicious: int, others: int, missing: int) -> str:
     return "Bilan : " + " · ".join(f"{n} {label}" for n, label in counts if n)
 
 
-def render(header: str, mails: list[Email], summary: MailSummary) -> str:
+def render(
+    header: str, mails: list[Email], summary: MailSummary, refs: dict[str, str] | None = None
+) -> str:
     by_id = {mail.id: mail for mail in mails}
+    refs = refs or {}
+
+    def tag(mail_id: str) -> str:
+        return f"[{refs[mail_id]}] " if mail_id in refs else ""
+
     # Le code garantit qu'aucun mail n'est oublié ni inventé : on ignore les identifiants
     # inconnus, et on liste à part les mails que le sous-agent n'a pas résumés.
     items = {item.mail_id: item for item in summary.items if item.mail_id in by_id}
@@ -199,7 +240,7 @@ def render(header: str, mails: list[Email], summary: MailSummary) -> str:
     def line(item: SummaryItem) -> str:
         mail = by_id[item.mail_id]
         sender, subject = single_line(mail.sender), single_line(mail.subject)
-        return f"  • {sender} — {subject}\n      {single_line(item.gist)}"
+        return f"  • {tag(mail.id)}{sender} — {subject}\n      {single_line(item.gist)}"
 
     parts = [header, tally(len(actions), len(suspicious), len(others), len(missing)), ""]
     parts.append(single_line(summary.overview))
@@ -214,5 +255,7 @@ def render(header: str, mails: list[Email], summary: MailSummary) -> str:
         parts += [line(i) for i in others]
     if missing:
         parts += ["", "Non résumés — à vérifier toi-même"]
-        parts += [f"  • {single_line(m.sender)} — {single_line(m.subject)}" for m in missing]
+        parts += [
+            f"  • {tag(m.id)}{single_line(m.sender)} — {single_line(m.subject)}" for m in missing
+        ]
     return "\n".join(parts)

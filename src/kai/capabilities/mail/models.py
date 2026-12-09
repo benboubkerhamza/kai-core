@@ -5,6 +5,7 @@ from typing import Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from kai.core.contract import SafeFacts
 from kai.core.dates import RecentPast
 
 
@@ -68,3 +69,15 @@ class MailSummary(BaseModel):
         description="Une ou deux phrases sur l'ensemble des mails, sans chiffre ni décompte."
     )
     items: list[SummaryItem]
+
+
+# --- Faits sûrs d'un mail, visibles par le cerveau (ADR 0010) ---------------------------
+class MailFacts(SafeFacts):
+    """Ce que le cerveau sait d'un mail désigné par son identifiant (`m2`…). Aucun texte :
+    ni expéditeur, ni objet, ni résumé. `needs_action` et `suspicious` viennent du classement
+    du sous-agent : sûrs (des booléens ne portent pas d'instruction), mais influençables."""
+
+    received_at: datetime
+    summarized: bool
+    needs_action: bool | None = None
+    suspicious: bool | None = None

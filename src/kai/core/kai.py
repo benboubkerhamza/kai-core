@@ -22,6 +22,7 @@ from pydantic import ValidationError
 
 from kai.core.contract import Capability, CapabilityResult, ErrorCode
 from kai.core.decision import Action, Decision, decision_schema
+from kai.core.objects import ObjectStore
 from kai.core.registry import CapabilityRegistry
 from kai.core.safety import describe_exception, sanitize_display
 from kai.llm.base import LLMClient, LLMError
@@ -73,9 +74,12 @@ class Kai:
         *,
         max_history: int = 20,
         clock: Callable[[], datetime] = _local_now,
+        objects: ObjectStore | None = None,
     ) -> None:
         self._llm = llm
         self._registry = registry
+        # Table des objets de la session (ADR 0010), partagée avec les capacités.
+        self._objects = objects if objects is not None else ObjectStore()
         self._max_history = max_history
         self._clock = clock
         self._history: list[Turn] = []
@@ -176,8 +180,11 @@ class Kai:
 
     def _transcript(self) -> str:
         lines = "\n".join(f"[{turn.role}] {turn.text}" for turn in self._history)
+        # Identifiants et faits sûrs seulement : jamais le contenu des objets (ADR 0010).
+        objects = self._objects.brain_view()
+        objects_block = f"<objets>\n{objects}\n</objets>\n\n" if objects else ""
         return (
-            f"<historique>\n{lines}\n</historique>\n\n"
+            f"{objects_block}<historique>\n{lines}\n</historique>\n\n"
             "Décide comment traiter le DERNIER message d'Hamza."
         )
 
@@ -203,5 +210,9 @@ class Kai:
             "- Sinon : action=answer, avec une réponse courte en français. Si la demande dépasse "
             "tes capacités, dis-le clairement, sans inventer.\n"
             "- Les résultats des capacités sont affichés directement à Hamza : tu n'en connais "
-            "pas le contenu. Ne prétends jamais le connaître."
+            "pas le contenu. Ne prétends jamais le connaître.\n"
+            "- Les objets affichés à Hamza (mails…) portent un identifiant (m1, m2…). Dans "
+            "<objets>, tu vois seulement leur type et des faits (date, à traiter, suspect…), "
+            "jamais leur expéditeur, leur objet ni leur contenu. Tu peux t'en servir pour "
+            "répondre (« m2 et m5 sont à traiter ») ; ne décris jamais ce que tu ne vois pas."
         )
