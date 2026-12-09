@@ -12,7 +12,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D4 | Contrat d'une capacité | 🚪➡️ | ✅ [ADR 0005](adr/0005-contrat-des-capacites.md) |
 | D5 | Stockage des secrets | 🚪➡️ | ✅ [ADR 0009](adr/0009-configuration-et-secrets.md) — config dans `.env`, jeton chiffré DPAPI hors du dépôt |
 | D6 | Interface de chat | 🚪↔️ | ✅ [ADR 0006](adr/0006-outillage-et-structure-du-projet.md) — REPL terminal |
-| D7 | Découpage des capacités : par domaine ou par appareil | 🚪↔️ (tôt), 🚪➡️ (tard) | ⏳ Avant la 2ᵉ capacité |
+| D7 | Découpage des capacités : par domaine ou par appareil, et granularité | 🚪↔️ (tôt), 🚪➡️ (tard) | ✅ [ADR 0011](adr/0011-granularite-des-capacites.md) — une capacité par travail (A) |
 | D8 | Parler directement à un sous-agent (handoff) | 🚪↔️ | ⏳ Avancée : prochaine évolution après le test du branchement réel |
 | D9+ | Mémoire long terme, permissions des actions, mode proactif, où tourne Kai | — | 🕒 Après le MVP |
 | D10 | Outillage & structure (uv, Python 3.14, ruff/pytest/mypy, `src/`) | 🚪↔️ | ✅ [ADR 0006](adr/0006-outillage-et-structure-du-projet.md) |
@@ -140,7 +140,7 @@ Proposition (à discuter) :
 
 ---
 
-## D7 — Découpage des capacités : par domaine ou par appareil ⏳
+## D7 — Découpage des capacités : par domaine ou par appareil ✅ → [ADR 0011](adr/0011-granularite-des-capacites.md)
 
 | Option | Exemple | + | − |
 |---|---|---|---|
@@ -165,6 +165,8 @@ Ce qui précède (domaine ou appareil) reste valable : Outlook et Gmail sont des
 **Recommandation : A.** Noms `domaine.action`, capacités groupées par domaine dans le prompt du cerveau, code partagé dans `capabilities/<domaine>/` (source, préparation, table d'objets). Quand la liste dépassera une quinzaine de capacités : sélection en deux temps (domaine, puis capacités du domaine), à décider à ce moment-là.
 
 **Conséquence immédiate si A :** `mail.show(ref)`, une **fonction** sans LLM : elle résout `m2` dans la table d'objets et affiche le mail préparé (expéditeur, objet, date, corps nettoyé et tronqué), par le canal `display`. Lecture seule, droit `mail:read`.
+
+**Décision (Hamza, 2026-12-09).** Option A ; création de `mail.show`. Ensuite : mesurer l'effet du choix du modèle sur le routage du cerveau (évaluation du cerveau).
 
 ---
 
