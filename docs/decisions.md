@@ -10,7 +10,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D2 | Boîte mail de test & accès | 🚪↔️ | ✅ [ADR 0003](adr/0003-boite-mail-de-test-outlook-graph.md) |
 | D3 | Implémentation de la boucle de Kai (qui appelle les outils) | 🚪➡️ | ✅ [ADR 0004](adr/0004-boucle-de-kai-en-python.md) — option A |
 | D4 | Contrat d'une capacité | 🚪➡️ | ✅ [ADR 0005](adr/0005-contrat-des-capacites.md) |
-| D5 | Stockage des secrets | 🚪➡️ | ⏳ À trancher |
+| D5 | Stockage des secrets | 🚪➡️ | ✅ [ADR 0009](adr/0009-configuration-et-secrets.md) — config dans `.env`, jeton chiffré DPAPI hors du dépôt |
 | D6 | Interface de chat | 🚪↔️ | ✅ [ADR 0006](adr/0006-outillage-et-structure-du-projet.md) — REPL terminal |
 | D7 | Découpage des capacités : par domaine ou par appareil | 🚪↔️ (tôt), 🚪➡️ (tard) | ⏳ Avant la 2ᵉ capacité |
 | D8 | Parler directement à un sous-agent (handoff) | 🚪↔️ | 🕒 Après le MVP |
@@ -109,7 +109,7 @@ Proposition (à discuter) :
 
 ---
 
-## D5 — Stockage des secrets ⏳
+## D5 — Stockage des secrets ✅ → [ADR 0009](adr/0009-configuration-et-secrets.md)
 
 | Option | + | − |
 |---|---|---|
@@ -118,6 +118,10 @@ Proposition (à discuter) :
 | Fichier `.env` / JSON en clair | Simple | ❌ Rejeté : en clair, facile à commiter par erreur |
 
 **Recommandation.** Gestionnaire d'identifiants Windows.
+
+**Révision de la recommandation (2026-12-09, après le spike Graph).** Le seul secret est le cache de jetons MSAL, que MSAL réécrit lui-même. Le Gestionnaire d'identification a une taille limitée que ce cache peut dépasser → recommandation corrigée : **cache MSAL chiffré par DPAPI via `msal-extensions`**, hors du dépôt. Hamza a proposé « tout dans un `.env` » ; challengé (le cache n'est pas une valeur fixe, `.gitignore` ne protège pas de OneDrive ni d'un agent de code qui lit le dépôt, habitude qui resterait pour la vraie boîte).
+
+**Décision (Hamza, 2026-12-09).** Contre-proposition : `.env` pour la configuration non secrète, cache MSAL chiffré hors du dépôt pour le secret.
 
 ---
 

@@ -44,7 +44,7 @@ Fondées sur [ADR 0004](docs/adr/0004-boucle-de-kai-en-python.md) et [ADR 0005](
 - **Erreurs :** une capacité n'émet jamais d'exception vers Kai ; elle renvoie un `ErrorCode`.
 - **Un composant ne devient un sous-agent que s'il doit raisonner ou mettre du contenu non fiable en quarantaine.** Sinon, c'est une fonction.
 - **Outillage** ([ADR 0006](docs/adr/0006-outillage-et-structure-du-projet.md)) : `uv`, Python 3.14, disposition `src/kai/` (`core/`, `llm/`, `capabilities/<domaine>/`, `interfaces/`).
-- **Pas encore décidé** (à proposer à Hamza le moment venu, ne pas choisir seul) : stockage des secrets (D5).
+- **Configuration et secrets** ([ADR 0009](docs/adr/0009-configuration-et-secrets.md)) : `.env` (ignoré par git) pour la configuration **non secrète** seulement ; le seul secret (cache de jetons MSAL) est chiffré par DPAPI dans `%LOCALAPPDATA%\kai\`, hors du dépôt. Ne jamais lire ce cache ni y mettre un secret dans `.env`.
 
 ## Commandes
 
@@ -73,5 +73,5 @@ uv run python -m evals.mail.run_eval --split dev --system-prompt-file evals/mail
 |---|---|
 | [docs/vision.md](docs/vision.md) | Problème, périmètre du MVP, exigences non fonctionnelles, menaces, risques |
 | [docs/decisions.md](docs/decisions.md) | Backlog de toutes les décisions et leur statut |
-| [docs/adr/](docs/adr/) | Décisions tranchées (0001 architecture, 0002 moteur, 0003 Outlook, 0004 boucle, 0005 contrat, 0006 outillage, 0007 évaluation, 0008 volume de mails) |
+| [docs/adr/](docs/adr/) | Décisions tranchées (0001 architecture, 0002 moteur, 0003 Outlook, 0004 boucle, 0005 contrat, 0006 outillage, 0007 évaluation, 0008 volume de mails, 0009 configuration et secrets) |
 | [spikes/](spikes/) | Expériences jetables et leurs rapports |
