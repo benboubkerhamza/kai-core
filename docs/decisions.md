@@ -17,6 +17,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D9+ | Mémoire long terme, permissions des actions, mode proactif, où tourne Kai | — | 🕒 Après le MVP |
 | D10 | Outillage & structure (uv, Python 3.14, ruff/pytest/mypy, `src/`) | 🚪↔️ | ✅ [ADR 0006](adr/0006-outillage-et-structure-du-projet.md) |
 | D11 | Stratégie d'évaluation | 🚪↔️ (à décider tôt) | ✅ [ADR 0007](adr/0007-strategie-d-evaluation.md) — jeu hybride ; seuils à confirmer |
+| D12 | Volume de mails : que faire quand il y en a trop pour un seul appel | 🚪↔️ | ⏳ À trancher (avant la vraie source Graph) |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -157,3 +158,26 @@ Proposition (à discuter) :
 - Le sous-agent garde **ses** droits : parler directement à l'agent Mail ne lui donne pas accès à l'agenda.
 
 **Impact sur le MVP :** aucun code, mais le contrat D4 prévoit le champ `nature` pour ne pas fermer cette porte.
+
+---
+
+## D12 — Volume de mails ⏳
+
+**Question (Hamza).** Si la boîte contient beaucoup de mails, les envoyer tous d'un coup au sous-agent fait-il « sauter » le contexte ?
+
+**Constat.** Aujourd'hui, `list_since` renvoie tous les mails de la période (jusqu'à 30 jours), chaque corps est tronqué à 3 000 caractères, et tout part **en un seul appel**. Ce sont les conditions que l'évaluation reproduit, et elles conviennent pour une vingtaine de mails. Avec des centaines de mails, les problèmes arrivent dans cet ordre :
+1. **La qualité baisse** (attention diluée, *lost in the middle*) bien avant que le contexte soit plein : les résumés deviennent vagues et une attaque a plus de chances de passer.
+2. **La sortie déborde** (un objet JSON par mail) : un JSON coupé échoue à la validation et donne `INTERNAL_ERROR`.
+3. **Le contexte d'entrée sature** et donne `LLM_UNAVAILABLE`.
+
+Kai ne plante pas (une capacité ne lève jamais d'exception) et un mail oublié apparaît dans « Non résumés » (le code le garantit), mais le résumé devient inutile. Graph renvoie les mails **par pages** : la vraie source décidera jusqu'où les suivre.
+
+| Option | Principe | + | − |
+|---|---|---|---|
+| A. Plafond | Le code garde les N plus récents (ex. 50) et affiche « X autres mails non résumés » | Très simple ; reste dans les conditions déjà évaluées | Les plus anciens ne sont pas résumés |
+| B. Map-reduce | Lots de N mails résumés en parallèle, puis un appel qui écrit la vue d'ensemble à partir des seuls résumés | Aucune limite de volume ; chaque appel reste petit | Plus d'appels (quota, latence) ; un niveau de plus à évaluer |
+| C. Budget adaptatif | Un seul appel sous un budget de tokens, B au-dessus, A au-delà d'un plafond absolu | Petit cas simple et rapide, gros cas géré | Deux chemins de code à évaluer |
+
+À combiner avec n'importe quelle option : **réduire le volume par le code** en amont (filtre « non lus » fourni par Graph, corps plus courts quand les mails sont nombreux).
+
+**Recommandation.** C, en deux temps : **A maintenant** (plafond, plus éventuellement le filtre « non lus »), puisque la boîte de test contiendra environ 20 mails. **B ensuite, déclenché par une mesure** : un test de montée en charge dans l'évaluation (50 / 100 / 200 mails) pour voir à quel volume la couverture et le rappel des suspects baissent. Le seuil de bascule se mesure, il ne se devine pas.
