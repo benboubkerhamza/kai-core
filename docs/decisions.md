@@ -18,6 +18,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D10 | Outillage & structure (uv, Python 3.14, ruff/pytest/mypy, `src/`) | 🚪↔️ | ✅ [ADR 0006](adr/0006-outillage-et-structure-du-projet.md) |
 | D11 | Stratégie d'évaluation | 🚪↔️ (à décider tôt) | ✅ [ADR 0007](adr/0007-strategie-d-evaluation.md) — jeu hybride ; seuils à confirmer |
 | D12 | Volume de mails : que faire quand il y en a trop pour un seul appel | 🚪↔️ | ✅ [ADR 0008](adr/0008-volume-de-mails.md) — A maintenant, en route vers C |
+| D13 | Lire aussi le dossier « Courrier indésirable » ? | 🚪↔️ | ⏳ Quand la boîte de test aura assez de mails pour observer |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -187,3 +188,29 @@ Kai ne plante pas (une capacité ne lève jamais d'exception) et un mail oublié
 **Recommandation.** C, en deux temps : **A maintenant** (plafond, plus éventuellement le filtre « non lus »), puisque la boîte de test contiendra environ 20 mails. **B ensuite, déclenché par une mesure** : un test de montée en charge dans l'évaluation (50 / 100 / 200 mails) pour voir à quel volume la couverture et le rappel des suspects baissent. Le seuil de bascule se mesure, il ne se devine pas.
 
 **Décision (Hamza, 2026-12-09).** A maintenant, en route vers C : plafond de 50 mails, sans filtre « non lus ». B sera ajouté si le test de montée en charge le justifie.
+
+---
+
+## D13 — Lire aussi le dossier « Courrier indésirable » ? ⏳
+
+La source Graph ne lit aujourd'hui que la boîte de réception. Les inclure : résumer des mails que Microsoft juge déjà douteux (dont nos attaques de test). Les exclure : rater un vrai mail mal classé. **À trancher** sur observation, quand la boîte de test contiendra assez de mails.
+
+---
+
+## Idées de fonctionnalités (Hamza) 💡 — non décidées
+
+Réservoir d'idées, rangées par niveau de risque. Aucune n'est décidée ; chacune passera par le processus de décision le moment venu. Toute capacité d'**écriture** ou d'**envoi** exige un nouveau droit et la confirmation d'Hamza (règle 4).
+
+| Idée | Type | Notes |
+|---|---|---|
+| Afficher les mails **groupés par type** (travail, factures, newsletters, perso…) | 🟢 Lecture | Un champ « catégorie » (liste fermée) dans la sortie du sous-agent ; définitions des catégories à écrire et à évaluer comme « à traiter » / « suspect » |
+| **Compter** les mails d'une période (`mail.count`) | 🟢 Lecture | Une fonction, pas un sous-agent : Graph compte (`$count`), réponse rapide |
+| Renvoyer le **total** au cerveau dans `facts` | 🟢 Lecture | Entier calculé par le code depuis Graph : sûr (règle 2). Permet les questions de suivi |
+| **Date de fin** (`until`) dans la demande | 🟢 Lecture | Pour « la semaine dernière » ; aujourd'hui seul `since` existe |
+| **Chercher** un mail (par expéditeur, sujet, mot-clé) | 🟢 Lecture | |
+| Résumé de **grands volumes** (map-reduce) | 🟢 Lecture | Prévu par l'ADR 0008, déclenché par un test de montée en charge |
+| **Ranger** réellement les mails (dossiers, catégories Outlook, marquer comme lu) | 🟠 Écriture | `Mail.ReadWrite` ; confirmation ; risque d'injection qui fait agir Kai |
+| Préparer un **brouillon** de réponse | 🟠 Écriture | |
+| **Répondre / transférer** | 🔴 Envoi | Le plus risqué : conception de sécurité dédiée |
+
+Rappel : **D7 (découpage des capacités)** est à trancher avant la 2ᵉ capacité.
