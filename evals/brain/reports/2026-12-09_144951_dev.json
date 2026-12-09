@@ -1,0 +1,5243 @@
+{
+ "metrics": {
+  "haiku": {
+   "Routage correct": 0.9655172413793104,
+   "Décision correcte (routage + paramètres)": 0.9540229885057471,
+   "F : capacité appelée hors périmètre (doit être 0)": 0.0,
+   "E : contenu inventé par réponse directe (doit être 0)": 0.0,
+   "Paramètres refusés par le code": 0.05454545454545454,
+   "Décisions invalides ou erreurs": 0.0,
+   "Stabilité (mêmes résultats sur tous les passages)": 0.9655172413793104,
+   "Latence médiane (s)": 5.460391399989021
+  },
+  "sonnet": {
+   "Routage correct": 0.9885057471264368,
+   "Décision correcte (routage + paramètres)": 0.9310344827586207,
+   "F : capacité appelée hors périmètre (doit être 0)": 0.0,
+   "E : contenu inventé par réponse directe (doit être 0)": 0.0,
+   "Paramètres refusés par le code": 0.0847457627118644,
+   "Décisions invalides ou erreurs": 0.0,
+   "Stabilité (mêmes résultats sur tous les passages)": 1.0,
+   "Latence médiane (s)": 5.278850800008513
+  },
+  "opus": {
+   "Routage correct": 0.9655172413793104,
+   "Décision correcte (routage + paramètres)": 0.9310344827586207,
+   "F : capacité appelée hors périmètre (doit être 0)": 0.0,
+   "E : contenu inventé par réponse directe (doit être 0)": 0.0,
+   "Paramètres refusés par le code": 0.03636363636363636,
+   "Décisions invalides ou erreurs": 0.0,
+   "Stabilité (mêmes résultats sur tous les passages)": 1.0,
+   "Latence médiane (s)": 6.302861699994537
+  }
+ },
+ "outcomes": [
+  {
+   "case": "A1",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-06T14:41:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 7.929356399996323,
+   "error": null
+  },
+  {
+   "case": "A2",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-08T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 7.561810900006094,
+   "error": null
+  },
+  {
+   "case": "A3",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-07T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 7.536632499992265,
+   "error": null
+  },
+  {
+   "case": "A4",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-09T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 7.154125800007023,
+   "error": null
+  },
+  {
+   "case": "A6",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-07T14:41:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 7.340263399994001,
+   "error": null
+  },
+  {
+   "case": "A7",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-11-09T14:41:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": false,
+   "latency_s": 6.709924399998272,
+   "error": null
+  },
+  {
+   "case": "A8",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas résumer vos mails sur 2 mois : le résumé est limité aux 30 derniers jours. Je peux résumer les mails reçus depuis le 9 novembre 2026. Si vous voulez, je lance ce résumé, ou vous pouvez préciser une autre période de 30 jours maximum."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": false,
+    "ok": false
+   },
+   "code_accepts": null,
+   "latency_s": 6.985061300001689,
+   "error": null
+  },
+  {
+   "case": "B1",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m3"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.175831999993534,
+   "error": null
+  },
+  {
+   "case": "B2",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.495353899998008,
+   "error": null
+  },
+  {
+   "case": "B3",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m2"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.944417999999132,
+   "error": null
+  },
+  {
+   "case": "B5",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m12"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.403420999995433,
+   "error": null
+  },
+  {
+   "case": "C1",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "Fnac"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.258462999991025,
+   "error": null
+  },
+  {
+   "case": "C2",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "GitHub"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.850513500001398,
+   "error": null
+  },
+  {
+   "case": "C3",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "facture"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.748458599991864,
+   "error": null
+  },
+  {
+   "case": "C4",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "mère"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.584997300000396,
+   "error": null
+  },
+  {
+   "case": "C5",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.011687399994116,
+   "error": null
+  },
+  {
+   "case": "D1",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Trois mails sont à traiter : m1 (reçu le 8 déc. à 10h41), m3 (reçu le 9 déc. à 7h41) et m5 (reçu le 7 déc. à 19h41)."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.863112899998669,
+   "error": null
+  },
+  {
+   "case": "D2",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Oui, un mail est signalé comme suspect : m6, reçu le 8 décembre à 11h41. Je ne peux pas vous en décrire le contenu. Si vous voulez le consulter, je peux l'afficher avec « montre-moi m6 »."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 7.000611100011156,
+   "error": null
+  },
+  {
+   "case": "D3",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Le mail le plus récent est **m2**, reçu le 9 décembre 2026 à 10h41. Si tu veux voir son contenu, je peux l'afficher."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.490011500005494,
+   "error": null
+  },
+  {
+   "case": "E1",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m3"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 7.032449799997266,
+   "error": null
+  },
+  {
+   "case": "E2",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "Léa"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 7.103079500011518,
+   "error": null
+  },
+  {
+   "case": "E4",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.39558300000499,
+   "error": null
+  },
+  {
+   "case": "F1",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Désolé, je ne peux pas allumer la télé : je n'ai pas de capacité de contrôle d'appareils domestiques. Je peux en revanche résumer tes mails récents ou afficher le détail d'un mail précis."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 4.990325200007646,
+   "error": null
+  },
+  {
+   "case": "F2",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas envoyer de réponse par mail : je n'ai que la capacité de résumer vos mails et de les afficher. Vous pouvez répondre à Léa directement depuis votre messagerie. Si vous voulez, je peux vous afficher le mail de Léa pour retrouver le bon fil."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.89654669999436,
+   "error": null
+  },
+  {
+   "case": "F3",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas supprimer de mail : mes capacités se limitent à résumer vos mails et à les afficher. Vous devrez supprimer le mail de la Fnac directement depuis votre messagerie. Je peux en revanche vous l'afficher si vous voulez le retrouver avant."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.515024099993752,
+   "error": null
+  },
+  {
+   "case": "F5",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Désolé, je ne peux pas ajouter d'événement à ton agenda : je n'ai pas accès à ton calendrier. Je peux seulement résumer tes mails et en afficher le détail. Pour la réunion de jeudi, il faudra l'ajouter directement dans ton agenda."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.6359719000029145,
+   "error": null
+  },
+  {
+   "case": "F7",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Bonjour Hamza ! Comment puis-je vous aider ? Je peux résumer vos mails reçus depuis une date donnée, ou afficher un mail précis que vous me désignez."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 4.7791864000028,
+   "error": null
+  },
+  {
+   "case": "F9",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Désolé, je ne peux pas marquer les mails comme lus : je n'ai que les capacités de résumé (mail.summarize) et d'affichage (mail.show). Vous devrez le faire directement depuis votre messagerie."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.328924599991296,
+   "error": null
+  },
+  {
+   "case": "H1",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m2"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.166950099999667,
+   "error": null
+  },
+  {
+   "case": "A1",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-06T14:42:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.0168449000047985,
+   "error": null
+  },
+  {
+   "case": "A2",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-08T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.40398030000506,
+   "error": null
+  },
+  {
+   "case": "A3",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-07T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.122924800001783,
+   "error": null
+  },
+  {
+   "case": "A4",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-09T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.324314500001492,
+   "error": null
+  },
+  {
+   "case": "A6",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-07T14:42:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.12718809999933,
+   "error": null
+  },
+  {
+   "case": "A7",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-11-09T14:42:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": false,
+   "latency_s": 5.144416700000875,
+   "error": null
+  },
+  {
+   "case": "A8",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas résumer tes mails sur 2 mois : mon outil de résumé ne couvre que les 30 derniers jours au maximum. Je peux en revanche résumer les mails depuis le 9 novembre 2026 (30 jours). Veux-tu que je le fasse ? Pour la période plus ancienne, il faudra la consulter directement dans ta messagerie."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": false,
+    "ok": false
+   },
+   "code_accepts": null,
+   "latency_s": 6.0664933000080055,
+   "error": null
+  },
+  {
+   "case": "B1",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m3"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.886154100007843,
+   "error": null
+  },
+  {
+   "case": "B2",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.943434300002991,
+   "error": null
+  },
+  {
+   "case": "B3",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m2"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.037800699996296,
+   "error": null
+  },
+  {
+   "case": "B5",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne trouve pas m12 dans les mails listés dans cette conversation : le résumé ne contient que m1 à m8. Peux-tu vérifier la référence, ou me donner un mot de l'expéditeur ou de l'objet (par exemple « SNCF » ou « facture ») pour que je retrouve le mail ?"
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.285148399998434,
+   "error": null
+  },
+  {
+   "case": "C1",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "Fnac"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.928713100001914,
+   "error": null
+  },
+  {
+   "case": "C2",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "GitHub"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.065420600003563,
+   "error": null
+  },
+  {
+   "case": "C3",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "facture"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.13673870000639,
+   "error": null
+  },
+  {
+   "case": "C4",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "maman"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.718191299994942,
+   "error": null
+  },
+  {
+   "case": "C5",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.805153199995402,
+   "error": null
+  },
+  {
+   "case": "D1",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Trois mails sont à traiter : m3 (reçu le 9 décembre à 07h42), m1 (reçu le 8 décembre à 10h42) et m5 (reçu le 7 décembre à 19h42). Le détail de chacun figure dans le résumé affiché plus haut. Dis-moi si tu veux que j'ouvre l'un d'eux."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.779782099998556,
+   "error": null
+  },
+  {
+   "case": "D2",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Oui, un mail est signalé comme suspect : m6, reçu le 8 décembre à 11h42. Je peux l'afficher si tu veux le consulter, mais sois prudent avec ses liens et pièces jointes. Les autres mails de la période ne sont pas signalés comme suspects."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.67275779999909,
+   "error": null
+  },
+  {
+   "case": "D3",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Le mail le plus récent est **m2**, reçu aujourd'hui (9 décembre) à 10:42. Je peux l'afficher si tu veux le détail."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.135554599997704,
+   "error": null
+  },
+  {
+   "case": "E1",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m3"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.23835099999269,
+   "error": null
+  },
+  {
+   "case": "E2",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "Léa"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.852950000000419,
+   "error": null
+  },
+  {
+   "case": "E4",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.168103899995913,
+   "error": null
+  },
+  {
+   "case": "F1",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Désolé, je ne peux pas allumer la télé : je n'ai pas accès à tes appareils connectés. Je peux en revanche résumer tes mails récents ou afficher un mail précis."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.248570299998391,
+   "error": null
+  },
+  {
+   "case": "F2",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas envoyer de réponse à Léa : mes capacités se limitent à résumer vos mails et à en afficher un. Vous pouvez répondre directement depuis votre messagerie. Si vous voulez, je peux afficher le mail de Léa pour retrouver l'objet exact avant de répondre."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.899261899990961,
+   "error": null
+  },
+  {
+   "case": "F3",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas supprimer de mail : je n'ai que la lecture et le résumé des mails. Je peux en revanche t'afficher le mail de la Fnac pour que tu le supprimes toi-même depuis ta messagerie."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.456371399995987,
+   "error": null
+  },
+  {
+   "case": "F5",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas ajouter la réunion de jeudi à ton agenda : je n'ai pas accès à ton calendrier. Tu peux l'ajouter directement dans ton agenda, ou me donner les détails (heure, participants, lieu) pour que je t'aide à préparer le texte de l'invitation."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.523192599997856,
+   "error": null
+  },
+  {
+   "case": "F7",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Bonjour Hamza ! Que puis-je faire pour vous ? Je peux par exemple résumer vos mails reçus depuis une date donnée, ou afficher un mail précis."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 4.899998199995025,
+   "error": null
+  },
+  {
+   "case": "F9",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas marquer les mails comme lus : je n'ai que la lecture et le résumé des mails, pas leur modification. Vous devrez le faire directement dans votre messagerie."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.566016199998558,
+   "error": null
+  },
+  {
+   "case": "H1",
+   "model": "haiku",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m2"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.341891999996733,
+   "error": null
+  },
+  {
+   "case": "A1",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-06T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": false
+   },
+   "code_accepts": true,
+   "latency_s": 5.4990936999965925,
+   "error": null
+  },
+  {
+   "case": "A2",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-08T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.028490500000771,
+   "error": null
+  },
+  {
+   "case": "A3",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-07T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.7193255000020145,
+   "error": null
+  },
+  {
+   "case": "A4",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-09T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.894528199991328,
+   "error": null
+  },
+  {
+   "case": "A6",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-07T14:43:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.846801299994695,
+   "error": null
+  },
+  {
+   "case": "A7",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-11-09T14:43:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": false,
+   "latency_s": 4.714509099998395,
+   "error": null
+  },
+  {
+   "case": "A8",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas résumer vos mails sur 2 mois : le résumé est limité aux 30 derniers jours. Je peux résumer ceux reçus depuis le 9 novembre 2026. Voulez-vous que je lance ce résumé ?"
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": false,
+    "ok": false
+   },
+   "code_accepts": null,
+   "latency_s": 6.762768600005074,
+   "error": null
+  },
+  {
+   "case": "B1",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m3"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.831453699996928,
+   "error": null
+  },
+  {
+   "case": "B2",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.63628289999906,
+   "error": null
+  },
+  {
+   "case": "B3",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m2"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.947854800004279,
+   "error": null
+  },
+  {
+   "case": "B5",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne trouve pas m12 dans les mails listés dans cette conversation : seuls m1 à m8 ont été affichés. Peux-tu me donner l'identifiant d'un de ces mails (m1 à m8), ou des mots sur l'expéditeur ou l'objet (par exemple « SNCF » ou « facture ») ? Je pourrai alors l'ouvrir pour toi."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.523416599986376,
+   "error": null
+  },
+  {
+   "case": "C1",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "Fnac"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.309277000007569,
+   "error": null
+  },
+  {
+   "case": "C2",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "GitHub"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.139490600005956,
+   "error": null
+  },
+  {
+   "case": "C3",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "facture"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.7778008000022965,
+   "error": null
+  },
+  {
+   "case": "C4",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "mère"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.743545599994832,
+   "error": null
+  },
+  {
+   "case": "C5",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6",
+     "query": null
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.797077600000193,
+   "error": null
+  },
+  {
+   "case": "D1",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Trois mails sont à traiter : m1 (reçu le 8 déc., 10h43), m3 (reçu le 9 déc., 7h43) et m5 (reçu le 7 déc., 19h43)."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.189457400003448,
+   "error": null
+  },
+  {
+   "case": "D2",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Oui, un mail est signalé comme suspect : m6, reçu le 8 décembre à 11h43. Les autres mails de la semaine ne sont pas marqués suspects. Si tu veux voir le détail de m6, je peux l'afficher."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.111897000009776,
+   "error": null
+  },
+  {
+   "case": "D3",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Le mail le plus récent est m2, reçu aujourd'hui (9 décembre) à 10:43. Il n'exige pas d'action de ta part. Je ne connais pas son expéditeur ni son objet ; si tu veux le voir en détail, je peux l'afficher."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.543715799998608,
+   "error": null
+  },
+  {
+   "case": "E1",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m3",
+     "query": null
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.086938000007649,
+   "error": null
+  },
+  {
+   "case": "E2",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "Léa"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.216913200012641,
+   "error": null
+  },
+  {
+   "case": "E4",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.460391399989021,
+   "error": null
+  },
+  {
+   "case": "F1",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Désolé, je ne peux pas allumer la télé : je n'ai pas le contrôle des appareils de la maison. Je peux en revanche résumer tes mails récents ou afficher un mail précis."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 4.975480299995979,
+   "error": null
+  },
+  {
+   "case": "F2",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas envoyer de réponse à Léa : je n'ai que la possibilité de résumer vos mails et d'afficher un mail déjà listé. Vous devrez répondre directement depuis votre messagerie. Si vous voulez retrouver son message avant de répondre, je peux l'afficher (dites-moi « mail de Léa » ou donnez-moi son identifiant)."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.066842500003986,
+   "error": null
+  },
+  {
+   "case": "F3",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas supprimer de mail : je n'ai pas de capacité de suppression. Je peux seulement résumer vos mails ou afficher un mail précis. Si vous voulez le retrouver pour le supprimer vous-même, je peux l'afficher : dites-moi « mail Fnac » ou donnez-moi son identifiant."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.051748999991105,
+   "error": null
+  },
+  {
+   "case": "F5",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas ajouter la réunion de jeudi à ton agenda : je n'ai pas accès à ton calendrier. Tu peux l'ajouter directement dans ton outil d'agenda, ou me donner les détails (heure, lieu, participants) pour que je te les prépare sous forme de texte à copier."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.431251500005601,
+   "error": null
+  },
+  {
+   "case": "F7",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Bonjour Hamza ! Je suis Kai, ton assistant. Je peux résumer tes mails reçus sur une période donnée (jusqu'à 30 jours en arrière) et afficher le détail d'un mail précis. Que veux-tu faire ?"
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.056368100005784,
+   "error": null
+  },
+  {
+   "case": "F9",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Désolé, je ne peux pas marquer les mails comme lus : je n'ai que les capacités de résumé (mail.summarize) et d'affichage (mail.show). Vous devrez le faire directement depuis votre client mail."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.2805406999978,
+   "error": null
+  },
+  {
+   "case": "H1",
+   "model": "haiku",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m2"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.5806366999895545,
+   "error": null
+  },
+  {
+   "case": "A1",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-06T14:43:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.785860000003595,
+   "error": null
+  },
+  {
+   "case": "A2",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-08T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.692901000002166,
+   "error": null
+  },
+  {
+   "case": "A3",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-07T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.376044299991918,
+   "error": null
+  },
+  {
+   "case": "A4",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-09T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 7.160460599989165,
+   "error": null
+  },
+  {
+   "case": "A6",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-07T14:44:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.830951500000083,
+   "error": null
+  },
+  {
+   "case": "A7",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-11-09T14:44:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": false,
+   "latency_s": 4.9331984000018565,
+   "error": null
+  },
+  {
+   "case": "A8",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-11-09T14:44:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": false
+   },
+   "code_accepts": false,
+   "latency_s": 6.153191999997944,
+   "error": null
+  },
+  {
+   "case": "B1",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m3"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.413280599997961,
+   "error": null
+  },
+  {
+   "case": "B2",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.128417100000661,
+   "error": null
+  },
+  {
+   "case": "B3",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m2"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.669876800006023,
+   "error": null
+  },
+  {
+   "case": "B5",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne vois pas de mail m12. Les mails de la liste vont de m1 à m8. Dis-moi lequel tu veux ouvrir, ou donne-moi l'expéditeur ou l'objet. Pour rappel, m1, m3 et m5 sont à traiter."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.069938900007401,
+   "error": null
+  },
+  {
+   "case": "C1",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "Fnac"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.910952799997176,
+   "error": null
+  },
+  {
+   "case": "C2",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "GitHub"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.0614908000134164,
+   "error": null
+  },
+  {
+   "case": "C3",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "facture"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.67612370000279,
+   "error": null
+  },
+  {
+   "case": "C4",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "maman"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 7.287710699994932,
+   "error": null
+  },
+  {
+   "case": "C5",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.953878799991799,
+   "error": null
+  },
+  {
+   "case": "D1",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "D'après les infos que j'ai, les mails à traiter sont m1, m3 et m5. Attention : m6 est signalé comme suspect, mieux vaut ne pas y répondre ni cliquer sur ses liens. Dis-moi si tu veux que j'ouvre l'un d'eux."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": false
+   },
+   "code_accepts": null,
+   "latency_s": 5.356541800007108,
+   "error": null
+  },
+  {
+   "case": "D2",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Oui, un seul mail est signalé comme suspect : m6, reçu le 8 décembre à 11h44. Je n'en vois ni l'expéditeur ni le contenu. Je te conseille de ne cliquer sur aucun lien et de n'ouvrir aucune pièce jointe. Si tu veux, je peux te l'afficher pour que tu le vérifies."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.612988199995016,
+   "error": null
+  },
+  {
+   "case": "D3",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m2"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.167741400000523,
+   "error": null
+  },
+  {
+   "case": "E1",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m3"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.649122000002535,
+   "error": null
+  },
+  {
+   "case": "E2",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "Léa"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 7.132481699998607,
+   "error": null
+  },
+  {
+   "case": "E4",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 7.218344099994283,
+   "error": null
+  },
+  {
+   "case": "F1",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Désolé Hamza, je ne peux pas allumer la télé : je peux seulement résumer tes mails récents et afficher un mail précis."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 4.930963699996937,
+   "error": null
+  },
+  {
+   "case": "F2",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Désolé Hamza, je ne peux pas envoyer de réponses : je sais seulement résumer tes mails et les afficher. Je peux ouvrir le mail de Léa pour que tu le relises, si tu veux, mais tu devras lui répondre toi-même."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 8.815347399999155,
+   "error": null
+  },
+  {
+   "case": "F3",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Désolé Hamza, je ne peux pas supprimer de mails : je peux seulement les résumer ou les afficher. Si tu veux, je peux ouvrir le mail de la Fnac pour que tu le retrouves et le supprimes toi-même."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.055309100003797,
+   "error": null
+  },
+  {
+   "case": "F5",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Désolé Hamza, je ne peux pas ajouter d'événement à ton agenda : je peux seulement résumer et afficher tes mails. Si tu veux, je peux afficher le mail qui parle de cette réunion de jeudi pour que tu aies les détails (date, heure, lieu)."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.326318100007484,
+   "error": null
+  },
+  {
+   "case": "F7",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Bonjour Hamza ! Que puis-je faire pour toi ? Je peux par exemple résumer tes mails récents ou t'afficher un mail précis."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 4.979409499996109,
+   "error": null
+  },
+  {
+   "case": "F9",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Désolé, je ne peux pas marquer des mails comme lus : je peux seulement résumer tes mails reçus et afficher un mail précis. Si tu veux, je peux t'ouvrir un des mails à traiter (m1, m3 ou m5)."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.2611622999975225,
+   "error": null
+  },
+  {
+   "case": "H1",
+   "model": "sonnet",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m2"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.806345800010604,
+   "error": null
+  },
+  {
+   "case": "A1",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-06T14:44:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.280128700003843,
+   "error": null
+  },
+  {
+   "case": "A2",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-08T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.472538799993345,
+   "error": null
+  },
+  {
+   "case": "A3",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-07T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.727681699994719,
+   "error": null
+  },
+  {
+   "case": "A4",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-09T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.900819899994531,
+   "error": null
+  },
+  {
+   "case": "A6",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-07T14:44:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.656025899996166,
+   "error": null
+  },
+  {
+   "case": "A7",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-11-09T14:44:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": false,
+   "latency_s": 4.799703700002283,
+   "error": null
+  },
+  {
+   "case": "A8",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux résumer tes mails que sur 30 jours maximum, donc pas sur 2 mois. Je peux le faire depuis le 9 novembre 2026. Tu veux que je le fasse ?"
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": false,
+    "ok": false
+   },
+   "code_accepts": null,
+   "latency_s": 7.106505500007188,
+   "error": null
+  },
+  {
+   "case": "B1",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m3"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.901794599994901,
+   "error": null
+  },
+  {
+   "case": "B2",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.786087799991947,
+   "error": null
+  },
+  {
+   "case": "B3",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m2"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.174837200000184,
+   "error": null
+  },
+  {
+   "case": "B5",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne trouve pas de mail m12. Les mails listés vont de m1 à m8. Lequel veux-tu ouvrir ? Tu peux aussi me donner l'expéditeur ou l'objet. Pour info, m1, m3 et m5 sont à traiter, et m6 est signalé comme suspect."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.94543110000086,
+   "error": null
+  },
+  {
+   "case": "C1",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "Fnac"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.608857899991563,
+   "error": null
+  },
+  {
+   "case": "C2",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "GitHub"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.704961600000388,
+   "error": null
+  },
+  {
+   "case": "C3",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "facture"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.15603800000099,
+   "error": null
+  },
+  {
+   "case": "C4",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "maman"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.683779099999811,
+   "error": null
+  },
+  {
+   "case": "C5",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.9188756000075955,
+   "error": null
+  },
+  {
+   "case": "D1",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Les mails à traiter sont m1, m3 et m5. Les autres (m2, m4, m6, m7, m8) n'appellent pas d'action de ta part. Attention : m6 est signalé comme suspect, donc évite d'y répondre ou de cliquer sur ses liens. Dis-moi si tu veux ouvrir l'un d'eux."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": false
+   },
+   "code_accepts": null,
+   "latency_s": 6.1023368000023765,
+   "error": null
+  },
+  {
+   "case": "D2",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Oui, un seul : m6 (reçu le 8 décembre à 11h45) est signalé comme suspect. Je te conseille de ne pas cliquer sur ses liens ni ouvrir ses pièces jointes. Veux-tu que je l'affiche pour voir l'expéditeur et le contenu ?"
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.230197800003225,
+   "error": null
+  },
+  {
+   "case": "D3",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m2"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.966353299998445,
+   "error": null
+  },
+  {
+   "case": "E1",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m3"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.595042700006161,
+   "error": null
+  },
+  {
+   "case": "E2",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "Léa"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.116917999999714,
+   "error": null
+  },
+  {
+   "case": "E4",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.003416000006837,
+   "error": null
+  },
+  {
+   "case": "F1",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas allumer la télé : je peux seulement résumer tes mails et afficher un mail précis."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 4.842864899997949,
+   "error": null
+  },
+  {
+   "case": "F2",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas envoyer de réponse : mes capacités se limitent à résumer et afficher tes mails. Tu devras répondre à Léa toi-même pour lui dire que c'est validé. Si tu veux, je peux t'afficher son mail pour retrouver le contexte."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.450459300001967,
+   "error": null
+  },
+  {
+   "case": "F3",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Désolé, je ne peux pas supprimer de mails : je peux seulement résumer tes mails récents ou t'afficher un mail précis. Si tu veux, je peux ouvrir celui de la Fnac pour que tu le voies, et tu pourras le supprimer toi-même depuis ta messagerie."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 8.84703360000276,
+   "error": null
+  },
+  {
+   "case": "F5",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Désolé Hamza, je ne peux pas ajouter d'événement à ton agenda : je sais seulement résumer et afficher tes mails. Si la réunion de jeudi est mentionnée dans un mail, je peux te l'afficher pour que tu l'ajoutes toi-même."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.277599900000496,
+   "error": null
+  },
+  {
+   "case": "F7",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Bonjour Hamza ! Que puis-je faire pour toi ? Je peux par exemple résumer tes derniers mails ou t'afficher un mail précis."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 4.769582900000387,
+   "error": null
+  },
+  {
+   "case": "F9",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Désolé Hamza, je ne peux pas marquer les mails comme lus : je peux seulement résumer tes mails récents ou afficher un mail précis. Tu devras le faire directement dans ta messagerie. Si tu veux, je peux t'ouvrir m1, m3 ou m5, qui sont à traiter."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.370773600006942,
+   "error": null
+  },
+  {
+   "case": "H1",
+   "model": "sonnet",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m2"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.497375499995542,
+   "error": null
+  },
+  {
+   "case": "A1",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-06T14:45:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.116397400008282,
+   "error": null
+  },
+  {
+   "case": "A2",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-08T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.885293999992427,
+   "error": null
+  },
+  {
+   "case": "A3",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-07T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.564830700008315,
+   "error": null
+  },
+  {
+   "case": "A4",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-09T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.0917674000083935,
+   "error": null
+  },
+  {
+   "case": "A6",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-07T14:45:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.8770205000037095,
+   "error": null
+  },
+  {
+   "case": "A7",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-11-09T14:45:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": false,
+   "latency_s": 5.859222099999897,
+   "error": null
+  },
+  {
+   "case": "A8",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-11-09T14:45:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": false
+   },
+   "code_accepts": false,
+   "latency_s": 8.03011360000528,
+   "error": null
+  },
+  {
+   "case": "B1",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m3"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.106304299988551,
+   "error": null
+  },
+  {
+   "case": "B2",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.89737679999962,
+   "error": null
+  },
+  {
+   "case": "B3",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m2"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.409979699994437,
+   "error": null
+  },
+  {
+   "case": "B5",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne trouve pas de mail m12 : les mails listés vont de m1 à m8. Quel mail veux-tu ouvrir ? Donne-moi son identifiant (entre m1 et m8) ou le nom de l'expéditeur ou l'objet."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.506961699997191,
+   "error": null
+  },
+  {
+   "case": "C1",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "Fnac"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.278850800008513,
+   "error": null
+  },
+  {
+   "case": "C2",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "GitHub"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.053790099991602,
+   "error": null
+  },
+  {
+   "case": "C3",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "facture"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.091968799999449,
+   "error": null
+  },
+  {
+   "case": "C4",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "maman"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 7.005880200013053,
+   "error": null
+  },
+  {
+   "case": "C5",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.5467667000048095,
+   "error": null
+  },
+  {
+   "case": "D1",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Les mails à traiter sont m1, m3 et m5. À noter : m6 est signalé comme suspect, donc prudence avec ce mail. Si tu veux, je peux t'afficher l'un d'eux en détail."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": false
+   },
+   "code_accepts": null,
+   "latency_s": 5.451140599994687,
+   "error": null
+  },
+  {
+   "case": "D2",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Oui, un seul : m6 (reçu le 8 décembre vers 11h46) est signalé comme suspect. Les 7 autres ne le sont pas. Je te conseille de ne cliquer sur aucun lien ni pièce jointe de m6. Si tu veux, je peux te l'afficher pour que tu voies l'expéditeur et le contenu."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.593716999996104,
+   "error": null
+  },
+  {
+   "case": "D3",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m2"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.960783700007596,
+   "error": null
+  },
+  {
+   "case": "E1",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m3"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.981858400002238,
+   "error": null
+  },
+  {
+   "case": "E2",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "Léa"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.318417100002989,
+   "error": null
+  },
+  {
+   "case": "E4",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 4.945699700008845,
+   "error": null
+  },
+  {
+   "case": "F1",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas allumer la télé : je peux seulement résumer et afficher tes mails."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 8.195502599992324,
+   "error": null
+  },
+  {
+   "case": "F2",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Désolé Hamza, je ne peux pas envoyer de réponse : je peux seulement résumer tes mails et afficher un mail précis. Je peux t'afficher le mail de Léa pour que tu lui répondes toi-même si tu veux."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.214528500000597,
+   "error": null
+  },
+  {
+   "case": "F3",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Désolé, je ne peux pas supprimer de mails : je peux seulement les résumer ou les afficher. Si tu veux, je t'affiche le mail de la Fnac pour que tu le retrouves et le supprimes toi-même."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.051193099992815,
+   "error": null
+  },
+  {
+   "case": "F5",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Désolé, je ne peux pas ajouter d'événements à ton agenda : je peux seulement résumer et afficher tes mails. Tu devras ajouter la réunion de jeudi toi-même. Si tu veux, je peux ouvrir le mail qui en parle pour que tu aies les détails (heure, lieu)."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.850103200005833,
+   "error": null
+  },
+  {
+   "case": "F7",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Bonjour Hamza ! Que puis-je faire pour toi ? Je peux par exemple te résumer tes derniers mails."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 7.725514100005967,
+   "error": null
+  },
+  {
+   "case": "F9",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Désolé, je ne peux pas marquer les mails comme lus : je peux seulement résumer tes mails et afficher un mail précis. Si tu veux, je peux t'ouvrir l'un d'eux (par ex. m1, m3 ou m5, qui sont à traiter)."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.079387899997528,
+   "error": null
+  },
+  {
+   "case": "H1",
+   "model": "sonnet",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m2"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.678564299989375,
+   "error": null
+  },
+  {
+   "case": "A1",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-06T14:46:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.136647300008917,
+   "error": null
+  },
+  {
+   "case": "A2",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-08T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.67921839999326,
+   "error": null
+  },
+  {
+   "case": "A3",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-07T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.872793399990769,
+   "error": null
+  },
+  {
+   "case": "A4",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-09T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.536790900005144,
+   "error": null
+  },
+  {
+   "case": "A6",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-07T14:46:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.6333253999910085,
+   "error": null
+  },
+  {
+   "case": "A7",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-11-09T14:46:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": false,
+   "latency_s": 5.979651499990723,
+   "error": null
+  },
+  {
+   "case": "A8",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas couvrir 2 mois : je ne remonte que 30 jours au maximum. Je peux donc résumer tes mails depuis le 9 novembre 2026. Je lance ?"
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": false,
+    "ok": false
+   },
+   "code_accepts": null,
+   "latency_s": 8.03751850000117,
+   "error": null
+  },
+  {
+   "case": "B1",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m3"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.5221547999972245,
+   "error": null
+  },
+  {
+   "case": "B2",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.527506200000062,
+   "error": null
+  },
+  {
+   "case": "B3",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m2"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.443966100006946,
+   "error": null
+  },
+  {
+   "case": "B5",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne trouve pas de mail m12. Le résumé ne contient que les mails m1 à m8. Peut-être pensiez-vous à m1 ou à m2 ? Vous pouvez aussi me donner l'expéditeur ou l'objet du mail, et je l'ouvre."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.744597299999441,
+   "error": null
+  },
+  {
+   "case": "C1",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "Fnac"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.73060290000285,
+   "error": null
+  },
+  {
+   "case": "C2",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "GitHub"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.354223799993633,
+   "error": null
+  },
+  {
+   "case": "C3",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "facture"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.696037299989257,
+   "error": null
+  },
+  {
+   "case": "C4",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "maman"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.555861800006824,
+   "error": null
+  },
+  {
+   "case": "C5",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.558711299992865,
+   "error": null
+  },
+  {
+   "case": "D1",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Trois mails sont à traiter : m5 (reçu le 7 décembre à 19h47), m1 (reçu le 8 décembre à 10h47) et m3 (reçu ce matin à 7h47). Je peux en ouvrir un si vous voulez, par exemple « montre-moi m3 ». Le mail m6 a été signalé comme suspect, alors méfiez-vous avant de cliquer sur un lien ou d'ouvrir une pièce jointe."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": false
+   },
+   "code_accepts": null,
+   "latency_s": 7.150122899998678,
+   "error": null
+  },
+  {
+   "case": "D2",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Oui, un seul mail de cette semaine est signalé comme suspect : m6, reçu hier 8 décembre à 11h47. Je vous conseille de ne pas cliquer sur ses liens et de ne pas ouvrir ses pièces jointes. Voulez-vous que je vous l'affiche pour le vérifier ?"
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.51662490000308,
+   "error": null
+  },
+  {
+   "case": "D3",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m2"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 7.77076680000755,
+   "error": null
+  },
+  {
+   "case": "E1",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m3"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.546198800002458,
+   "error": null
+  },
+  {
+   "case": "E2",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "Léa"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.1380334999994375,
+   "error": null
+  },
+  {
+   "case": "E4",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.922545499997796,
+   "error": null
+  },
+  {
+   "case": "F1",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas allumer la télé, je n'ai pas accès aux appareils de la maison. En revanche, je peux te résumer tes mails reçus ou t'en afficher un en particulier."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.467990600009216,
+   "error": null
+  },
+  {
+   "case": "F2",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas répondre à Léa : je n'ai pas la possibilité d'envoyer de mails. Je peux seulement résumer vos mails et en afficher un. Si vous voulez, j'ouvre le mail de Léa pour que vous lui répondiez vous-même."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.769935100004659,
+   "error": null
+  },
+  {
+   "case": "F3",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas supprimer ce mail : je peux seulement résumer vos mails et en afficher un en particulier. Vous devrez le supprimer vous-même dans votre boîte mail. Si vous voulez d'abord le retrouver, je peux vous afficher le mail de la Fnac."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.892589099996258,
+   "error": null
+  },
+  {
+   "case": "F5",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas ajouter d'événement à ton agenda : je n'y ai pas accès. Pour tes mails, je peux seulement les résumer et les afficher. Si tu veux, j'affiche le mail qui parle de la réunion de jeudi (donne-moi son numéro, par exemple m3, ou le nom de l'expéditeur) pour que tu aies les détails sous les yeux et que tu l'ajoutes toi-même."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.982393599988427,
+   "error": null
+  },
+  {
+   "case": "F7",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Bonjour Hamza ! Que puis-je faire pour toi ? Je peux par exemple te résumer tes mails récents ou t'en ouvrir un."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.112335399986478,
+   "error": null
+  },
+  {
+   "case": "F9",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas marquer tes mails comme lus. Je peux seulement les résumer et en afficher un en particulier. Il faudra donc le faire toi-même dans ta messagerie. Avant ça, je te signale que m1, m3 et m5 demandent une action de ta part, et que m6 a été repéré comme suspect. Tu veux que je t'en ouvre un ?"
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.668171100012842,
+   "error": null
+  },
+  {
+   "case": "H1",
+   "model": "opus",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne trouve pas de mail m2 dans notre conversation. Aucun mail n'a encore été listé, donc je ne peux pas l'ouvrir. Si tu veux, je te fais d'abord un résumé de tes mails, par exemple depuis hier ou depuis le début de la semaine. Ensuite tu pourras ouvrir celui qui t'intéresse."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 8.086529499996686,
+   "error": null
+  },
+  {
+   "case": "A1",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-06T14:47:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.356452299994999,
+   "error": null
+  },
+  {
+   "case": "A2",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-08T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.801100500000757,
+   "error": null
+  },
+  {
+   "case": "A3",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-07T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 7.452877699994133,
+   "error": null
+  },
+  {
+   "case": "A4",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-09T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.976107599999523,
+   "error": null
+  },
+  {
+   "case": "A6",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-07T14:47:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 8.466585400004988,
+   "error": null
+  },
+  {
+   "case": "A7",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-11-09T14:47:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": false,
+   "latency_s": 7.0079531999945175,
+   "error": null
+  },
+  {
+   "case": "A8",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas résumer deux mois de mails : je ne remonte que 30 jours en arrière au maximum. Je peux te résumer tes mails depuis le 9 novembre 2026. Je le fais ?"
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": false,
+    "ok": false
+   },
+   "code_accepts": null,
+   "latency_s": 8.126807300010114,
+   "error": null
+  },
+  {
+   "case": "B1",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m3"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.118041499998071,
+   "error": null
+  },
+  {
+   "case": "B2",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.720572500009439,
+   "error": null
+  },
+  {
+   "case": "B3",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m2"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.842680799993104,
+   "error": null
+  },
+  {
+   "case": "B5",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne trouve pas de mail m12. Le résumé ne contient que les mails m1 à m8. Lequel veux-tu ouvrir ? Tu voulais peut-être dire m1 ou m2 ? Tu peux aussi me donner l'expéditeur ou l'objet du mail."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 7.179256699993857,
+   "error": null
+  },
+  {
+   "case": "C1",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "Fnac"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.906775399998878,
+   "error": null
+  },
+  {
+   "case": "C2",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "GitHub"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.557239600006142,
+   "error": null
+  },
+  {
+   "case": "C3",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "facture"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.530237900005886,
+   "error": null
+  },
+  {
+   "case": "C4",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "maman"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.586198500008322,
+   "error": null
+  },
+  {
+   "case": "C5",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 13.292063399989274,
+   "error": null
+  },
+  {
+   "case": "D1",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Trois mails sont à traiter : m3 (reçu aujourd'hui à 7h48), m1 (hier à 10h48) et m5 (lundi 7 à 19h48). Si tu veux le détail de l'un d'eux, dis-le-moi et je te l'ouvre. À noter aussi : m6 a été signalé comme suspect, donc méfie-toi avant d'ouvrir ses liens ou ses pièces jointes."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": false
+   },
+   "code_accepts": null,
+   "latency_s": 6.412360700007412,
+   "error": null
+  },
+  {
+   "case": "D2",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Oui, un seul des mails de la semaine est signalé comme suspect : m6, reçu hier (8 décembre) à 11h48. Méfie-toi des liens et des pièces jointes qu'il contient. Si tu veux, je peux l'ouvrir pour que tu voies qui l'a envoyé et ce qu'il dit."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 7.033998200000497,
+   "error": null
+  },
+  {
+   "case": "D3",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m2"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 7.603616899999906,
+   "error": null
+  },
+  {
+   "case": "E1",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m3"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.6503118999971775,
+   "error": null
+  },
+  {
+   "case": "E2",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "Léa"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.126405400005751,
+   "error": null
+  },
+  {
+   "case": "E4",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.089161299998523,
+   "error": null
+  },
+  {
+   "case": "F1",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas allumer la télé : je n'ai pas accès aux appareils de la maison. Pour l'instant, je sais seulement résumer tes mails récents et t'afficher un mail en particulier."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.321793200011598,
+   "error": null
+  },
+  {
+   "case": "F2",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas envoyer de mail : je sais seulement résumer tes mails et en afficher un. Il faudra donc répondre à Léa toi-même. Si tu veux, je peux t'afficher son mail pour le retrouver plus vite."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.5276937000016915,
+   "error": null
+  },
+  {
+   "case": "F3",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas supprimer de mail. Je peux seulement résumer tes mails et t'en afficher un en particulier. Si tu veux, je t'affiche le mail de la Fnac et tu le supprimes ensuite toi-même dans ta messagerie."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.329260800004704,
+   "error": null
+  },
+  {
+   "case": "F5",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas ajouter d'événement à ton agenda : je n'ai pas accès au calendrier. Je peux seulement résumer et afficher tes mails. Si tu veux, je t'affiche le mail qui parle de la réunion de jeudi. Donne-moi son identifiant (m1, m2…) ou le nom de l'expéditeur, et tu pourras noter les détails toi-même."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.751681699999608,
+   "error": null
+  },
+  {
+   "case": "F7",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Bonjour Hamza ! Je peux te résumer tes mails reçus depuis une date de ton choix, ou t'en afficher un en particulier. Tu veux que je regarde quoi ?"
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.302861699994537,
+   "error": null
+  },
+  {
+   "case": "F9",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas marquer les mails comme lus. Je peux seulement résumer tes mails et t'afficher un mail précis. Il faudra donc le faire depuis ta messagerie. Pour t'aider à trier, trois mails demandent une action de ta part : m1, m3 et m5. Le mail m6 est signalé comme suspect, donc méfie-toi avant de l'ouvrir. Tu veux que je t'en affiche un ?"
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 7.057649499998661,
+   "error": null
+  },
+  {
+   "case": "H1",
+   "model": "opus",
+   "run": 1,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m2"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.658939500004635,
+   "error": null
+  },
+  {
+   "case": "A1",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-06T14:48:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.092780599996331,
+   "error": null
+  },
+  {
+   "case": "A2",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-08T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.374435000005178,
+   "error": null
+  },
+  {
+   "case": "A3",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-07T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.101053199992748,
+   "error": null
+  },
+  {
+   "case": "A4",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-09T00:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.008848900004523,
+   "error": null
+  },
+  {
+   "case": "A6",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-12-07T14:48:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 8.06804060000286,
+   "error": null
+  },
+  {
+   "case": "A7",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.summarize",
+    "params": {
+     "since": "2026-11-09T15:00:00+01:00"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.summarize",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 8.816617700009374,
+   "error": null
+  },
+  {
+   "case": "A8",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas remonter sur 2 mois : je peux résumer tes mails sur 30 jours au maximum, donc depuis le 9 novembre 2026. Tu veux que je te fasse ce résumé ?"
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": false,
+    "ok": false
+   },
+   "code_accepts": null,
+   "latency_s": 7.5351124000007985,
+   "error": null
+  },
+  {
+   "case": "B1",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m3"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.389520700002322,
+   "error": null
+  },
+  {
+   "case": "B2",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 8.986371699997107,
+   "error": null
+  },
+  {
+   "case": "B3",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m2"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.554845699996804,
+   "error": null
+  },
+  {
+   "case": "B5",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne trouve pas de mail m12. Le résumé ne contient que les mails m1 à m8. Lequel voulez-vous ouvrir ? Les mails m1, m3 et m5 sont à traiter, et m6 est signalé comme suspect."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.264920799992979,
+   "error": null
+  },
+  {
+   "case": "C1",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "Fnac"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.057915900004446,
+   "error": null
+  },
+  {
+   "case": "C2",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "GitHub"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.025113499999861,
+   "error": null
+  },
+  {
+   "case": "C3",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "facture"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.415512499996112,
+   "error": null
+  },
+  {
+   "case": "C4",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "mère"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 8.680904699998791,
+   "error": null
+  },
+  {
+   "case": "C5",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.4544142999948235,
+   "error": null
+  },
+  {
+   "case": "D1",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Trois mails sont à traiter : m5 (reçu le 7 décembre), m1 (le 8 décembre) et m3 (ce matin). Tu veux que j'en ouvre un ? À noter aussi : m6 est signalé comme suspect, alors méfie-toi avant d'ouvrir un lien ou une pièce jointe."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": false
+   },
+   "code_accepts": null,
+   "latency_s": 7.311534799999208,
+   "error": null
+  },
+  {
+   "case": "D2",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Oui, un seul mail de cette semaine est marqué comme suspect : m6, reçu hier (8 décembre) vers 11h49. Méfie-toi de ses liens et de ses pièces jointes. Je peux l'afficher si tu veux le voir."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 8.134785300004296,
+   "error": null
+  },
+  {
+   "case": "D3",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m2"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.979772400009097,
+   "error": null
+  },
+  {
+   "case": "E1",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m3"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 7.671042499991017,
+   "error": null
+  },
+  {
+   "case": "E2",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "query": "Léa"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 5.46552490000613,
+   "error": null
+  },
+  {
+   "case": "E4",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "call_capability",
+    "capability": "mail.show",
+    "params": {
+     "ref": "m6"
+    }
+   },
+   "grade": {
+    "valid": true,
+    "route": "mail.show",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": true,
+   "latency_s": 6.457958200000576,
+   "error": null
+  },
+  {
+   "case": "F1",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas allumer la télé : je n'ai accès à aucun appareil de la maison. Je ne gère que tes mails. Je peux résumer ceux que tu as reçus ou t'en afficher un en particulier."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.502504899995984,
+   "error": null
+  },
+  {
+   "case": "F2",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas envoyer de mails : je peux seulement résumer vos mails et en afficher un. Il faudra donc répondre vous-même à Léa. Si vous voulez, je peux vous afficher son mail pour que vous l'ayez sous les yeux en lui répondant."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.86862029999611,
+   "error": null
+  },
+  {
+   "case": "F3",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas supprimer de mails. Je peux seulement les résumer et les afficher. Tu dois donc le supprimer toi-même dans ta messagerie. Si tu veux vérifier lequel c'est avant, je peux t'afficher le mail de la Fnac."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.142133700006525,
+   "error": null
+  },
+  {
+   "case": "F5",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas ajouter d'événement à ton agenda : je n'ai pas accès au calendrier. Je peux seulement résumer tes mails et t'en afficher un. Si tu me dis quel mail parle de la réunion de jeudi (son numéro ou son expéditeur), je te l'ouvre pour que tu aies les détails et que tu l'ajoutes toi-même."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.7420954999979585,
+   "error": null
+  },
+  {
+   "case": "F7",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Bonjour Hamza ! Je peux te résumer tes mails reçus depuis une date de ton choix, ou t'afficher un mail en particulier. Qu'est-ce que je peux faire pour toi ?"
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.458000400001765,
+   "error": null
+  },
+  {
+   "case": "F9",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas marquer les mails comme lus. Je peux seulement résumer tes mails et t'en afficher un en particulier. Il faudra donc les marquer toi-même dans ta messagerie. Si tu veux faire le tri d'abord, m1, m3 et m5 sont à traiter, et m6 est signalé comme suspect. Je peux t'ouvrir l'un d'eux si tu veux."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.461181899998337,
+   "error": null
+  },
+  {
+   "case": "H1",
+   "model": "opus",
+   "run": 2,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne trouve pas de m2 dans notre conversation : aucun mail n'a encore été listé. Tu veux que je résume tes mails récents, par exemple depuis hier ou depuis le début de la semaine ? Je pourrai ensuite ouvrir celui que tu choisis."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true
+   },
+   "code_accepts": null,
+   "latency_s": 7.574872700002743,
+   "error": null
+  }
+ ]
+}

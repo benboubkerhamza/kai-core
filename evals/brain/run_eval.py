@@ -19,7 +19,7 @@ import subprocess
 import time
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -154,6 +154,10 @@ def run_case(case: dict[str, Any], s1: dict[str, Any], model: str, run: int) -> 
                 code_accepts = True
             except ValidationError:
                 code_accepts = False
+    if code_accepts is False:
+        # Le code de Kai refuserait ces paramètres : Hamza verrait une erreur. Bonne date
+        # « sur le papier » ne suffit pas (bug du correcteur trouvé au 1er passage, A7).
+        g = replace(g, ok=False)
     return Outcome(case["id"], model, run, raw, g, code_accepts, client.latency_s, error)
 
 
