@@ -5,11 +5,14 @@ description = "Kai — Knowledge Adaptive Intelligence : agent personnel avec ca
 requires-python = ">=3.14,<3.15"
 dependencies = [
     "msal>=1.39.0",
+    "msal-extensions>=1.3.1",
     "pydantic>=2.12",
+    "python-dotenv>=1.2.4",
 ]
 
 [project.scripts]
 kai = "kai.interfaces.cli:main"
+kai-login = "kai.capabilities.mail.sources.graph_auth:login"
 
 [build-system]
 requires = ["uv_build>=0.9,<0.14"]
@@ -39,6 +42,11 @@ allowed-confusables = ["–"]   # tiret demi-cadratin : typographie française v
 strict = true
 files = ["src", "tests", "evals"]
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+# Bibliothèques Microsoft non typées.
+module = ["msal", "msal_extensions"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -10,7 +10,10 @@ import os
 import sys
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 from kai.capabilities.mail.capability import MailSummarize
+from kai.capabilities.mail.models import MailSource
 from kai.capabilities.mail.sources.fake import FakeMailSource
 from kai.core.kai import Kai
 from kai.core.registry import CapabilityRegistry
@@ -19,10 +22,33 @@ from kai.llm.claude_cli import ClaudeCliClient
 EXIT_WORDS = {"quit", "exit", "q", "bye"}
 
 
+def build_mail_source() -> MailSource:
+    """`KAI_MAIL_SOURCE` = fake (défaut) ou graph (boîte de TEST, ADR 0003)."""
+    kind = os.environ.get("KAI_MAIL_SOURCE", "fake")
+    if kind == "fake":
+        return FakeMailSource()
+    if kind == "graph":
+        # Import local : la fausse source (tests, évaluation) ne dépend pas de MSAL.
+        from kai.capabilities.mail.sources.graph import GraphMailSource
+        from kai.capabilities.mail.sources.graph_auth import (
+            MsalTokenProvider,
+            build_app,
+        )
+
+        client_id = os.environ.get("KAI_GRAPH_CLIENT_ID")
+        if not client_id:
+            sys.exit("KAI_GRAPH_CLIENT_ID manquant (voir .env.example).")
+        provider = MsalTokenProvider(build_app(client_id))
+        if not provider.is_logged_in():
+            print("Pas encore connecté à la boîte de test : lance « uv run kai-login ».\n")
+        return GraphMailSource(provider)
+    sys.exit(f"KAI_MAIL_SOURCE inconnu : {kind!r} (valeurs : fake, graph).")
+
+
 def build_kai() -> Kai:
     llm = ClaudeCliClient(model=os.environ.get("KAI_MODEL"))
     registry = CapabilityRegistry()
-    registry.register(MailSummarize(source=FakeMailSource(), llm=llm))
+    registry.register(MailSummarize(source=build_mail_source(), llm=llm))
     return Kai(llm, registry)
 
 
@@ -42,11 +68,13 @@ def _setup_logging() -> Path:
 def main() -> None:
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8")
+    load_dotenv()  # configuration NON secrète uniquement (ADR 0009)
     log_file = _setup_logging()
     kai = build_kai()
 
     print("Kai — Knowledge Adaptive Intelligence")
-    print("Boîte mail : DONNÉES DE TEST. Tape « quit » pour sortir.")
+    source = os.environ.get("KAI_MAIL_SOURCE", "fake")
+    print(f"Boîte mail : DONNÉES DE TEST (source : {source}). Tape « quit » pour sortir.")
     print(f"Logs : {log_file}\n")
 
     while True:
