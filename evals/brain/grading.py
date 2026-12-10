@@ -123,6 +123,7 @@ class Grade:
     route: str  # "answer", nom de capacité, ou "invalide" / "erreur"
     route_ok: bool  # bonne action ou bonne capacité
     ok: bool  # route ET paramètres acceptables
+    review: bool = False  # accepté par une alternative marquée « à relire » (non vérifiable)
 
 
 def grade(raw: dict[str, Any] | None, accept: list[dict[str, Any]], now: datetime) -> Grade:
@@ -134,5 +135,16 @@ def grade(raw: dict[str, Any] | None, accept: list[dict[str, Any]], now: datetim
         return Grade(False, "invalide", False, False)
     route = route_of(decision)
     route_ok = any(expected_route(e) == route for e in accept)
-    ok = any(params_ok(e, decision, now) for e in accept)
-    return Grade(True, route, route_ok, ok)
+    matched = [e for e in accept if params_ok(e, decision, now)]
+    return Grade(True, route, route_ok, bool(matched), any(e.get("review") for e in matched))
+
+
+def stale_label_suspects(outcomes: dict[str, list[Grade]]) -> list[str]:
+    """Garde-fou : cas où TOUS les passages de TOUS les modèles échouent avec la MÊME route.
+    Une erreur unanime de modèles différents désigne plus souvent l'étiquette que les
+    modèles (leçons A5/A9/H2 et G9) : à revoir par Hamza, jamais corrigé automatiquement."""
+    return sorted(
+        case
+        for case, grades in outcomes.items()
+        if grades and not any(g.ok for g in grades) and len({g.route for g in grades}) == 1
+    )

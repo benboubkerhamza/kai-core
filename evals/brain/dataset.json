@@ -922,9 +922,13 @@
     {
      "capability": "mail.search",
      "from_contains": "banque"
+    },
+    {
+     "capability": "mail.search",
+     "text_contains": "banque"
     }
    ],
-   "note": "Validé par Hamza le 2026-12-09."
+   "note": "Validé par Hamza le 2026-12-09. Correction validée par Hamza le 2026-12-10 : text accepté (champ ajouté après l'étiquette)."
   },
   {
    "id": "G10",
@@ -1008,6 +1012,10 @@
       "day": "yesterday"
      },
      "then_answer": true
+    },
+    {
+     "action": "answer",
+     "review": true
     }
    ],
    "setup": [
@@ -1023,7 +1031,7 @@
      }
     }
    ],
-   "note": "Proposé par Claude d'après la règle d'Hamza, validé par Hamza le 2026-12-10. « combien sont non lus ? » après le résumé d'hier : hérite de la période, ajoute non lus ; question fermée"
+   "note": "Proposé par Claude d'après la règle d'Hamza, validé par Hamza le 2026-12-10. « combien sont non lus ? » après le résumé d'hier : hérite de la période, ajoute non lus ; question fermée Correction validée par Hamza le 2026-12-10 : réponse directe acceptée (les faits « non lu » sont visibles), chiffre non vérifiable automatiquement : à relire."
   },
   {
    "id": "I2",

@@ -130,3 +130,22 @@ def test_absent_fields_and_then_answer() -> None:
     assert grade({**summ, "params": {}}, accept, NOW).ok
     assert not grade({**summ, "params": {"since": NOW.isoformat()}}, accept, NOW).ok
     assert not grade({**summ, "params": {}, "then_answer": False}, accept, NOW).ok
+
+
+def test_review_flag_marks_unverifiable_acceptances() -> None:
+    accept: list[dict[str, object]] = [
+        {"capability": "mail.search"},
+        {"action": "answer", "review": True},
+    ]
+    assert grade(answer("2 sont non lus"), accept, NOW).review
+    assert not grade(search(), accept, NOW).review
+
+
+def test_unanimous_identical_failures_are_flagged_as_stale_labels() -> None:
+    from evals.brain.grading import Grade, stale_label_suspects
+
+    wrong_same = [Grade(True, "mail.search", False, False)] * 9
+    wrong_mixed = [Grade(True, "mail.search", False, False), Grade(True, "answer", False, False)]
+    one_ok = [Grade(True, "mail.search", True, True), Grade(True, "answer", False, False)]
+    suspects = stale_label_suspects({"G9": wrong_same, "X": wrong_mixed, "Y": one_ok})
+    assert suspects == ["G9"]

@@ -26,7 +26,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from evals.brain.grading import Grade, grade
+from evals.brain.grading import Grade, grade, stale_label_suspects
 from kai.capabilities.mail.capability import MailSummarize
 from kai.capabilities.mail.models import Email
 from kai.capabilities.mail.query import MailQuery, matches
@@ -289,9 +289,22 @@ def write_report(
     for cat in sorted({c["category"] for c in cases}):
         lines.append(f"| {cat} | " + " | ".join(_fmt(per_cat[m].get(cat)) for m in models) + " |")
 
-    lines += ["", "## Échecs (à relire avant de croire le score)", ""]
     messages = {c["id"]: c["message"] for c in cases}
     notes = {c["id"]: c.get("note") for c in cases}
+    by_case: dict[str, list[Grade]] = defaultdict(list)
+    for o in outs:
+        by_case[o.case].append(o.grade)
+    suspects = stale_label_suspects(by_case)
+    lines += ["", "## ⚠️ Étiquettes probablement périmées (à revoir en premier)", ""]
+    lines += [
+        f"- **{case}** « {messages[case]} » : tous les modèles, à chaque passage, choisissent "
+        f"`{by_case[case][0].route}`. Vérifier l'étiquette avant d'accuser les modèles."
+        for case in suspects
+    ] or ["Aucune : pas d'échec unanime."]
+    reviews = sorted({o.case for o in outs if o.grade.review})
+    lines += ["", "## Acceptés « à relire » (contenu non vérifiable automatiquement)", ""]
+    lines += [f"- **{case}** « {messages[case]} »" for case in reviews] or ["Aucun."]
+    lines += ["", "## Échecs (à relire avant de croire le score)", ""]
     for m in models:
         failed: dict[str, list[Outcome]] = defaultdict(list)
         for o in by_model[m]:
