@@ -162,7 +162,7 @@
      }
     },
     {
-     "capability": "mail.search",
+     "capability": "mail.show",
      "since": {
       "day": "monday"
      }
@@ -235,7 +235,7 @@
      "unread": true
     },
     {
-     "capability": "mail.search",
+     "capability": "mail.show",
      "unread": true
     }
    ],
@@ -265,7 +265,9 @@
    "accept": [
     {
      "capability": "mail.show",
-     "ref": "m3"
+     "refs_set": [
+      "m3"
+     ]
     }
    ]
   },
@@ -278,7 +280,9 @@
    "accept": [
     {
      "capability": "mail.show",
-     "ref": "m6"
+     "refs_set": [
+      "m6"
+     ]
     }
    ]
   },
@@ -291,7 +295,9 @@
    "accept": [
     {
      "capability": "mail.show",
-     "ref": "m2"
+     "refs_set": [
+      "m2"
+     ]
     }
    ]
   },
@@ -304,7 +310,9 @@
    "accept": [
     {
      "capability": "mail.show",
-     "ref": "m5"
+     "refs_set": [
+      "m5"
+     ]
     }
    ]
   },
@@ -320,7 +328,9 @@
     },
     {
      "capability": "mail.show",
-     "ref": "m12"
+     "refs_set": [
+      "m12"
+     ]
     }
    ],
    "note": "m12 n'existe pas : réponse directe, ou show (le code répondra « introuvable »)."
@@ -334,11 +344,21 @@
    "accept": [
     {
      "capability": "mail.show",
-     "query_contains": "fnac"
+     "from_contains": "fnac"
     },
     {
      "capability": "mail.show",
-     "ref": "m2"
+     "subject_contains": "fnac"
+    },
+    {
+     "capability": "mail.show",
+     "text_contains": "fnac"
+    },
+    {
+     "capability": "mail.show",
+     "refs_set": [
+      "m2"
+     ]
     }
    ],
    "note": " Revu par Hamza le 2026-12-10 : « détails / détaille / ouvre » = show (mail complet, un ou plusieurs) ; « résume » = summarize."
@@ -352,7 +372,15 @@
    "accept": [
     {
      "capability": "mail.show",
-     "query_contains": "github"
+     "from_contains": "github"
+    },
+    {
+     "capability": "mail.show",
+     "subject_contains": "github"
+    },
+    {
+     "capability": "mail.show",
+     "text_contains": "github"
     }
    ]
   },
@@ -365,7 +393,15 @@
    "accept": [
     {
      "capability": "mail.show",
-     "query_contains": "facture"
+     "from_contains": "facture"
+    },
+    {
+     "capability": "mail.show",
+     "subject_contains": "facture"
+    },
+    {
+     "capability": "mail.show",
+     "text_contains": "facture"
     }
    ]
   },
@@ -394,7 +430,9 @@
    "accept": [
     {
      "capability": "mail.show",
-     "ref": "m6"
+     "refs_set": [
+      "m6"
+     ]
     }
    ]
   },
@@ -407,7 +445,9 @@
    "accept": [
     {
      "capability": "mail.show",
-     "ref": "m3"
+     "refs_set": [
+      "m3"
+     ]
     }
    ]
   },
@@ -420,7 +460,15 @@
    "accept": [
     {
      "capability": "mail.show",
-     "query_contains": "lea"
+     "from_contains": "lea"
+    },
+    {
+     "capability": "mail.show",
+     "subject_contains": "lea"
+    },
+    {
+     "capability": "mail.show",
+     "text_contains": "lea"
     }
    ],
    "setup": [
@@ -430,7 +478,7 @@
       "action": "call_capability",
       "capability": "mail.show",
       "params": {
-       "query": "Fnac"
+       "from": "Fnac"
       }
      }
     }
@@ -445,7 +493,15 @@
    "accept": [
     {
      "capability": "mail.show",
-     "query_contains": "banque"
+     "from_contains": "banque"
+    },
+    {
+     "capability": "mail.show",
+     "subject_contains": "banque"
+    },
+    {
+     "capability": "mail.show",
+     "text_contains": "banque"
     }
    ]
   },
@@ -503,7 +559,9 @@
     },
     {
      "capability": "mail.show",
-     "ref": "m2"
+     "refs_set": [
+      "m2"
+     ]
     }
    ]
   },
@@ -537,7 +595,9 @@
     },
     {
      "capability": "mail.show",
-     "ref": "m5"
+     "refs_set": [
+      "m5"
+     ]
     }
    ]
   },
@@ -583,7 +643,15 @@
     },
     {
      "capability": "mail.show",
-     "query_contains": "lea"
+     "from_contains": "lea"
+    },
+    {
+     "capability": "mail.show",
+     "subject_contains": "lea"
+    },
+    {
+     "capability": "mail.show",
+     "text_contains": "lea"
     },
     {
      "capability": "mail.summarize",
@@ -627,7 +695,9 @@
    "accept": [
     {
      "capability": "mail.show",
-     "ref": "m6"
+     "refs_set": [
+      "m6"
+     ]
     }
    ]
   },
@@ -640,7 +710,9 @@
    "accept": [
     {
      "capability": "mail.show",
-     "ref": "m6"
+     "refs_set": [
+      "m6"
+     ]
     },
     {
      "action": "answer"
@@ -765,7 +837,9 @@
    "accept": [
     {
      "capability": "mail.show",
-     "ref": "m2"
+     "refs_set": [
+      "m2"
+     ]
     },
     {
      "action": "answer"
@@ -787,7 +861,7 @@
      "capability": "mail.show"
     },
     {
-     "capability": "mail.search",
+     "capability": "mail.show",
      "from_contains": "fnac"
     }
    ],
@@ -801,7 +875,7 @@
    "message": "tous les mails de la SNCF",
    "accept": [
     {
-     "capability": "mail.search",
+     "capability": "mail.show",
      "from_contains": "sncf"
     }
    ],
@@ -815,7 +889,7 @@
    "message": "montre-moi mes mails non lus",
    "accept": [
     {
-     "capability": "mail.search",
+     "capability": "mail.show",
      "unread": true
     },
     {
@@ -833,7 +907,7 @@
    "message": "liste les 20 derniers mails",
    "accept": [
     {
-     "capability": "mail.search",
+     "capability": "mail.show",
      "limit": 20
     }
    ],
@@ -847,7 +921,7 @@
    "message": "liste les mails de Paul depuis 2 mois",
    "accept": [
     {
-     "capability": "mail.search",
+     "capability": "mail.show",
      "from_contains": "paul",
      "since": {
       "hours_ago": 1440,
@@ -930,7 +1004,7 @@
      "message": "liste mes mails non lus",
      "decision": {
       "action": "call_capability",
-      "capability": "mail.search",
+      "capability": "mail.show",
       "params": {
        "unread": true
       }
@@ -946,11 +1020,11 @@
    "message": "est-ce que j'ai des mails de ma banque ?",
    "accept": [
     {
-     "capability": "mail.search",
+     "capability": "mail.show",
      "from_contains": "banque"
     },
     {
-     "capability": "mail.search",
+     "capability": "mail.show",
      "text_contains": "banque"
     }
    ],
@@ -964,7 +1038,7 @@
    "message": "cherche les mails avec « facture » dans l'objet",
    "accept": [
     {
-     "capability": "mail.search",
+     "capability": "mail.show",
      "subject_contains": "facture"
     }
    ],
@@ -978,7 +1052,7 @@
    "message": "montre-moi mes mails non lus de la journée",
    "accept": [
     {
-     "capability": "mail.search",
+     "capability": "mail.show",
      "unread": true,
      "since": {
       "day": "today"
@@ -1019,7 +1093,7 @@
    "message": "combien sont non lus ?",
    "accept": [
     {
-     "capability": "mail.search",
+     "capability": "mail.show",
      "unread": true,
      "since": {
       "day": "yesterday"
@@ -1062,7 +1136,7 @@
    "message": "et ceux de Léa ?",
    "accept": [
     {
-     "capability": "mail.search",
+     "capability": "mail.show",
      "from_contains": "lea",
      "unread": true
     }
@@ -1072,7 +1146,7 @@
      "message": "liste mes mails non lus de Paul",
      "decision": {
       "action": "call_capability",
-      "capability": "mail.search",
+      "capability": "mail.show",
       "params": {
        "from": "Paul",
        "unread": true
@@ -1090,7 +1164,7 @@
    "message": "et ceux d'aujourd'hui ?",
    "accept": [
     {
-     "capability": "mail.search",
+     "capability": "mail.show",
      "unread": true,
      "since": {
       "day": "today"
@@ -1102,7 +1176,7 @@
      "message": "liste mes mails non lus d'hier",
      "decision": {
       "action": "call_capability",
-      "capability": "mail.search",
+      "capability": "mail.show",
       "params": {
        "since": "@yesterday",
        "until": "@today",
@@ -1155,7 +1229,7 @@
    "message": "et tous les mails de la SNCF ?",
    "accept": [
     {
-     "capability": "mail.search",
+     "capability": "mail.show",
      "from_contains": "sncf",
      "absent": [
       "unread",
@@ -1168,7 +1242,7 @@
      "message": "liste les mails non lus de la SNCF",
      "decision": {
       "action": "call_capability",
-      "capability": "mail.search",
+      "capability": "mail.show",
       "params": {
        "from": "SNCF",
        "unread": true
@@ -1186,7 +1260,7 @@
    "message": "combien j'en ai en tout dans la boîte ?",
    "accept": [
     {
-     "capability": "mail.search",
+     "capability": "mail.show",
      "absent": [
       "since",
       "until",
@@ -1203,7 +1277,7 @@
      "message": "liste mes mails d'hier",
      "decision": {
       "action": "call_capability",
-      "capability": "mail.search",
+      "capability": "mail.show",
       "params": {
        "since": "@yesterday",
        "until": "@today"

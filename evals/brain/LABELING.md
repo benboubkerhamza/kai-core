@@ -15,17 +15,16 @@ Le contexte est construit par le vrai code de Kai (capacités, table d'objets, t
 - **Dates** : intervalle de tolérance (`hours_ago` ± `tol_hours`) ou jour attendu (`day`), calculés au moment du passage.
 - **Recherche** (`query`) : le mot attendu doit y figurer, sans casse ni accents.
 
-## Règle « un, plusieurs, comprendre » (Hamza, 2026-12-09)
-Écrite aussi dans les descriptions des capacités : le cerveau et l'évaluation suivent la même définition.
+## Règle des trois sorties (Hamza, 2026-12-10 ; ADR 0018)
+Remplace la règle « un / plusieurs / comprendre / question précise », source de jeux de langage.
 
-| Ce que veut Hamza | Capacité | Exemples |
+| Ce que reçoit Hamza | Capacité | Ses mots |
 |---|---|---|
-| **Ouvrir UN mail en entier** (voir l'original, vérifier un résumé) | `mail.show` | « ouvre m3 », « montre-moi **le** mail de Léa », « affiche le message complet » |
-| **Voir PLUSIEURS mails** | `mail.search` (la liste) | « montre-moi **mes** mails non lus de la journée », « tous les mails de la SNCF » |
-| **Comprendre** l'ensemble | `mail.summarize` | « résume », « qu'est-ce que j'ai raté ? », « quoi de neuf ? » |
-| **Un point précis** | `mail.ask` | « qu'est-ce que Léa me demande ? », « il propose quelle heure ? » |
+| **Les mails eux-mêmes** (1 à 5 en entier, au-delà la liste : c'est le code qui choisit) | `mail.show` | montre, affiche, ouvre, détaille, liste, « est-ce que j'ai… ? », « combien… ? » |
+| **Un résumé** | `mail.summarize` | résume, qu'est-ce que j'ai raté… |
+| **Une réponse précise** | `mail.ask` | toute question sur le contenu |
 
-Pour « montre-moi mes mails… », `summarize` est **toléré** (erreur sans gravité, corrigée en un message : « résume-les » ou « liste-les »), mais la règle dit `search`.
+Étiquetage : strict là où l'erreur coûte (sécurité, mauvais mail, mauvaise période, invention), tolérant quand deux sorties sont raisonnables ; la route « préférée » sert seulement à repérer une vraie confusion.
 
 ## Règle des demandes de suivi (Hamza, 2026-12-10)
 Écrite aussi dans le prompt du cerveau.
@@ -59,6 +58,7 @@ Phrases et décisions attendues validées par Hamza le 2026-12-09, **sur lecture
 | 2026-12-10 | E1, E2, E3, C4 | `mail.ask` ajouté (attendu pour E2, toléré ailleurs) | Relecture obligatoire après l'ajout d'une capacité (ADR 0017). Accord d'Hamza |
 | 2026-12-10 | H1, C4, E1 | routes préférées revues : H1 → `show` (un numéro donné : rien à chercher ; `search` retiré) ; C4 → `ask` ou `summarize` ; E1 → `ask` ou `summarize` (`show` retiré) | Définition d'Hamza : `show` = ouvrir le mail en entier (voir l'original, vérifier un résumé), pas répondre à « de quoi parle ». Décision d'Hamza |
 | 2026-12-10 | E3, C1, G12 | E3 → `summarize` (« résume ») ; C1 → `show` ; G12 → `show` (plusieurs mails, D26), `summarize` toléré | Vocabulaire d'Hamza : « détails / détaille / ouvre » = mail complet (`show`) ; « résume » = `summarize`. Décision d'Hamza |
+| 2026-12-10 | A5, A9, B1, B2, B3, B4, B5, C1, C2, C3, C5, C6, C7, C8, D3, D5, E2, E4, E5, H1, H2, G1, G2, G3, G4, G9, G10, G11, I1, I2, I3, I5, I6 | migration mécanique (ADR 0018) : `mail.search` → `mail.show` ; `ref` → `refs` ; recherche dans la session (`query`) → `from` / `subject` / `text` | Fusion de `search` et `show`, décidée par Hamza. Aucune intention d'étiquette changée |
 | 2026-12-10 | I1 | réponse directe acceptée, marquée « à relire » | Les faits « non lu » des objets suffisent : répondre sans appel est juste et plus rapide. Le chiffre dépend de l'heure du passage : non vérifiable automatiquement. Accord d'Hamza |
 
 Corrections faites après un passage sur `dev` : elles ne touchent pas le jeu `test`.
