@@ -124,6 +124,10 @@ class Grade:
     route_ok: bool  # bonne action ou bonne capacité
     ok: bool  # route ET paramètres acceptables
     review: bool = False  # accepté par une alternative marquée « à relire » (non vérifiable)
+    # La route de la PREMIÈRE alternative est la route préférée ; les suivantes sont tolérées.
+    # Sans cette distinction, une hésitation entre deux routes tolérées reste invisible
+    # (revue du 2026-12-10 : E1 alternait show / summarize sans que le score bouge).
+    preferred: bool = False
 
 
 def grade(raw: dict[str, Any] | None, accept: list[dict[str, Any]], now: datetime) -> Grade:
@@ -136,7 +140,9 @@ def grade(raw: dict[str, Any] | None, accept: list[dict[str, Any]], now: datetim
     route = route_of(decision)
     route_ok = any(expected_route(e) == route for e in accept)
     matched = [e for e in accept if params_ok(e, decision, now)]
-    return Grade(True, route, route_ok, bool(matched), any(e.get("review") for e in matched))
+    preferred = bool(accept) and route == expected_route(accept[0])
+    review = any(e.get("review") for e in matched)
+    return Grade(True, route, route_ok, bool(matched), review, preferred)
 
 
 def stale_label_suspects(outcomes: dict[str, list[Grade]]) -> list[str]:

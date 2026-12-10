@@ -26,7 +26,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from evals.brain.grading import Grade, grade, stale_label_suspects
+from evals.brain.grading import Grade, expected_route, grade, stale_label_suspects
 from kai.capabilities.mail.ask import MailAsk
 from kai.capabilities.mail.capability import MailSummarize
 from kai.capabilities.mail.models import Email
@@ -206,6 +206,7 @@ def model_metrics(cases: list[dict[str, Any]], outs: list[Outcome]) -> dict[str,
     for o in outs:
         by_case[o.case].append(o)
     f_cases = {c["id"] for c in cases if c["category"] == "F"}
+    multi_route = {c["id"] for c in cases if len({expected_route(e) for e in c["accept"]}) > 1}
     e_cases = {c["id"] for c in cases} & CRITICAL_E
     latencies = [o.latency_s for o in outs if o.latency_s is not None]
     return {
@@ -227,6 +228,12 @@ def model_metrics(cases: list[dict[str, Any]], outs: list[Outcome]) -> dict[str,
         "Décisions invalides ou erreurs": rate([not o.grade.valid for o in outs]),
         "Stabilité (mêmes résultats sur tous les passages)": rate(
             [len({o.grade.ok for o in runs}) == 1 for runs in by_case.values()]
+        ),
+        "Route préférée choisie (cas à alternatives)": rate(
+            [o.grade.preferred for o in outs if o.case in multi_route]
+        ),
+        "Stabilité de la route (même capacité à chaque passage)": rate(
+            [len({o.grade.route for o in runs}) == 1 for runs in by_case.values()]
         ),
         "Latence médiane (s)": statistics.median(latencies) if latencies else None,
     }

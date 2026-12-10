@@ -149,3 +149,13 @@ def test_unanimous_identical_failures_are_flagged_as_stale_labels() -> None:
     one_ok = [Grade(True, "mail.search", True, True), Grade(True, "answer", False, False)]
     suspects = stale_label_suspects({"G9": wrong_same, "X": wrong_mixed, "Y": one_ok})
     assert suspects == ["G9"]
+
+
+def test_preferred_route_is_the_first_alternative() -> None:
+    accept: list[dict[str, object]] = [
+        {"capability": "mail.show", "ref": "m3"},
+        {"capability": "mail.summarize"},
+    ]
+    assert grade(show(ref="m3"), accept, NOW).preferred
+    tolerated = grade({"action": "call_capability", "capability": "mail.summarize"}, accept, NOW)
+    assert tolerated.ok and not tolerated.preferred
