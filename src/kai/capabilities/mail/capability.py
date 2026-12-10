@@ -19,7 +19,14 @@ from kai.capabilities.mail.models import (
     SummaryItem,
 )
 from kai.capabilities.mail.query import MailSummarizeInput, describe
-from kai.core.contract import Capability, CapabilityResult, ErrorCode, Nature, Permission
+from kai.core.contract import (
+    Capability,
+    CapabilityResult,
+    ErrorCode,
+    Nature,
+    Permission,
+    Ref,
+)
 from kai.core.objects import ObjectStore
 from kai.core.safety import describe_exception, single_line
 from kai.llm.base import LLMClient, LLMError
@@ -129,10 +136,12 @@ class MailSummarize(Capability[MailSummarizeInput]):
             logger.warning("résumé du sous-agent Mail invalide")
             return CapabilityResult(display="", error=ErrorCode.INTERNAL_ERROR)
 
-        refs = register_mails(self._objects, mails, summary)
-        return CapabilityResult(
-            display=render(header, mails, summary, refs), facts=summary_facts(mails, summary)
-        )
+        # L'ordre d'affichage est fixé par le CODE ; les nouveaux identifiants le suivent, et
+        # le cerveau le reçoit (« le deuxième » = la deuxième ligne affichée).
+        ordered = display_order(mails, summary)
+        refs = register_mails(self._objects, ordered, summary)
+        facts = summary_facts(mails, summary, [refs[m.id] for m in ordered])
+        return CapabilityResult(display=render(header, ordered, summary, refs), facts=facts)
 
     def _from_session(self, refs: list[str]) -> list[Email] | None:
         return mails_from_session(self._objects, refs)
@@ -150,7 +159,9 @@ def mails_from_session(objects: ObjectStore, refs: list[str]) -> list[Email] | N
     return mails
 
 
-def summary_facts(mails: list[Email], summary: MailSummary) -> MailSummaryFacts:
+def summary_facts(
+    mails: list[Email], summary: MailSummary, displayed: list[str] | None = None
+) -> MailSummaryFacts:
     """Les mêmes comptes que le bilan affiché, calculés par le code (jamais par le LLM)."""
     ids = {mail.id for mail in mails}
     items = {item.mail_id: item for item in summary.items if item.mail_id in ids}
@@ -159,7 +170,24 @@ def summary_facts(mails: list[Email], summary: MailSummary) -> MailSummaryFacts:
         to_handle=sum(1 for i in items.values() if i.needs_action and not i.suspicious),
         suspicious=sum(1 for i in items.values() if i.suspicious),
         not_summarized=len(ids - items.keys()),
+        displayed=[Ref(r) for r in displayed or []],
     )
+
+
+def display_order(mails: list[Email], summary: MailSummary) -> list[Email]:
+    """Ordre d'affichage, fixé par le CODE : suspects, à traiter, pour info, non résumés ;
+    dans chaque groupe, l'ordre de la source (pas celui où le LLM a rendu ses résumés)."""
+    items = {item.mail_id: item for item in summary.items}
+
+    def group(mail: Email) -> int:
+        item = items.get(mail.id)
+        if item is None:
+            return 3
+        if item.suspicious:
+            return 0
+        return 1 if item.needs_action else 2
+
+    return sorted(mails, key=group)  # tri stable : l'ordre de la source dans chaque groupe
 
 
 def register_mails(
@@ -294,9 +322,11 @@ def render(
     items = {item.mail_id: item for item in summary.items if item.mail_id in by_id}
     missing = [mail for mail in mails if mail.id not in items]
 
-    suspicious = [i for i in items.values() if i.suspicious]
-    actions = [i for i in items.values() if i.needs_action and not i.suspicious]
-    others = [i for i in items.values() if not i.needs_action and not i.suspicious]
+    # Parcours dans l'ordre des mails reçus (déjà mis dans l'ordre d'affichage par le code).
+    listed = [items[m.id] for m in mails if m.id in items]
+    suspicious = [i for i in listed if i.suspicious]
+    actions = [i for i in listed if i.needs_action and not i.suspicious]
+    others = [i for i in listed if not i.needs_action and not i.suspicious]
 
     def line(item: SummaryItem) -> str:
         mail = by_id[item.mail_id]

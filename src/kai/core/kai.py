@@ -13,7 +13,7 @@ import json
 import logging
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 from typing import Any
@@ -75,6 +75,24 @@ class Turn:
     text: str
 
 
+@dataclass
+class TurnTrace:
+    """Ce qui s'est passé pendant le dernier message, pour le mode /debug.
+
+    Ne contient que ce que le cerveau a vu (jamais de contenu de mail, par construction :
+    règle 2) et ce que le code a décidé ou mesuré.
+    """
+
+    brain_prompt: str = ""
+    decision: dict[str, Any] | None = None
+    capability: str | None = None
+    nature: str | None = None
+    params: dict[str, Any] | None = None
+    error: str | None = None
+    phrase: bool = False
+    timings: dict[str, float] = field(default_factory=dict)
+
+
 @dataclass(frozen=True)
 class Reply:
     """Ce que l'interface affiche à Hamza."""
@@ -105,6 +123,7 @@ class Kai:
         self._max_history = max_history
         self._clock = clock
         self._history: list[Turn] = []
+        self.last_trace = TurnTrace()  # mode /debug
 
     @property
     def history(self) -> tuple[Turn, ...]:
@@ -116,11 +135,19 @@ class Kai:
         valider ni l'exécuter. Utilisé par `handle` et par l'évaluation du cerveau
         (evals/brain), qui mesure ainsi exactement l'appel que fait Kai. Lève `LLMError`."""
         self._remember(Role.USER, message)
-        return self._llm.complete_json(
-            system=self._system_prompt(),
-            prompt=self._transcript(),
-            schema=decision_schema(self._registry.names()),
-        )
+        prompt = self._transcript()
+        self.last_trace = TurnTrace(brain_prompt=prompt)
+        start = time.perf_counter()
+        try:
+            raw = self._llm.complete_json(
+                system=self._system_prompt(),
+                prompt=prompt,
+                schema=decision_schema(self._registry.names()),
+            )
+        finally:
+            self.last_trace.timings["cerveau"] = time.perf_counter() - start
+        self.last_trace.decision = raw
+        return raw
 
     def handle(self, message: str) -> Reply:
         # Étapes 1-3 : le cerveau décide.
@@ -155,7 +182,13 @@ class Kai:
             return self._fail(capability.name, ErrorCode.INVALID_PARAMS)
 
         # Étapes 4-5 : le code exécute la capacité.
+        self.last_trace.capability = capability.name
+        self.last_trace.nature = capability.nature.value
+        self.last_trace.params = params.model_dump(mode="json", by_alias=True, exclude_none=True)
+        start = time.perf_counter()
         result = self._run(capability, params)
+        self.last_trace.timings["capacité"] = time.perf_counter() - start
+        self.last_trace.error = result.error.value if result.error else None
 
         # Étape 7 : trace rédigée par le CODE pour le cerveau — jamais `display`.
         self._remember(
@@ -175,7 +208,10 @@ class Kai:
         # ADR 0014 : question fermée → une phrase du cerveau, à partir des FAITS seulement,
         # puis la fiche inchangée en dessous.
         if decision.then_answer and result.facts is not None:
+            start = time.perf_counter()
             phrase = self._phrase()
+            self.last_trace.timings["phrase"] = time.perf_counter() - start
+            self.last_trace.phrase = phrase is not None
             if phrase:
                 self._remember(Role.KAI, phrase)
                 return Reply(sanitize_display(f"{phrase}\n\n{display}"), capability.name)
@@ -274,5 +310,8 @@ class Kai:
             "- Demandes de suivi (règle d'Hamza) : par défaut, garde les filtres de la demande "
             "précédente (période, expéditeur, non lus…) ; un filtre précisé à nouveau remplace "
             "l'ancien, et seulement lui ; « tous mes mails », « toute ma boîte », « en tout » "
-            "remettent tous les filtres à zéro."
+            "remettent tous les filtres à zéro.\n"
+            "- « le premier », « le deuxième », « le dernier » : position dans la DERNIÈRE liste "
+            "affichée, donnée par les faits de la dernière trace (`displayed` pour un résumé, "
+            "`refs` pour une recherche), jamais par l'ordre des numéros."
         )

@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from kai.core.contract import SafeFacts
+from kai.core.contract import Ref, SafeFacts
 
 if TYPE_CHECKING:
     from kai.capabilities.mail.query import MailQuery
@@ -93,6 +93,7 @@ class MailSummaryFacts(SafeFacts):
     to_handle: int
     suspicious: int
     not_summarized: int
+    displayed: list[Ref] = Field(default_factory=list)  # ordre d'AFFICHAGE (« le deuxième »)
 
 
 # --- Faits sûrs d'un mail, visibles par le cerveau (ADR 0010) ---------------------------

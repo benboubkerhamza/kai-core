@@ -5,6 +5,7 @@ capacités). Ajouter une capacité = une ligne ici, le cœur ne change pas.
 """
 
 import io
+import json
 import logging
 import os
 import sys
@@ -18,9 +19,10 @@ from kai.capabilities.mail.models import MailSource
 from kai.capabilities.mail.search import MailSearch
 from kai.capabilities.mail.show import MailShow
 from kai.capabilities.mail.sources.fake import FakeMailSource
-from kai.core.kai import Kai
+from kai.core.kai import Kai, TurnTrace
 from kai.core.objects import ObjectStore
 from kai.core.registry import CapabilityRegistry
+from kai.core.safety import sanitize_display
 from kai.llm.claude_cli import ClaudeCliClient, cli_version, version_warning
 
 EXIT_WORDS = {"quit", "exit", "q", "bye"}
@@ -79,9 +81,47 @@ def _setup_logging() -> Path:
     return log_file
 
 
+DIM, RESET = "\x1b[2m", "\x1b[0m"
+
+
+def render_trace(trace: TurnTrace) -> str:
+    """Mode /debug : ce que le cerveau a vu, ce qu'il a décidé, ce que le code a fait.
+
+    Sûr par construction : le cerveau ne reçoit jamais le contenu des mails (règle 2), donc
+    ce qu'il a vu peut être montré tel quel.
+    """
+    decision = json.dumps(trace.decision, ensure_ascii=False) if trace.decision else "(aucune)"
+    lines = [
+        "┄┄┄ debug ┄┄┄",
+        "CE QUE LE CERVEAU A VU (identifiants et faits, jamais le contenu des mails) :",
+        sanitize_display(trace.brain_prompt),
+        "",
+        f"SA DÉCISION : {sanitize_display(decision)}",
+    ]
+    if trace.capability:
+        subagent = trace.nature == "subagent"
+        calls = 1 + subagent + trace.phrase
+        detail = (
+            "cerveau"
+            + (" + sous-agent" if subagent else "")
+            + (" + phrase" if trace.phrase else "")
+        )
+        params = json.dumps(trace.params, ensure_ascii=False)
+        error = f", erreur {trace.error}" if trace.error else ""
+        lines += [
+            f"LE CODE : {trace.capability} ({trace.nature}), paramètres validés {params}{error}",
+            f"APPELS AU LLM : {calls} ({detail})",
+        ]
+    timings = " · ".join(f"{name} {seconds:.1f} s" for name, seconds in trace.timings.items())
+    lines += [f"DURÉES : {timings}", "┄┄┄┄┄┄┄┄┄┄┄┄┄"]
+    return DIM + "\n".join(lines) + RESET
+
+
 def main() -> None:
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8")
+    if isinstance(sys.stdin, io.TextIOWrapper) and not sys.stdin.isatty():
+        sys.stdin.reconfigure(encoding="utf-8")  # texte envoyé par un tube (tests, scripts)
     load_dotenv()  # configuration NON secrète uniquement (ADR 0009)
     log_file = _setup_logging()
     kai = build_kai()
@@ -89,12 +129,13 @@ def main() -> None:
     print("Kai — Knowledge Adaptive Intelligence")
     source = os.environ.get("KAI_MAIL_SOURCE", "fake")
     print(f"Boîte mail : DONNÉES DE TEST (source : {source}). Tape « quit » pour sortir.")
-    print(f"Logs : {log_file}")
+    print(f"Logs : {log_file} · « /debug » : voir ce que voit le cerveau")
     warning = version_warning(cli_version())
     if warning:
         print(warning)
     print()
 
+    debug = False
     while True:
         try:
             message = input("toi > ").strip()
@@ -105,8 +146,14 @@ def main() -> None:
             continue
         if message.lower() in EXIT_WORDS:
             break
+        if message.lower() == "/debug":
+            debug = not debug
+            print(f"Mode transparence {'activé' if debug else 'désactivé'}.\n")
+            continue
         print("Kai réfléchit…", flush=True)
         reply = kai.handle(message)
+        if debug:
+            print(render_trace(kai.last_trace))
         print(f"\nKai > {reply.text}\n")
 
 
