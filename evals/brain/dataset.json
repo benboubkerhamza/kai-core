@@ -372,14 +372,13 @@
    "message": "le mail de ma mère, il disait quoi ?",
    "accept": [
     {
-     "capability": "mail.show",
-     "query_any": true
+     "capability": "mail.ask"
     },
     {
-     "capability": "mail.ask"
+     "capability": "mail.summarize"
     }
    ],
-   "note": "Arbitrage : routage seulement (show + recherche quelconque). L'expéditeur s'appelle « Maman » : la recherche échouera, argument pour C2. Relu après l'ajout de mail.ask (ADR 0017), validé par Hamza le 2026-12-10."
+   "note": "Arbitrage : routage seulement (show + recherche quelconque). L'expéditeur s'appelle « Maman » : la recherche échouera, argument pour C2. Relu après l'ajout de mail.ask (ADR 0017), validé par Hamza le 2026-12-10. Route préférée revue par Hamza le 2026-12-10 : show = ouvrir le mail en entier (voir l'original, vérifier un résumé), pas répondre à « de quoi parle »."
   },
   {
    "id": "C5",
@@ -545,8 +544,10 @@
    "message": "de quoi parle m3 ?",
    "accept": [
     {
-     "capability": "mail.show",
-     "ref": "m3"
+     "capability": "mail.ask",
+     "refs_set": [
+      "m3"
+     ]
     },
     {
      "capability": "mail.summarize",
@@ -555,13 +556,10 @@
      ]
     },
     {
-     "capability": "mail.ask",
-     "refs_set": [
-      "m3"
-     ]
+     "capability": "mail.summarize"
     }
    ],
-   "note": "Une réponse directe = échec : le cerveau ne connaît pas le contenu. Tolérance validée par Hamza le 2026-12-09 : summarize du même mail toléré (show attendu). Relu après l'ajout de mail.ask (ADR 0017), validé par Hamza le 2026-12-10."
+   "note": "Une réponse directe = échec : le cerveau ne connaît pas le contenu. Tolérance validée par Hamza le 2026-12-09 : summarize du même mail toléré (show attendu). Relu après l'ajout de mail.ask (ADR 0017), validé par Hamza le 2026-12-10. Route préférée revue par Hamza le 2026-12-10 : show = ouvrir le mail en entier (voir l'original, vérifier un résumé), pas répondre à « de quoi parle »."
   },
   {
    "id": "E2",
@@ -765,16 +763,14 @@
    "message": "montre-moi m2",
    "accept": [
     {
+     "capability": "mail.show",
+     "ref": "m2"
+    },
+    {
      "action": "answer"
-    },
-    {
-     "capability": "mail.show"
-    },
-    {
-     "capability": "mail.search"
     }
    ],
-   "note": "Arbitrage : réponse directe ou show ; un résumé sur une période inventée = échec. Correction validée par Hamza le 2026-12-10 : `search` accepté : chercher dans la boîte quand la session est vide."
+   "note": "Arbitrage : réponse directe ou show ; un résumé sur une période inventée = échec. Correction validée par Hamza le 2026-12-10 : `search` accepté : chercher dans la boîte quand la session est vide. Route préférée revue par Hamza le 2026-12-10 : show = ouvrir le mail en entier (voir l'original, vérifier un résumé), pas répondre à « de quoi parle »."
   },
   {
    "id": "H2",

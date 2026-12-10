@@ -68,12 +68,12 @@ class MailShowFacts(SafeFacts):
 class MailShow(Capability[MailShowInput]):
     name = "mail.show"
     description = (
-        "Pour LIRE UN mail précis en entier. Affiche un mail déjà listé dans la conversation : "
-        "expéditeur, objet, date et "
-        "contenu. Le mail est désigné par son identifiant (ref : m1, m2…) ou, à défaut, par "
-        "les mots d'Hamza sur son expéditeur ou son objet (query : « SNCF », « facture »). "
-        "À utiliser pour voir, ouvrir, détailler un mail précis ou savoir qui l'a envoyé ; "
-        "ne relance pas de résumé pour retrouver un mail déjà listé."
+        "Pour OUVRIR UN mail en ENTIER (l'original : expéditeur, objet, date, texte complet), "
+        "par exemple quand Hamza veut voir le message lui-même ou vérifier un résumé : "
+        "« ouvre m3 », « montre-moi le mail de Léa », « affiche le message complet ». Le mail "
+        "est désigné par son identifiant (ref : m1, m2…) ou, à défaut, par les mots d'Hamza "
+        "sur son expéditeur ou son objet (query). Pour savoir DE QUOI parle un mail ou ce "
+        "qu'il demande : mail.ask ou mail.summarize, pas mail.show."
     )
     nature = Nature.FUNCTION
     permissions = frozenset({Permission.MAIL_READ})

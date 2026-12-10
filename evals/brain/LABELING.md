@@ -20,7 +20,7 @@ Le contexte est construit par le vrai code de Kai (capacités, table d'objets, t
 
 | Ce que veut Hamza | Capacité | Exemples |
 |---|---|---|
-| **Lire UN mail** | `mail.show` | « ouvre m3 », « montre-moi **le** mail de Léa » |
+| **Ouvrir UN mail en entier** (voir l'original, vérifier un résumé) | `mail.show` | « ouvre m3 », « montre-moi **le** mail de Léa », « affiche le message complet » |
 | **Voir PLUSIEURS mails** | `mail.search` (la liste) | « montre-moi **mes** mails non lus de la journée », « tous les mails de la SNCF » |
 | **Comprendre** l'ensemble | `mail.summarize` | « résume », « qu'est-ce que j'ai raté ? », « quoi de neuf ? » |
 | **Un point précis** | `mail.ask` | « qu'est-ce que Léa me demande ? », « il propose quelle heure ? » |
@@ -57,6 +57,7 @@ Phrases et décisions attendues validées par Hamza le 2026-12-09, **sur lecture
 | 2026-12-10 | A5, A9, H1, H2 (dont `test`) | `mail.search` accepté (A9 : non lus suffit, sans les 24 h) | **Étiquettes périmées** : écrites avant `mail.search` (ADR 0012) ; les 3 modèles choisissent unanimement la liste. Corrigé **après la note finale** : le jeu `test` est « usé » sur A5, A9, H2. Leçon : après chaque refonte des capacités, relire tout le jeu. Accord d'Hamza |
 | 2026-12-10 | G9 | `text` contenant « banque » accepté | Étiquette périmée : le champ `text` a été ajouté **après** elle, sans relecture du jeu (même erreur qu'A5/A9). Accord d'Hamza |
 | 2026-12-10 | E1, E2, E3, C4 | `mail.ask` ajouté (attendu pour E2, toléré ailleurs) | Relecture obligatoire après l'ajout d'une capacité (ADR 0017). Accord d'Hamza |
+| 2026-12-10 | H1, C4, E1 | routes préférées revues : H1 → `show` (un numéro donné : rien à chercher ; `search` retiré) ; C4 → `ask` ou `summarize` ; E1 → `ask` ou `summarize` (`show` retiré) | Définition d'Hamza : `show` = ouvrir le mail en entier (voir l'original, vérifier un résumé), pas répondre à « de quoi parle ». Décision d'Hamza |
 | 2026-12-10 | I1 | réponse directe acceptée, marquée « à relire » | Les faits « non lu » des objets suffisent : répondre sans appel est juste et plus rapide. Le chiffre dépend de l'heure du passage : non vérifiable automatiquement. Accord d'Hamza |
 
 Corrections faites après un passage sur `dev` : elles ne touchent pas le jeu `test`.
