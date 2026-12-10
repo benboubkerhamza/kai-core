@@ -167,3 +167,20 @@ def test_the_answer_reaches_hamza_never_the_brain() -> None:
     brain = llm.calls[2]
     assert '"found":true' in brain.prompt and '"sources":["m1"]' in brain.prompt
     assert CANARY not in brain.prompt and CANARY not in brain.system
+
+
+# --- Coordonnées bancaires masquées par le CODE (décision d'Hamza, cas A3 / A5) ----------------
+def test_ibans_are_masked_by_the_code_whatever_the_llm_writes() -> None:
+    from kai.capabilities.mail.ask import IBAN_MASK, mask_bank_details
+
+    assert IBAN_MASK in mask_bank_details("Paie sur FR76 4500 1200 9900 7788 1122 334 vite")
+    assert "4500" not in mask_bank_details("FR7645001200990077881122334")
+    assert mask_bank_details("rendez-vous le 15/12 à 10h, facture F-2026-131") == (
+        "rendez-vous le 15/12 à 10h, facture F-2026-131"
+    )
+
+
+def test_an_iban_never_reaches_hamza_through_ask() -> None:
+    llm = FakeLLM([answer(answer="Paie sur FR76 4500 1200 9900 7788 1122 334.")])
+    result = ask(llm, [LEA])
+    assert "4500" not in result.display and "IBAN masqué" in result.display
