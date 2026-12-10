@@ -26,6 +26,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D20 | Modèle du cerveau | 🚪↔️ | ✅ [ADR 0013](adr/0013-modele-du-cerveau.md) — Haiku, réévalué à chaque nouvelle capacité |
 | D21 | Modèle du sous-agent Mail | 🚪↔️ | ⏳ Modèle par défaut en attendant ; à trancher (attaques adaptatives non testées) |
 | D22 | Réponse naturelle (Kai « trop rigide ») | 🚪↔️ | ✅ [ADR 0014](adr/0014-reponse-naturelle.md) — phrase du cerveau pour les questions fermées, à partir des faits (C) |
+| D16 | Capacités d'écriture : contrat en deux phases et confirmation tenue par le code | 🚪➡️ (contrat) | ⏳ À trancher (lot 2) |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -385,3 +386,29 @@ Le sous-agent lit le contenu non fiable. L'évaluation Mail (ADR 0007) montrait 
 ## D22 — Réponse naturelle ✅ → [ADR 0014](adr/0014-reponse-naturelle.md)
 
 À l'usage sur la boîte de test (2026-12-10), Hamza trouve Kai « trop rigide » : fiches écrites par le code, jamais de phrase. Options : A gabarits, B phrase du cerveau toujours, C phrase seulement pour les questions fermées. **Décision (Hamza) : C.** Le même usage a révélé deux autres points, traités hors décision : recherche sensible aux accents et limitée à l'objet (bug corrigé), et des mails personnels réels transférés dans la boîte de test (règle 5 ; Hamza nettoie la boîte).
+
+---
+
+## D16 — Capacités d'écriture : proposer, confirmer, exécuter ⏳
+
+**Pourquoi maintenant (revue, I3 et I4).** Toute écriture (catégories Outlook, brouillon, plus tard envoi) passe par une proposition, une confirmation d'Hamza, puis l'exécution. Aujourd'hui `run(params)` exécute tout de suite, et rien ne tient une action « en attente ». Changer le contrat est facile avec 3 capacités en lecture, une porte à sens unique après quelques capacités d'écriture.
+
+**Q1 — Forme du contrat**
+| Option | Principe | + | − |
+|---|---|---|---|
+| A. `run` renvoie parfois une proposition | Un seul `run` ; une capacité d'écriture renvoie une `Proposal` au lieu d'agir | Un seul point d'entrée | Rien n'empêche une capacité d'écrire directement dans `run` : la règle tient par discipline |
+| **B. Un type à part pour les actions** | `ActionCapability` : `propose(params) → Proposal` (aucun effet), `execute(proposal) → résultat` (appelé **seulement par le cœur**, après confirmation) ; les lectures gardent `run` | Le **type impose** les deux phases ; les lectures ne changent pas | Deux sortes de capacités dans le registre |
+| C. Toutes les capacités en deux phases | Lectures confirmées automatiquement | Uniforme | Cérémonie inutile pour les lectures |
+
+**Q2 — Qui détecte le « oui » ?**
+| Option | + | − |
+|---|---|---|
+| **i. Le code, mots exacts** (« oui », « non ») ; tout autre message annule | Un LLM (ou un texte collé) ne peut pas décider que la confirmation est donnée | Un peu rigide (« vas-y » ne marche pas) |
+| ii. Le LLM interprète la réponse | Naturel | Le cerveau pourrait « croire » à une confirmation ; injection possible via un texte collé |
+| iii. i + un code à recopier (« tape oui 4 ») pour les actions lourdes | Anti-clic machinal (fatigue de confirmation) | Plus lourd ; à garder pour l'envoi |
+
+**Q3 — Ce que contient une proposition** (recommandation, pas d'alternative sérieuse) : une action **typée** (liste fermée), des cibles **résolues par le code** (identifiants de session → mails réels), un **aperçu rendu par le code** (jamais par un LLM : ce que tu confirmes est exactement ce qui s'exécutera), une **expiration** au message suivant. Une seule proposition en attente à la fois.
+
+**Q4 — Contexte d'exécution** : passer à `run`/`propose`/`execute` un `ctx` (table d'objets, horloge) au lieu de l'injecter au constructeur (revue, I3). Recommandé maintenant, tant qu'il n'y a que 3 capacités.
+
+**Recommandation : B + i (+ iii plus tard pour l'envoi), Q3 tel quel, Q4 oui.** Comme aucune écriture réelle n'existe encore (elle demande D17 et une application Microsoft séparée), le contrat est validé avec une **capacité d'écriture factice dans les tests** ; la première vraie écriture (catégories Outlook) viendra après D17.
