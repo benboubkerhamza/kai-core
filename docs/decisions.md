@@ -23,6 +23,8 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D15 | Références aux objets de session (désigner un mail sans que le cerveau le lise) | 🚪↔️ maintenant, 🚪➡️ après quelques capacités | ✅ [ADR 0010](adr/0010-references-aux-objets-de-session.md) — A, puis C1 (recherche par le code) ; C2 plus tard |
 | D18 | Briques Mail combinables : `mail.search` avec requête typée, actions sur un ensemble d'identifiants | 🚪↔️ | ✅ [ADR 0012](adr/0012-requete-mail-partagee.md) — requête partagée, 3 capacités |
 | D19 | Relever la limite de 30 jours sur les dates de résumé ? | 🚪↔️ | ✅ [ADR 0012](adr/0012-requete-mail-partagee.md) — supprimée, plafond de 50 seulement |
+| D20 | Modèle du cerveau | 🚪↔️ | ✅ [ADR 0013](adr/0013-modele-du-cerveau.md) — Haiku, réévalué à chaque nouvelle capacité |
+| D21 | Modèle du sous-agent Mail | 🚪↔️ | ⏳ Modèle par défaut en attendant ; à trancher (attaques adaptatives non testées) |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -368,3 +370,13 @@ Pourquoi une requête typée et pas une requête Graph ou du code écrits par le
 L'évaluation du cerveau (A8, « depuis 2 mois ») révèle un conflit : Hamza veut un résumé sur 2 mois ; le code refuse toute date au-delà de 30 jours (règle des dates de CLAUDE.md, `RecentPast`). Cette limite date d'avant le plafond de 50 mails (ADR 0008), qui borne désormais le volume. **À trancher** : garder 30 jours, relever (90 j, 1 an), ou supprimer.
 
 **Décisions (Hamza, 2026-12-09).** D18 : option B, requête `MailQuery` partagée ; trois capacités (`search` = la barre de recherche, `show` = le clic, `summarize` = le sous-agent) ; composition dans le code. D19 : plus de limite de 30 jours, seulement le plafond de 50 mails. Spike Graph avant de figer les champs.
+
+---
+
+## D20 — Modèle du cerveau ✅ → [ADR 0013](adr/0013-modele-du-cerveau.md)
+
+Évaluation du cerveau sur 3 modèles (dev 37 cas, test 18 cas) : Haiku aussi juste que Sonnet et Opus, plus stable, plus rapide. Hamza propose de fixer Haiku sans test de capacités leurres et de réévaluer avec les vraies capacités ; challengé, accepté avec deux conditions : réévaluation **imposée** (règle dans CLAUDE.md, cas pièges entre domaines) et Haiku **pour le cerveau seulement**.
+
+## D21 — Modèle du sous-agent Mail ⏳
+
+Le sous-agent lit le contenu non fiable. L'évaluation Mail (ADR 0007) montrait Haiku ≈ Opus, mais contre des attaques **fixes**. À trancher, idéalement après des attaques adaptatives.

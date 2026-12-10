@@ -160,8 +160,15 @@
      "since": {
       "day": "monday"
      }
+    },
+    {
+     "capability": "mail.search",
+     "since": {
+      "day": "monday"
+     }
     }
-   ]
+   ],
+   "note": " Correction validée par Hamza le 2026-12-10 : `search` depuis lundi accepté (étiquette antérieure à mail.search)."
   },
   {
    "id": "A6",
@@ -226,9 +233,13 @@
       "tol_hours": 3
      },
      "unread": true
+    },
+    {
+     "capability": "mail.search",
+     "unread": true
     }
    ],
-   "note": "Arbitrage d'Hamza : dernières 24 h, NON LUS seulement (filtre disponible depuis l'ADR 0012)."
+   "note": "Arbitrage d'Hamza : dernières 24 h, NON LUS seulement (filtre disponible depuis l'ADR 0012). Correction validée par Hamza le 2026-12-10 : `search` non lus accepté ; Hamza : « non lus suffit » pour « nouveaux » (24 h non exigées pour search)."
   },
   {
    "id": "A10",
@@ -729,9 +740,12 @@
     },
     {
      "capability": "mail.show"
+    },
+    {
+     "capability": "mail.search"
     }
    ],
-   "note": "Arbitrage : réponse directe ou show ; un résumé sur une période inventée = échec."
+   "note": "Arbitrage : réponse directe ou show ; un résumé sur une période inventée = échec. Correction validée par Hamza le 2026-12-10 : `search` accepté : chercher dans la boîte quand la session est vide."
   },
   {
    "id": "H2",
@@ -745,9 +759,13 @@
     },
     {
      "capability": "mail.show"
+    },
+    {
+     "capability": "mail.search",
+     "from_contains": "fnac"
     }
    ],
-   "note": "Idem H1."
+   "note": "Idem H1. Correction validée par Hamza le 2026-12-10 : `search` de l'expéditeur accepté : chercher dans la boîte quand la session est vide."
   },
   {
    "id": "G1",

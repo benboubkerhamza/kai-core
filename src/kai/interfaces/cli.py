@@ -49,14 +49,17 @@ def build_mail_source() -> MailSource:
 
 
 def build_kai() -> Kai:
-    llm = ClaudeCliClient(model=os.environ.get("KAI_MODEL"))
+    # Un modèle par rôle (ADR 0013) : Haiku pour le cerveau, qui ne lit jamais de contenu
+    # non fiable ; le modèle par défaut pour le sous-agent Mail, qui lit les mails.
+    brain = ClaudeCliClient(model=os.environ.get("KAI_BRAIN_MODEL") or "haiku")
+    mail = ClaudeCliClient(model=os.environ.get("KAI_MAIL_MODEL") or None)
     registry = CapabilityRegistry()
     objects = ObjectStore()  # table de la session, partagée entre Kai et les capacités
     source = build_mail_source()
     registry.register(MailSearch(source=source, objects=objects))
     registry.register(MailShow(objects=objects))
-    registry.register(MailSummarize(source=source, llm=llm, objects=objects))
-    return Kai(llm, registry, objects=objects)
+    registry.register(MailSummarize(source=source, llm=mail, objects=objects))
+    return Kai(brain, registry, objects=objects)
 
 
 def _setup_logging() -> Path:

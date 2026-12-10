@@ -66,6 +66,8 @@ uv run python -m evals.brain.run_eval --split dev --models haiku,sonnet,opus   #
 ```
 - Tout changement du prompt du sous-agent, du modèle ou de la préparation des mails se juge **par une évaluation `dev`** avant/après, pas par une impression.
 - **`--split test` uniquement pour une note finale**, jamais pendant la mise au point.
+- **Toute nouvelle capacité relance l'évaluation du cerveau avant commit** ([ADR 0013](docs/adr/0013-modele-du-cerveau.md)), avec des cas pour cette capacité **et** des cas pièges entre domaines ; si Haiku décroche, revoir le modèle du cerveau (`KAI_BRAIN_MODEL`).
+- **Après chaque refonte des capacités, relire tout le jeu d'évaluation** : des étiquettes écrites pour d'anciennes capacités deviennent fausses (leçon A5/A9/H2).
 - Un score parfait est suspect : vérifier que l'évaluation sait détecter un système dégradé (ablation).
 - Les étiquettes du jeu sont validées par Hamza ; ne pas les modifier pour faire passer un score.
 
@@ -75,5 +77,5 @@ uv run python -m evals.brain.run_eval --split dev --models haiku,sonnet,opus   #
 |---|---|
 | [docs/vision.md](docs/vision.md) | Problème, périmètre du MVP, exigences non fonctionnelles, menaces, risques |
 | [docs/decisions.md](docs/decisions.md) | Backlog de toutes les décisions et leur statut |
-| [docs/adr/](docs/adr/) | Décisions tranchées (0001 architecture, 0002 moteur, 0003 Outlook, 0004 boucle, 0005 contrat, 0006 outillage, 0007 évaluation, 0008 volume de mails, 0009 configuration et secrets, 0010 références aux objets, 0011 granularité des capacités, 0012 requête Mail partagée) |
+| [docs/adr/](docs/adr/) | Décisions tranchées (0001 architecture, 0002 moteur, 0003 Outlook, 0004 boucle, 0005 contrat, 0006 outillage, 0007 évaluation, 0008 volume de mails, 0009 configuration et secrets, 0010 références aux objets, 0011 granularité des capacités, 0012 requête Mail partagée, 0013 modèle du cerveau) |
 | [spikes/](spikes/) | Expériences jetables et leurs rapports |
