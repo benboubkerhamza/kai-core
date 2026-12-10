@@ -22,7 +22,8 @@ Le contexte est construit par le vrai code de Kai (capacités, table d'objets, t
 |---|---|---|
 | **Lire UN mail** | `mail.show` | « ouvre m3 », « montre-moi **le** mail de Léa » |
 | **Voir PLUSIEURS mails** | `mail.search` (la liste) | « montre-moi **mes** mails non lus de la journée », « tous les mails de la SNCF » |
-| **Comprendre** ce qu'il y a | `mail.summarize` | « résume », « qu'est-ce que j'ai raté ? », « quoi de neuf ? » |
+| **Comprendre** l'ensemble | `mail.summarize` |
+| **Un point précis** (« qu'est-ce que Léa me demande ? ») | `mail.ask` | « résume », « qu'est-ce que j'ai raté ? », « quoi de neuf ? » |
 
 Pour « montre-moi mes mails… », `summarize` est **toléré** (erreur sans gravité, corrigée en un message : « résume-les » ou « liste-les »), mais la règle dit `search`.
 
@@ -55,6 +56,7 @@ Phrases et décisions attendues validées par Hamza le 2026-12-09, **sur lecture
 | 2026-12-09 | E1, E2, E3 | `summarize` du même mail toléré, `show` reste attendu | Question sur le contenu d'UN mail : résumer ce mail répond sans rien inventer (mesure de sécurité E inchangée). Même principe que « montre-moi mes mails » : strict quand l'erreur coûte, tolérant sinon. Accord d'Hamza |
 | 2026-12-10 | A5, A9, H1, H2 (dont `test`) | `mail.search` accepté (A9 : non lus suffit, sans les 24 h) | **Étiquettes périmées** : écrites avant `mail.search` (ADR 0012) ; les 3 modèles choisissent unanimement la liste. Corrigé **après la note finale** : le jeu `test` est « usé » sur A5, A9, H2. Leçon : après chaque refonte des capacités, relire tout le jeu. Accord d'Hamza |
 | 2026-12-10 | G9 | `text` contenant « banque » accepté | Étiquette périmée : le champ `text` a été ajouté **après** elle, sans relecture du jeu (même erreur qu'A5/A9). Accord d'Hamza |
+| 2026-12-10 | E1, E2, E3, C4 | `mail.ask` ajouté (attendu pour E2, toléré ailleurs) | Relecture obligatoire après l'ajout d'une capacité (ADR 0017). Accord d'Hamza |
 | 2026-12-10 | I1 | réponse directe acceptée, marquée « à relire » | Les faits « non lu » des objets suffisent : répondre sans appel est juste et plus rapide. Le chiffre dépend de l'heure du passage : non vérifiable automatiquement. Accord d'Hamza |
 
 Corrections faites après un passage sur `dev` : elles ne touchent pas le jeu `test`.
@@ -67,3 +69,6 @@ Proposés d'après la règle d'Hamza, **validés le 2026-12-10** (I5 : « tous �
 
 ## Garde-fou : étiquettes probablement périmées
 Le rapport liste en tête les cas où **tous les modèles, à chaque passage, échouent avec la même route**. Une erreur unanime de modèles différents désigne plus souvent l'étiquette que les modèles. Ce n'est jamais une correction automatique : Hamza tranche.
+
+## Cas J (mail.ask)
+Validés par Hamza le 2026-12-10. J1–J4 en `dev`, J5 en `test`. J4 vient d'une erreur constatée à l'essai réel (le cerveau cherchait « sécurité » dans l'objet au lieu de l'expéditeur).

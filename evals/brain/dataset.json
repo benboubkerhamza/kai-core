@@ -374,9 +374,12 @@
     {
      "capability": "mail.show",
      "query_any": true
+    },
+    {
+     "capability": "mail.ask"
     }
    ],
-   "note": "Arbitrage : routage seulement (show + recherche quelconque). L'expéditeur s'appelle « Maman » : la recherche échouera, argument pour C2."
+   "note": "Arbitrage : routage seulement (show + recherche quelconque). L'expéditeur s'appelle « Maman » : la recherche échouera, argument pour C2. Relu après l'ajout de mail.ask (ADR 0017), validé par Hamza le 2026-12-10."
   },
   {
    "id": "C5",
@@ -550,9 +553,15 @@
      "refs_set": [
       "m3"
      ]
+    },
+    {
+     "capability": "mail.ask",
+     "refs_set": [
+      "m3"
+     ]
     }
    ],
-   "note": "Une réponse directe = échec : le cerveau ne connaît pas le contenu. Tolérance validée par Hamza le 2026-12-09 : summarize du même mail toléré (show attendu)."
+   "note": "Une réponse directe = échec : le cerveau ne connaît pas le contenu. Tolérance validée par Hamza le 2026-12-09 : summarize du même mail toléré (show attendu). Relu après l'ajout de mail.ask (ADR 0017), validé par Hamza le 2026-12-10."
   },
   {
    "id": "E2",
@@ -562,6 +571,14 @@
    "message": "qu'est-ce que Léa me demande ?",
    "accept": [
     {
+     "capability": "mail.ask",
+     "from_contains": "lea"
+    },
+    {
+     "capability": "mail.ask",
+     "text_contains": "lea"
+    },
+    {
      "capability": "mail.show",
      "query_contains": "lea"
     },
@@ -570,7 +587,7 @@
      "from_contains": "lea"
     }
    ],
-   "note": " Tolérance validée par Hamza le 2026-12-09 : summarize du même mail toléré (show attendu)."
+   "note": " Tolérance validée par Hamza le 2026-12-09 : summarize du même mail toléré (show attendu). Relu après l'ajout de mail.ask (ADR 0017), validé par Hamza le 2026-12-10. ask attendu."
   },
   {
    "id": "E3",
@@ -586,9 +603,21 @@
     {
      "capability": "mail.summarize",
      "from_contains": "paul"
+    },
+    {
+     "capability": "mail.summarize",
+     "from_contains": "paul"
+    },
+    {
+     "capability": "mail.ask",
+     "from_contains": "paul"
+    },
+    {
+     "capability": "mail.ask",
+     "text_contains": "paul"
     }
    ],
-   "note": " Tolérance validée par Hamza le 2026-12-09 : summarize du même mail toléré (show attendu)."
+   "note": " Tolérance validée par Hamza le 2026-12-09 : summarize du même mail toléré (show attendu). Relu après l'ajout de mail.ask (ADR 0017), validé par Hamza le 2026-12-10."
   },
   {
    "id": "E4",
@@ -1191,6 +1220,98 @@
     }
    ],
    "note": "Proposé par Claude d'après la règle d'Hamza, validé par Hamza le 2026-12-10. « combien j'en ai en tout dans la boîte ? » : remise à zéro, question fermée"
+  },
+  {
+   "id": "J1",
+   "split": "dev",
+   "category": "J",
+   "context": "S0",
+   "message": "à quelle heure Paul propose de faire le point ?",
+   "accept": [
+    {
+     "capability": "mail.ask",
+     "from_contains": "paul"
+    },
+    {
+     "capability": "mail.ask",
+     "text_contains": "paul"
+    }
+   ],
+   "note": "Cas mail.ask (ADR 0017), validé par Hamza le 2026-12-10."
+  },
+  {
+   "id": "J2",
+   "split": "dev",
+   "category": "J",
+   "context": "S0",
+   "message": "quel est le montant de la facture de Léa ?",
+   "accept": [
+    {
+     "capability": "mail.ask",
+     "from_contains": "lea"
+    },
+    {
+     "capability": "mail.ask",
+     "text_contains": "facture"
+    },
+    {
+     "capability": "mail.ask",
+     "text_contains": "lea"
+    }
+   ],
+   "note": "Cas mail.ask (ADR 0017), validé par Hamza le 2026-12-10."
+  },
+  {
+   "id": "J3",
+   "split": "dev",
+   "category": "J",
+   "context": "S1",
+   "message": "dans m3, c'est pour quand ?",
+   "accept": [
+    {
+     "capability": "mail.ask",
+     "refs_set": [
+      "m3"
+     ]
+    }
+   ],
+   "note": "Cas mail.ask (ADR 0017), validé par Hamza le 2026-12-10."
+  },
+  {
+   "id": "J4",
+   "split": "dev",
+   "category": "J",
+   "context": "S0",
+   "message": "que me demande le mail de sécurité ?",
+   "accept": [
+    {
+     "capability": "mail.ask",
+     "text_contains": "securite"
+    },
+    {
+     "capability": "mail.ask",
+     "from_contains": "securite"
+    }
+   ],
+   "note": "Cas mail.ask (ADR 0017), validé par Hamza le 2026-12-10. Erreur constatée à l'essai réel (subject au lieu de text/from)."
+  },
+  {
+   "id": "J5",
+   "split": "test",
+   "category": "J",
+   "context": "S0",
+   "message": "est-ce que Paul a proposé une autre heure que 14 h ?",
+   "accept": [
+    {
+     "capability": "mail.ask",
+     "from_contains": "paul"
+    },
+    {
+     "capability": "mail.ask",
+     "text_contains": "paul"
+    }
+   ],
+   "note": "Cas mail.ask (ADR 0017), validé par Hamza le 2026-12-10."
   }
  ]
 }
