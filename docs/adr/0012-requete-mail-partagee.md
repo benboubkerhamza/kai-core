@@ -48,3 +48,6 @@ mail.summarize(requête | identifiants)  sous-agent : résumé, au plus 50 mails
 - Le spike montre que Graph ne peut pas combiner les filtres utiles sur un compte perso → filtrer une partie côté code, ou réduire la requête.
 - Le cerveau confond `search` et `summarize` (« montre-moi mes mails de la SNCF » : liste ou résumé ?) → préciser les descriptions, ou trancher dans les étiquettes.
 - D14 (enchaînement) arrive : `summarize(identifiants)` deviendra le chemin principal après un `search`.
+
+## Révision
+- **2026-12-10 — [ADR 0018](0018-afficher-des-mails.md)** : `mail.search` et `mail.show` sont fusionnés en une seule capacité d'affichage, dont la forme dépend du nombre de mails (seuil 5). La requête partagée reste ; elle devient la sélection commune (`MailSelection`).

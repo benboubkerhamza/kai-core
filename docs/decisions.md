@@ -21,7 +21,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D13 | Lire aussi le dossier « Courrier indésirable » ? | 🚪↔️ | ⏳ Quand la boîte de test aura assez de mails pour observer |
 | D14 | Plusieurs actions par message (*plan-then-execute*) | 🚪↔️ | 🕒 Si le besoin se confirme à l'usage |
 | D15 | Références aux objets de session (désigner un mail sans que le cerveau le lise) | 🚪↔️ maintenant, 🚪➡️ après quelques capacités | ✅ [ADR 0010](adr/0010-references-aux-objets-de-session.md) — A, puis C1 (recherche par le code) ; C2 plus tard |
-| D18 | Briques Mail combinables : `mail.search` avec requête typée, actions sur un ensemble d'identifiants | 🚪↔️ | ✅ [ADR 0012](adr/0012-requete-mail-partagee.md) — requête partagée, 3 capacités |
+| D18 | Briques Mail combinables : `mail.search` avec requête typée, actions sur un ensemble d'identifiants | 🚪↔️ | ✅ [ADR 0012](adr/0012-requete-mail-partagee.md) — requête partagée, 3 capacités | ⚠️ révisée par l'ADR 0018 (fusion `search` / `show`)
 | D19 | Relever la limite de 30 jours sur les dates de résumé ? | 🚪↔️ | ✅ [ADR 0012](adr/0012-requete-mail-partagee.md) — supprimée, plafond de 50 seulement |
 | D20 | Modèle du cerveau | 🚪↔️ | ✅ [ADR 0013](adr/0013-modele-du-cerveau.md) — Haiku, réévalué à chaque nouvelle capacité |
 | D21 | Modèle du sous-agent Mail | 🚪↔️ | ⏳ Modèle par défaut en attendant ; à trancher (attaques adaptatives non testées) |
@@ -29,6 +29,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D23 | `mail.ask` : poser une question sur des mails, réponse en quarantaine | 🚪↔️ | ✅ [ADR 0017](adr/0017-mail-ask.md) |
 | D24 | Catalogue d'actions Mail par niveau et liste noire | 🚪➡️ (liste noire) | ⏳ Avant la première écriture |
 | D25 | Pièces jointes | 🚪↔️ | 🕒 Sujet ouvert, non urgent |
+| D26 | Afficher des mails : fusion de `search` et `show` | 🚪↔️ | ✅ [ADR 0018](adr/0018-afficher-des-mails.md) — une capacité, la forme dépend du nombre (seuil 5) ; révise l'ADR 0012 |
 | D27 | Organisation multi-domaines : arbre d'agents (secrétaire, maison, codeur) ? | 🚪↔️ | 🕒 Réflexion consignée ; on reste sur un routeur unique + domaines |
 | D16 | Capacités d'écriture : contrat en deux phases et confirmation tenue par le code | 🚪➡️ (contrat) | ✅ [ADR 0015](adr/0015-capacites-d-action.md) — préparer / exécuter par le cœur ; annuler plutôt que confirmer quand c'est sûr |
 | D17 | Provenance des décisions et permissions appliquées par le cœur | 🚪➡️ (sécurité de toutes les actions) | ✅ [ADR 0016](adr/0016-provenance-et-permissions.md) — provenance par l'appelant, politique dans le cœur, outils selon les droits |
@@ -514,3 +515,13 @@ Non abordées : contenu non fiable (fichiers), taille, formats, stockage. À cad
 **À revoir si** un domaine devient trop riche pour la sélection en deux temps, ou si les tâches longues et autonomes se multiplient.
 
 **Changer plus tard demande-t-il un nouveau projet ? Non.** Les capacités, le contrat, la table d'objets, la politique et les évaluations se réutilisent ; passer à l'arbre complet = refaire la boucle de `Kai.handle` (un routeur qui délègue à des agents), dans ce même dépôt. Un dépôt à part ne se justifierait que pour un produit différent (un service de code autonome) ou un autre mode d'exécution (déploiement), et même là un seul dépôt peut héberger plusieurs paquets.
+
+---
+
+## D26 — Afficher des mails : fusion de `search` et `show` ✅ → [ADR 0018](adr/0018-afficher-des-mails.md)
+
+**Origine.** Revue critique des outils Mail (2026-12-10) : chevauchement dans la désignation des mails et `show` limité à la session. Puis, en relisant les routes « préférées » avec Hamza, une cascade de nuances de vocabulaire (« montre », « détaille », « ouvre », « liste »). Hamza : « n'y a-t-il pas un moyen d'empêcher ces jeux de langage ? ».
+
+**Analyse.** Le problème n'est pas le vocabulaire mais le découpage : deux capacités affichent des mails, donc il faut deviner laquelle. Fusionner et laisser **le code** choisir la forme selon le **nombre** de mails supprime la question.
+
+**Décision (Hamza, 2026-12-10).** Fusion ; 1 à 5 mails en entier, au-delà la liste. Révise l'ADR 0012 (qui avait gardé `show` sur choix d'Hamza), historique conservé.
