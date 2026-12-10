@@ -1,4 +1,5 @@
-"""Requête Mail typée, partagée par `mail.search`, `mail.show` et `mail.summarize` (ADR 0012).
+"""Requête Mail typée et sélection partagée par `mail.show`, `mail.summarize` et `mail.ask`
+(ADR 0012, révisé par l'ADR 0018).
 
 Le cerveau REMPLIT cette structure ; le code la valide puis la traduit (requête Graph, ou
 filtrage local pour la fausse source). Souple dans ce qu'elle exprime, bornée dans ce qu'elle
@@ -138,7 +139,10 @@ def describe(query: MailQuery) -> str:
 SessionRef = Annotated[str, StringConstraints(pattern=REF_PATTERN)]
 
 
-class MailSummarizeInput(MailQuery):
+class MailSelection(MailQuery):
+    """Désigner des mails : des identifiants de session OU une requête (ADR 0018). Une seule
+    définition, partagée par toutes les capacités Mail, présentes et futures (actions)."""
+
     # Champs qui ne font pas partie de la requête (exclus du contrôle « refs OU requête »).
     NON_QUERY_FIELDS: ClassVar[frozenset[str]] = frozenset({"refs"})
 
@@ -146,8 +150,8 @@ class MailSummarizeInput(MailQuery):
         default=None,
         min_length=1,
         max_length=50,
-        description="Identifiants de mails déjà listés (m1, m2…) à résumer. Exclusif avec les "
-        "autres champs : soit des identifiants, soit une requête.",
+        description="Identifiants de mails déjà affichés (m1, m2…). Exclusif avec les autres "
+        "champs : soit des identifiants, soit une requête.",
     )
 
     @model_validator(mode="after")
@@ -163,8 +167,16 @@ class MailSummarizeInput(MailQuery):
         )
 
 
+class MailShowInput(MailSelection):
+    """Entrée de `mail.show` : la sélection seule."""
+
+
+class MailSummarizeInput(MailSelection):
+    """Entrée de `mail.summarize` : la sélection seule."""
+
+
 # --- Entrée de mail.ask : les mêmes mails + la question d'Hamza (ADR 0017) ---------------
-class MailAskInput(MailSummarizeInput):
+class MailAskInput(MailSelection):
     NON_QUERY_FIELDS: ClassVar[frozenset[str]] = frozenset({"refs", "question"})
 
     question: str = Field(

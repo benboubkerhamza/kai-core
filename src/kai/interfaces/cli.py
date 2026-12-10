@@ -16,7 +16,6 @@ from dotenv import load_dotenv
 from kai.capabilities.mail.ask import MailAsk
 from kai.capabilities.mail.capability import MailSummarize
 from kai.capabilities.mail.models import MailSource
-from kai.capabilities.mail.search import MailSearch
 from kai.capabilities.mail.show import MailShow
 from kai.capabilities.mail.sources.fake import FakeMailSource
 from kai.core.kai import Kai, TurnTrace
@@ -59,8 +58,7 @@ def build_kai() -> Kai:
     registry = CapabilityRegistry()
     objects = ObjectStore()  # table de la session, partagée entre Kai et les capacités
     source = build_mail_source()
-    registry.register(MailSearch(source=source, objects=objects))
-    registry.register(MailShow(objects=objects))
+    registry.register(MailShow(source=source, objects=objects))
     registry.register(MailSummarize(source=source, llm=mail, objects=objects))
     registry.register(MailAsk(source=source, llm=mail, objects=objects))
     return Kai(brain, registry, objects=objects)

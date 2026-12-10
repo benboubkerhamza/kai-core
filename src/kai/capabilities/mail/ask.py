@@ -74,8 +74,8 @@ class MailAsk(Capability[MailAskInput]):
         "Pour UNE QUESTION PRÉCISE sur le contenu de mails (« qu'est-ce que Léa me demande ? », "
         "« il propose quelle heure ? », « quel est le montant de la facture ? ») : un "
         "sous-agent lit les mails choisis (au plus 10) et répond, avec ses sources. Mails "
-        "choisis par une requête (mêmes champs que mail.search) ou par identifiants (refs), "
-        "plus la question d'Hamza. Pour lire un mail en entier : mail.show ; pour comprendre "
+        "choisis par une requête (mêmes champs que mail.show) ou par identifiants (refs), "
+        "plus la question d'Hamza. Pour voir les mails eux-mêmes : mail.show ; pour comprendre "
         "l'ensemble : mail.summarize."
     )
     nature = Nature.SUBAGENT

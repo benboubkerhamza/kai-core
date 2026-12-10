@@ -72,7 +72,7 @@ class MailSummarize(Capability[MailSummarizeInput]):
         "raté ? », « quoi de neuf ? ») : résume au plus 50 mails : qui a écrit, de quoi il "
         "s'agit, ce qui demande une action d'Hamza, ce qui est suspect. Mails choisis soit par "
         "une requête "
-        "(période, expéditeur, objet, non lus, nombre : les mêmes champs que mail.search), "
+        "(période, expéditeur, objet, non lus, nombre : les mêmes champs que mail.show), "
         "soit par les identifiants de mails déjà listés (refs). Sans champ : les plus récents."
     )
     nature = Nature.SUBAGENT

@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta
 
 from kai.capabilities.mail.models import Email
-from kai.capabilities.mail.search import MailSearch
+from kai.capabilities.mail.show import MailShow
 from kai.core.kai import Kai, Role
 from kai.core.objects import ObjectStore
 from kai.core.registry import CapabilityRegistry
@@ -19,14 +19,14 @@ TODAY = NOW.replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
 def kai_with(llm: FakeLLM, mails: list[Email]) -> Kai:
     store = ObjectStore()
     registry = CapabilityRegistry()
-    registry.register(MailSearch(ListSource(mails), store))
+    registry.register(MailShow(ListSource(mails), store))
     return Kai(llm, registry, objects=store)
 
 
 def search_today(then_answer: bool) -> dict[str, object]:
     return {
         "action": "call_capability",
-        "capability": "mail.search",
+        "capability": "mail.show",
         "params": {"since": TODAY},
         "then_answer": then_answer,
     }

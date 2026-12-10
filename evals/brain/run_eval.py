@@ -31,7 +31,6 @@ from kai.capabilities.mail.ask import MailAsk
 from kai.capabilities.mail.capability import MailSummarize, register_listed
 from kai.capabilities.mail.models import Email
 from kai.capabilities.mail.query import MailQuery, matches
-from kai.capabilities.mail.search import MailSearch
 from kai.capabilities.mail.show import MailShow
 from kai.core.kai import Kai
 from kai.core.objects import ObjectStore
@@ -141,8 +140,7 @@ def build_kai(
     registry = CapabilityRegistry()
     # Mêmes capacités, dans le même ordre, que build_kai (cli.py).
     source = ListSource(mails)
-    registry.register(MailSearch(source, objects))
-    registry.register(MailShow(objects))
+    registry.register(MailShow(source, objects))
     registry.register(MailSummarize(source, client, objects=objects))
     registry.register(MailAsk(source, client, objects))
     kai = Kai(client, registry, objects=objects)

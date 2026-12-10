@@ -58,7 +58,7 @@ def ask(
         raw["from"] = sender
     if refs:
         raw["refs"] = refs
-    capability = MailAsk(ListSource(mails), llm, store or ObjectStore())
+    capability = MailAsk(ListSource(mails), llm, ObjectStore() if store is None else store)
     return capability.run(MailAskInput.model_validate(raw))
 
 
