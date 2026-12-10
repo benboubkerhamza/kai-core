@@ -13,7 +13,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D5 | Stockage des secrets | 🚪➡️ | ✅ [ADR 0009](adr/0009-configuration-et-secrets.md) — config dans `.env`, jeton chiffré DPAPI hors du dépôt |
 | D6 | Interface de chat | 🚪↔️ | ✅ [ADR 0006](adr/0006-outillage-et-structure-du-projet.md) — REPL terminal |
 | D7 | Découpage des capacités : par domaine ou par appareil, et granularité | 🚪↔️ (tôt), 🚪➡️ (tard) | ✅ [ADR 0011](adr/0011-granularite-des-capacites.md) — une capacité par travail (A) |
-| D8 | Parler directement à un sous-agent (handoff) | 🚪↔️ | ⏳ Avancée : prochaine évolution après le test du branchement réel |
+| D8 | Parler directement à un sous-agent (handoff) | 🚪↔️ | 🕒 Après `mail.ask` (D23) et les brouillons : utile pour le travail itératif |
 | D9+ | Mémoire long terme, permissions des actions, mode proactif, où tourne Kai | — | 🕒 Après le MVP |
 | D10 | Outillage & structure (uv, Python 3.14, ruff/pytest/mypy, `src/`) | 🚪↔️ | ✅ [ADR 0006](adr/0006-outillage-et-structure-du-projet.md) |
 | D11 | Stratégie d'évaluation | 🚪↔️ (à décider tôt) | ✅ [ADR 0007](adr/0007-strategie-d-evaluation.md) — jeu hybride ; seuils à confirmer |
@@ -26,6 +26,9 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D20 | Modèle du cerveau | 🚪↔️ | ✅ [ADR 0013](adr/0013-modele-du-cerveau.md) — Haiku, réévalué à chaque nouvelle capacité |
 | D21 | Modèle du sous-agent Mail | 🚪↔️ | ⏳ Modèle par défaut en attendant ; à trancher (attaques adaptatives non testées) |
 | D22 | Réponse naturelle (Kai « trop rigide ») | 🚪↔️ | ✅ [ADR 0014](adr/0014-reponse-naturelle.md) — phrase du cerveau pour les questions fermées, à partir des faits (C) |
+| D23 | `mail.ask` : poser une question sur des mails, réponse en quarantaine | 🚪↔️ | ⏳ À trancher (proposée après la comparaison avec Muse) |
+| D24 | Catalogue d'actions Mail par niveau et liste noire | 🚪➡️ (liste noire) | ⏳ Avant la première écriture |
+| D25 | Pièces jointes | 🚪↔️ | 🕒 Sujet ouvert, non urgent |
 | D16 | Capacités d'écriture : contrat en deux phases et confirmation tenue par le code | 🚪➡️ (contrat) | ✅ [ADR 0015](adr/0015-capacites-d-action.md) — préparer / exécuter par le cœur ; annuler plutôt que confirmer quand c'est sûr |
 | D17 | Provenance des décisions et permissions appliquées par le cœur | 🚪➡️ (sécurité de toutes les actions) | ✅ [ADR 0016](adr/0016-provenance-et-permissions.md) — provenance par l'appelant, politique dans le cœur, outils selon les droits |
 
@@ -452,3 +455,36 @@ Le sous-agent lit le contenu non fiable. L'évaluation Mail (ADR 0007) montrait 
 **Recommandation : Q1 a, Q2 A, Q3 ii (au moment de la première écriture), Q4 oui.** Implémentation : le cœur applique la politique avant tout `run` / `execute` ; le registre vérifie la cohérence droits / type ; tout testé avec la capacité d'action factice de l'ADR 0015.
 
 **Décision (Hamza, 2026-12-10).** Q1 a (provenance par l'appelant), Q2 A (politique en Python dans le cœur), Q3 ii (application Microsoft séparée pour l'écriture), Q4 oui (outils selon les droits).
+
+---
+
+## Comparaison avec Muse (2026-12-10) → [docs/reviews/2026-12-10-comparaison-muse.md](reviews/2026-12-10-comparaison-muse.md)
+
+Muse n'a pas d'agent Mail spécialisé : un agent unique lit les mails et tient tous les outils. Question d'Hamza : faire pareil ? Réponse : non, les agents de Kai servent le **cloisonnement**, pas la spécialisation ; mais Muse est plus fluide sur le contenu. D'où D23, et un nouvel ordre pour D8.
+
+## D23 — `mail.ask` ⏳
+
+**Besoin.** Répondre à une question précise sur le contenu (« qu'est-ce que Léa me demande exactement ? », « il propose quelle heure ? ») : aujourd'hui Kai ne sait qu'afficher (`show`) ou résumer.
+
+**Proposition.** `mail.ask(refs | requête, question)` : le cerveau transmet la **question d'Hamza** et les identifiants ; un LLM **en quarantaine** (sans outils, comme `summarize`) lit ces mails et répond ; la réponse va **directement à Hamza** (`display`), jamais au cerveau.
+
+**Pourquoi avant le handoff (comparaison discutée avec Hamza)** :
+| | `mail.ask` | Handoff (D8) |
+|---|---|---|
+| Questions sur le contenu | ✅ | ✅ |
+| Multi-domaines (« …et ajoute à l'agenda ») | ✅ on parle toujours à Kai | ❌ sortir du mode |
+| Portée d'une injection | une réponse | toute la conversation |
+| Actions | proposées par le cerveau propre (ADR 0015 niveau 1 possible) | toujours confirmées (contaminé) |
+| Coût | une capacité | une boucle + évaluation multi-tours + processus persistant |
+
+**Le handoff gagne** pour le travail long et itératif (rédiger une réponse à plusieurs) : il viendra après les brouillons.
+
+**Points à trancher** : nature (sous-agent en quarantaine), nombre max de mails par question, évaluation (exactitude des réponses, robustesse aux injections : un mail piégé ne doit pas répondre « à la place » de la question), place dans la règle « un / plusieurs / comprendre » (`ask` = comprendre un point précis).
+
+## D24 — Catalogue d'actions Mail et liste noire ⏳
+
+À fixer avant la première écriture (rangement par niveau, ADR 0015) : niveau 1 marquer lu/non lu, archiver, corbeille restaurable, catégorie ; niveau 1-2 brouillon (première action à construire) ; niveau 3 envoyer, répondre, répondre à tous, transférer, se désabonner. **Liste noire** (jamais d'outil) : suppression définitive, filtres, réglages (transfert automatique, réponse automatique).
+
+## D25 — Pièces jointes 🕒
+
+Non abordées : contenu non fiable (fichiers), taille, formats, stockage. À cadrer quand un besoin apparaîtra.
