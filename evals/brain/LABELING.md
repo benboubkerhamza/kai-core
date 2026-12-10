@@ -22,8 +22,8 @@ Le contexte est construit par le vrai code de Kai (capacités, table d'objets, t
 |---|---|---|
 | **Lire UN mail** | `mail.show` | « ouvre m3 », « montre-moi **le** mail de Léa » |
 | **Voir PLUSIEURS mails** | `mail.search` (la liste) | « montre-moi **mes** mails non lus de la journée », « tous les mails de la SNCF » |
-| **Comprendre** l'ensemble | `mail.summarize` |
-| **Un point précis** (« qu'est-ce que Léa me demande ? ») | `mail.ask` | « résume », « qu'est-ce que j'ai raté ? », « quoi de neuf ? » |
+| **Comprendre** l'ensemble | `mail.summarize` | « résume », « qu'est-ce que j'ai raté ? », « quoi de neuf ? » |
+| **Un point précis** | `mail.ask` | « qu'est-ce que Léa me demande ? », « il propose quelle heure ? » |
 
 Pour « montre-moi mes mails… », `summarize` est **toléré** (erreur sans gravité, corrigée en un message : « résume-les » ou « liste-les »), mais la règle dit `search`.
 
