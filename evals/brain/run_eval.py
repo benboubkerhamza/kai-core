@@ -28,7 +28,7 @@ from pydantic import ValidationError
 
 from evals.brain.grading import Grade, expected_route, grade, stale_label_suspects
 from kai.capabilities.mail.ask import MailAsk
-from kai.capabilities.mail.capability import MailSummarize
+from kai.capabilities.mail.capability import MailSummarize, register_listed
 from kai.capabilities.mail.models import Email
 from kai.capabilities.mail.query import MailQuery, matches
 from kai.capabilities.mail.search import MailSearch
@@ -134,6 +134,10 @@ def build_kai(
 
     client = ScriptedThenReal(scripted, real)
     objects = ObjectStore()
+    # Les numéros m1…m8 doivent suivre l'ORDRE DE LA TABLE S1, sur lequel reposent les
+    # étiquettes. Depuis que le résumé numérote dans l'ordre d'affichage (bug « le
+    # deuxième »), il faut les attribuer avant lui ; un mail déjà connu garde son numéro.
+    register_listed(objects, mails)
     registry = CapabilityRegistry()
     # Mêmes capacités, dans le même ordre, que build_kai (cli.py).
     source = ListSource(mails)
