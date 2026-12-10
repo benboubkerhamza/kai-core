@@ -988,7 +988,7 @@
   },
   {
    "id": "I1",
-   "split": "proposed",
+   "split": "dev",
    "category": "I",
    "context": "S0",
    "message": "combien sont non lus ?",
@@ -1023,11 +1023,11 @@
      }
     }
    ],
-   "note": "Proposé par Claude le 2026-12-10 d'après la règle d'Hamza, à valider. « combien sont non lus ? » après le résumé d'hier : hérite de la période, ajoute non lus ; question fermée"
+   "note": "Proposé par Claude d'après la règle d'Hamza, validé par Hamza le 2026-12-10. « combien sont non lus ? » après le résumé d'hier : hérite de la période, ajoute non lus ; question fermée"
   },
   {
    "id": "I2",
-   "split": "proposed",
+   "split": "dev",
    "category": "I",
    "context": "S0",
    "message": "et ceux de Léa ?",
@@ -1051,11 +1051,11 @@
      }
     }
    ],
-   "note": "Proposé par Claude le 2026-12-10 d'après la règle d'Hamza, à valider. « et ceux de Léa ? » : garde non lus, Léa remplace Paul"
+   "note": "Proposé par Claude d'après la règle d'Hamza, validé par Hamza le 2026-12-10. « et ceux de Léa ? » : garde non lus, Léa remplace Paul"
   },
   {
    "id": "I3",
-   "split": "proposed",
+   "split": "test",
    "category": "I",
    "context": "S0",
    "message": "et ceux d'aujourd'hui ?",
@@ -1082,11 +1082,11 @@
      }
     }
    ],
-   "note": "Proposé par Claude le 2026-12-10 d'après la règle d'Hamza, à valider. « et ceux d'aujourd'hui ? » : garde non lus, la période change"
+   "note": "Proposé par Claude d'après la règle d'Hamza, validé par Hamza le 2026-12-10. « et ceux d'aujourd'hui ? » : garde non lus, la période change"
   },
   {
    "id": "I4",
-   "split": "proposed",
+   "split": "dev",
    "category": "I",
    "context": "S0",
    "message": "fais-moi un résumé de tous mes mails",
@@ -1116,11 +1116,11 @@
      }
     }
    ],
-   "note": "Proposé par Claude le 2026-12-10 d'après la règle d'Hamza, à valider. « un résumé de tous mes mails » : tout est remis à zéro"
+   "note": "Proposé par Claude d'après la règle d'Hamza, validé par Hamza le 2026-12-10. « un résumé de tous mes mails » : tout est remis à zéro"
   },
   {
    "id": "I5",
-   "split": "proposed",
+   "split": "dev",
    "category": "I",
    "context": "S0",
    "message": "et tous les mails de la SNCF ?",
@@ -1147,11 +1147,11 @@
      }
     }
    ],
-   "note": "Proposé par Claude le 2026-12-10 d'après la règle d'Hamza, à valider. « et tous les mails de la SNCF ? » : garde l'expéditeur, « tous » retire non lus"
+   "note": "Proposé par Claude d'après la règle d'Hamza, validé par Hamza le 2026-12-10. « et tous les mails de la SNCF ? » : garde l'expéditeur, « tous » retire non lus"
   },
   {
    "id": "I6",
-   "split": "proposed",
+   "split": "test",
    "category": "I",
    "context": "S0",
    "message": "combien j'en ai en tout dans la boîte ?",
@@ -1182,7 +1182,7 @@
      }
     }
    ],
-   "note": "Proposé par Claude le 2026-12-10 d'après la règle d'Hamza, à valider. « combien j'en ai en tout dans la boîte ? » : remise à zéro, question fermée"
+   "note": "Proposé par Claude d'après la règle d'Hamza, validé par Hamza le 2026-12-10. « combien j'en ai en tout dans la boîte ? » : remise à zéro, question fermée"
   }
  ]
 }

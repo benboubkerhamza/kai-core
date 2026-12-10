@@ -59,3 +59,6 @@ Corrections faites après un passage sur `dev` : elles ne touchent pas le jeu `t
 
 ## Cas G (mail.search, summarize par requête ou identifiants)
 Proposés par Claude, **validés par Hamza le 2026-12-09** avec deux ajustements : G2 accepte aussi `summarize` (toléré), et G11 ajouté (sa phrase). Le split `proposed` reste disponible pour de futurs cas non validés.
+
+## Cas I (demandes de suivi)
+Proposés d'après la règle d'Hamza, **validés le 2026-12-10** (I5 : « tous » porte sur les filtres non redits ; l'expéditeur redit est gardé). I1, I2, I4, I5 en `dev` ; I3, I6 en `test`.
