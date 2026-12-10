@@ -15,6 +15,7 @@ from kai.capabilities.mail.models import (
     MailSource,
     MailSourceError,
     MailSummary,
+    MailSummaryFacts,
     SummaryItem,
 )
 from kai.capabilities.mail.query import MailSummarizeInput, describe
@@ -129,7 +130,9 @@ class MailSummarize(Capability[MailSummarizeInput]):
             return CapabilityResult(display="", error=ErrorCode.INTERNAL_ERROR)
 
         refs = register_mails(self._objects, mails, summary)
-        return CapabilityResult(display=render(header, mails, summary, refs))
+        return CapabilityResult(
+            display=render(header, mails, summary, refs), facts=summary_facts(mails, summary)
+        )
 
     def _from_session(self, refs: list[str]) -> list[Email] | None:
         """Les mails déjà listés : pas de nouvelle lecture de la boîte."""
@@ -140,6 +143,18 @@ class MailSummarize(Capability[MailSummarizeInput]):
                 return None
             mails.append(obj.payload)
         return mails
+
+
+def summary_facts(mails: list[Email], summary: MailSummary) -> MailSummaryFacts:
+    """Les mêmes comptes que le bilan affiché, calculés par le code (jamais par le LLM)."""
+    ids = {mail.id for mail in mails}
+    items = {item.mail_id: item for item in summary.items if item.mail_id in ids}
+    return MailSummaryFacts(
+        total=len(mails),
+        to_handle=sum(1 for i in items.values() if i.needs_action and not i.suspicious),
+        suspicious=sum(1 for i in items.values() if i.suspicious),
+        not_summarized=len(ids - items.keys()),
+    )
 
 
 def register_mails(

@@ -22,6 +22,9 @@ class Decision(BaseModel):
     capability: str | None = None
     params: dict[str, Any] = Field(default_factory=dict)
     answer: str | None = None
+    # ADR 0014 : question fermée ou de comptage → après la capacité, une phrase courte
+    # formulée à partir des FAITS (jamais de `display`).
+    then_answer: bool = False
 
     @model_validator(mode="after")
     def _check_consistency(self) -> Self:
@@ -52,6 +55,7 @@ def decision_schema(capability_names: Sequence[str]) -> dict[str, Any]:
             "capability": {"type": "string", "enum": list(capability_names)},
             "params": {"type": "object"},
             "answer": {"type": "string"},
+            "then_answer": {"type": "boolean"},
         },
         "required": ["action"],
         "additionalProperties": False,

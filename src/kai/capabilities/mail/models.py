@@ -68,6 +68,16 @@ class MailSummary(BaseModel):
     items: list[SummaryItem]
 
 
+class MailSummaryFacts(SafeFacts):
+    """Faits d'un résumé, calculés par le code (ADR 0014). Les nombres « à traiter » et
+    « suspects » viennent du classement du sous-agent : sûrs, mais influençables."""
+
+    total: int
+    to_handle: int
+    suspicious: int
+    not_summarized: int
+
+
 # --- Faits sûrs d'un mail, visibles par le cerveau (ADR 0010) ---------------------------
 class MailFacts(SafeFacts):
     """Ce que le cerveau sait d'un mail désigné par son identifiant (`m2`…). Aucun texte :

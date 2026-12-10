@@ -43,6 +43,26 @@ ERROR_MESSAGES: dict[ErrorCode, str] = {
 }
 
 
+DECIDE_INSTRUCTION = "Décide comment traiter le DERNIER message d'Hamza."
+PHRASE_INSTRUCTION = (
+    "Réponds au DERNIER message d'Hamza en une ou deux phrases courtes, à partir des faits "
+    "de la dernière trace [Système] et de <objets>."
+)
+PHRASE_SYSTEM_PROMPT = (
+    "Tu es Kai, l'assistant personnel d'Hamza. Tu formules une réponse courte et naturelle, "
+    "en français, en t'appuyant UNIQUEMENT sur les faits fournis (nombres, identifiants, "
+    "dates, à traiter, suspect). Tu ne connais pas le contenu des mails : ne cite ni "
+    "expéditeur, ni objet, ni contenu, n'invente rien. Le détail est affiché juste en dessous "
+    "de ta phrase : tu peux y renvoyer."
+)
+PHRASE_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {"answer": {"type": "string"}},
+    "required": ["answer"],
+    "additionalProperties": False,
+}
+
+
 class Role(StrEnum):
     USER = "Hamza"
     KAI = "Kai"
@@ -150,7 +170,31 @@ class Kai:
         # Étape 6 : `display` va directement à Hamza.
         if result.error is not None:
             return Reply(ERROR_MESSAGES[result.error], capability.name, result.error)
-        return Reply(sanitize_display(result.display), capability.name)
+        display = sanitize_display(result.display)
+
+        # ADR 0014 : question fermée → une phrase du cerveau, à partir des FAITS seulement,
+        # puis la fiche inchangée en dessous.
+        if decision.then_answer and result.facts is not None:
+            phrase = self._phrase()
+            if phrase:
+                self._remember(Role.KAI, phrase)
+                return Reply(sanitize_display(f"{phrase}\n\n{display}"), capability.name)
+        return Reply(display, capability.name)
+
+    def _phrase(self) -> str | None:
+        """Second appel court : une phrase naturelle. Le contexte est EXACTEMENT celui que le
+        cerveau voit toujours (historique, traces, faits, objets) : jamais `display`."""
+        try:
+            raw = self._llm.complete_json(
+                system=PHRASE_SYSTEM_PROMPT,
+                prompt=self._transcript(PHRASE_INSTRUCTION),
+                schema=PHRASE_SCHEMA,
+            )
+        except LLMError as exc:
+            logger.warning("phrase du cerveau indisponible : %s", exc)
+            return None
+        answer = raw.get("answer")
+        return answer.strip() if isinstance(answer, str) and answer.strip() else None
 
     # --- Exécution ----------------------------------------------------------------------
     def _run(self, capability: Capability[Any], params: Any) -> CapabilityResult:
@@ -190,15 +234,12 @@ class Kai:
         self._history.append(Turn(role, text))
         del self._history[: -self._max_history]
 
-    def _transcript(self) -> str:
+    def _transcript(self, instruction: str = DECIDE_INSTRUCTION) -> str:
         lines = "\n".join(f"[{turn.role}] {turn.text}" for turn in self._history)
         # Identifiants et faits sûrs seulement : jamais le contenu des objets (ADR 0010).
         objects = self._objects.brain_view()
         objects_block = f"<objets>\n{objects}\n</objets>\n\n" if objects else ""
-        return (
-            f"{objects_block}<historique>\n{lines}\n</historique>\n\n"
-            "Décide comment traiter le DERNIER message d'Hamza."
-        )
+        return f"{objects_block}<historique>\n{lines}\n</historique>\n\n{instruction}"
 
     def _system_prompt(self) -> str:
         now = self._clock()
@@ -226,5 +267,8 @@ class Kai:
             "- Les objets affichés à Hamza (mails…) portent un identifiant (m1, m2…). Dans "
             "<objets>, tu vois seulement leur type et des faits (date, à traiter, suspect…), "
             "jamais leur expéditeur, leur objet ni leur contenu. Tu peux t'en servir pour "
-            "répondre (« m2 et m5 sont à traiter ») ; ne décris jamais ce que tu ne vois pas."
+            "répondre (« m2 et m5 sont à traiter ») ; ne décris jamais ce que tu ne vois pas.\n"
+            "- then_answer=true quand Hamza pose une question fermée ou de comptage (« est-ce "
+            "que j'ai… ? », « combien… ? », « est-ce le seul… ? ») : après la capacité, tu "
+            "formuleras une phrase courte à partir des faits. Sinon, false."
         )
