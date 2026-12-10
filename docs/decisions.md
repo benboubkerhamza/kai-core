@@ -27,7 +27,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D21 | Modèle du sous-agent Mail | 🚪↔️ | ⏳ Modèle par défaut en attendant ; à trancher (attaques adaptatives non testées) |
 | D22 | Réponse naturelle (Kai « trop rigide ») | 🚪↔️ | ✅ [ADR 0014](adr/0014-reponse-naturelle.md) — phrase du cerveau pour les questions fermées, à partir des faits (C) |
 | D16 | Capacités d'écriture : contrat en deux phases et confirmation tenue par le code | 🚪➡️ (contrat) | ✅ [ADR 0015](adr/0015-capacites-d-action.md) — préparer / exécuter par le cœur ; annuler plutôt que confirmer quand c'est sûr |
-| D17 | Provenance des décisions et permissions appliquées par le cœur | 🚪➡️ (sécurité de toutes les actions) | ⏳ À trancher (lot 2) |
+| D17 | Provenance des décisions et permissions appliquées par le cœur | 🚪➡️ (sécurité de toutes les actions) | ✅ [ADR 0016](adr/0016-provenance-et-permissions.md) — provenance par l'appelant, politique dans le cœur, outils selon les droits |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -418,7 +418,7 @@ Le sous-agent lit le contenu non fiable. L'évaluation Mail (ADR 0007) montrait 
 
 ---
 
-## D17 — Provenance et permissions appliquées par le cœur ⏳
+## D17 — Provenance et permissions appliquées par le cœur ✅ → [ADR 0016](adr/0016-provenance-et-permissions.md)
 
 **Constat (revue, C2 et I6).** `permissions` et `nature` sont déclarées par chaque capacité mais **lues nulle part** ; le moindre privilège tient au seul fait que l'application Microsoft n'a que `Mail.Read`. L'ADR 0015 a besoin de deux informations que rien ne fournit : **qui a proposé** une action (cerveau propre ou agent ayant lu des mails) et **quels droits** elle exige.
 
@@ -450,3 +450,5 @@ Le sous-agent lit le contenu non fiable. L'évaluation Mail (ADR 0007) montrait 
 | Non : accès global + vérifications | Plus simple | Les vérifications peuvent être oubliées |
 
 **Recommandation : Q1 a, Q2 A, Q3 ii (au moment de la première écriture), Q4 oui.** Implémentation : le cœur applique la politique avant tout `run` / `execute` ; le registre vérifie la cohérence droits / type ; tout testé avec la capacité d'action factice de l'ADR 0015.
+
+**Décision (Hamza, 2026-12-10).** Q1 a (provenance par l'appelant), Q2 A (politique en Python dans le cœur), Q3 ii (application Microsoft séparée pour l'écriture), Q4 oui (outils selon les droits).
