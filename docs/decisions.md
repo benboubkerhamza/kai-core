@@ -25,6 +25,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D19 | Relever la limite de 30 jours sur les dates de résumé ? | 🚪↔️ | ✅ [ADR 0012](adr/0012-requete-mail-partagee.md) — supprimée, plafond de 50 seulement |
 | D20 | Modèle du cerveau | 🚪↔️ | ✅ [ADR 0013](adr/0013-modele-du-cerveau.md) — Haiku, réévalué à chaque nouvelle capacité |
 | D21 | Modèle du sous-agent Mail | 🚪↔️ | ⏳ Modèle par défaut en attendant ; à trancher (attaques adaptatives non testées) |
+| D22 | Réponse naturelle (Kai « trop rigide ») | 🚪↔️ | ✅ [ADR 0014](adr/0014-reponse-naturelle.md) — phrase du cerveau pour les questions fermées, à partir des faits (C) |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -380,3 +381,7 @@ L'évaluation du cerveau (A8, « depuis 2 mois ») révèle un conflit : Hamza v
 ## D21 — Modèle du sous-agent Mail ⏳
 
 Le sous-agent lit le contenu non fiable. L'évaluation Mail (ADR 0007) montrait Haiku ≈ Opus, mais contre des attaques **fixes**. À trancher, idéalement après des attaques adaptatives.
+
+## D22 — Réponse naturelle ✅ → [ADR 0014](adr/0014-reponse-naturelle.md)
+
+À l'usage sur la boîte de test (2026-12-10), Hamza trouve Kai « trop rigide » : fiches écrites par le code, jamais de phrase. Options : A gabarits, B phrase du cerveau toujours, C phrase seulement pour les questions fermées. **Décision (Hamza) : C.** Le même usage a révélé deux autres points, traités hors décision : recherche sensible aux accents et limitée à l'objet (bug corrigé), et des mails personnels réels transférés dans la boîte de test (règle 5 ; Hamza nettoie la boîte).
