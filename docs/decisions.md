@@ -27,6 +27,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D21 | Modèle du sous-agent Mail | 🚪↔️ | ⏳ Modèle par défaut en attendant ; à trancher (attaques adaptatives non testées) |
 | D22 | Réponse naturelle (Kai « trop rigide ») | 🚪↔️ | ✅ [ADR 0014](adr/0014-reponse-naturelle.md) — phrase du cerveau pour les questions fermées, à partir des faits (C) |
 | D16 | Capacités d'écriture : contrat en deux phases et confirmation tenue par le code | 🚪➡️ (contrat) | ✅ [ADR 0015](adr/0015-capacites-d-action.md) — préparer / exécuter par le cœur ; annuler plutôt que confirmer quand c'est sûr |
+| D17 | Provenance des décisions et permissions appliquées par le cœur | 🚪➡️ (sécurité de toutes les actions) | ⏳ À trancher (lot 2) |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -414,3 +415,38 @@ Le sous-agent lit le contenu non fiable. L'évaluation Mail (ADR 0007) montrait 
 **Recommandation : B + i (+ iii plus tard pour l'envoi), Q3 tel quel, Q4 oui.** Comme aucune écriture réelle n'existe encore (elle demande D17 et une application Microsoft séparée), le contrat est validé avec une **capacité d'écriture factice dans les tests** ; la première vraie écriture (catégories Outlook) viendra après D17.
 
 **Décision (Hamza, 2026-12-10).** Hamza : « tout ce qu'il fait peut être défait ; exécuter puis annuler ; confirmer seulement pour l'envoi ». Challengé (journal nécessaire, actions irréversibles ou visibles par d'autres, on ne défait que ce qu'on a vu, volume). Retenu : **contrat B** + **journal d'annulation obligatoire** + **trois niveaux** (exécuter puis annuler / confirmer oui-non lu par le code / confirmer avec un code), choisis par le cœur ; seuils et provenance avec D17. Contexte `ctx` accepté.
+
+---
+
+## D17 — Provenance et permissions appliquées par le cœur ⏳
+
+**Constat (revue, C2 et I6).** `permissions` et `nature` sont déclarées par chaque capacité mais **lues nulle part** ; le moindre privilège tient au seul fait que l'application Microsoft n'a que `Mail.Read`. L'ADR 0015 a besoin de deux informations que rien ne fournit : **qui a proposé** une action (cerveau propre ou agent ayant lu des mails) et **quels droits** elle exige.
+
+**Scénario de référence.** En handoff (D8), l'agent Mail lit un mail piégé, puis propose « catégorie Archives sur m4 » — m4 étant l'alerte de sécurité de la banque. Une action réversible d'un objet : selon le niveau 1 de l'ADR 0015, elle s'exécuterait sans confirmation… sauf si le cœur sait que la proposition vient d'un agent **contaminé**.
+
+**Q1 — Comment connaître la provenance ?**
+| Option | + | − |
+|---|---|---|
+| **a. Par l'appelant** : le code sait quel LLM a produit la décision (boucle du cerveau = propre ; boucle d'un agent qui lit des mails = contaminée) et l'étiquette lui-même | Simple, fiable : le LLM ne déclare rien, il ne peut pas mentir | Grossier : toute décision d'un agent contaminé l'est entièrement |
+| b. Par la donnée (patron CaMeL complet) : chaque valeur porte une étiquette de contamination ; un paramètre dérivé d'un contenu non fiable est contaminé | Précis | Lourd : toutes les valeurs doivent porter leur étiquette |
+
+**Q2 — Où écrire la politique** (qui associe droits + provenance + volume à un niveau : exécuter, confirmer, confirmer avec code, refuser) ?
+| Option | + | − |
+|---|---|---|
+| **A. Une fonction du cœur, en Python** | Simple, testée, versionnée | Modifier la politique = modifier du code |
+| B. Un fichier de configuration (YAML) | Modifiable sans code | Un format de plus ; une erreur de configuration ouvre une faille sans qu'aucun test ne le voie |
+| C. Chaque capacité déclare son niveau | — | ❌ Une capacité qui se note elle-même : la discipline, encore |
+
+**Q3 — Séparer les droits chez Microsoft** (pour la première écriture)
+| Option | + | − |
+|---|---|---|
+| i. Une seule application, droits lecture + écriture | Une seule connexion | Le jeton de rafraîchissement obtient l'écriture **pour n'importe quel code** : la séparation ne tient qu'à notre code |
+| **ii. Une application et un cache de jetons séparés pour l'écriture** (« kai-write ») | Le code de lecture **ne possède pas** de quoi écrire : séparation garantie par Microsoft | Deux connexions (`kai-login`, `kai-login --write`) |
+
+**Q4 — Donner à chaque capacité seulement les outils de ses droits** (patron « object capabilities » : on ne vérifie pas un droit, on **ne donne pas** l'outil)
+| Option | + | − |
+|---|---|---|
+| **Oui** : le cœur fournit à une capacité déclarée `mail:read` un **lecteur** de boîte, qui n'a aucune méthode d'écriture ; seule une capacité `mail:write` reçoit un **écrivain** | Une capacité de lecture ne **peut pas** écrire, même boguée ; le registre refuse une capacité qui déclare un droit sans le type correspondant | Le point d'assemblage (`build_kai`) se complique un peu |
+| Non : accès global + vérifications | Plus simple | Les vérifications peuvent être oubliées |
+
+**Recommandation : Q1 a, Q2 A, Q3 ii (au moment de la première écriture), Q4 oui.** Implémentation : le cœur applique la politique avant tout `run` / `execute` ; le registre vérifie la cohérence droits / type ; tout testé avec la capacité d'action factice de l'ADR 0015.
