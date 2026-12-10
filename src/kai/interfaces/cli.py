@@ -12,6 +12,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from kai.capabilities.mail.ask import MailAsk
 from kai.capabilities.mail.capability import MailSummarize
 from kai.capabilities.mail.models import MailSource
 from kai.capabilities.mail.search import MailSearch
@@ -59,6 +60,7 @@ def build_kai() -> Kai:
     registry.register(MailSearch(source=source, objects=objects))
     registry.register(MailShow(objects=objects))
     registry.register(MailSummarize(source=source, llm=mail, objects=objects))
+    registry.register(MailAsk(source=source, llm=mail, objects=objects))
     return Kai(brain, registry, objects=objects)
 
 

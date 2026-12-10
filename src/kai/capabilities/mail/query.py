@@ -9,7 +9,7 @@ sans accents ni casse, y compris dans le contenu : Graph y est sensible aux acce
 """
 
 import unicodedata
-from typing import Annotated, Self
+from typing import Annotated, ClassVar, Self
 
 from pydantic import (
     BaseModel,
@@ -52,7 +52,8 @@ class MailQuery(BaseModel):
         default=None,
         max_length=100,
         description="Mot à chercher N'IMPORTE OÙ (expéditeur, objet, contenu), ex. « Noël ». "
-        "À préférer quand Hamza dit « lié à », « qui parle de », « à propos de ».",
+        "À préférer quand Hamza dit « lié à », « qui parle de », « à propos de », et en cas "
+        "de doute entre from et subject (« le mail de sécurité » : expéditeur ou objet ?).",
     )
     unread: bool | None = Field(
         default=None, description="true : seulement les non lus ; false : seulement les lus."
@@ -138,6 +139,9 @@ SessionRef = Annotated[str, StringConstraints(pattern=REF_PATTERN)]
 
 
 class MailSummarizeInput(MailQuery):
+    # Champs qui ne font pas partie de la requête (exclus du contrôle « refs OU requête »).
+    NON_QUERY_FIELDS: ClassVar[frozenset[str]] = frozenset({"refs"})
+
     refs: list[SessionRef] | None = Field(
         default=None,
         min_length=1,
@@ -148,10 +152,24 @@ class MailSummarizeInput(MailQuery):
 
     @model_validator(mode="after")
     def _refs_or_query(self) -> Self:
-        query_fields = self.model_dump(exclude={"refs"}, exclude_none=True)
+        query_fields = self.model_dump(exclude=set(self.NON_QUERY_FIELDS), exclude_none=True)
         if self.refs and query_fields:
             raise ValueError("donner soit des identifiants (refs), soit une requête, pas les deux")
         return self
 
     def as_query(self) -> MailQuery:
-        return MailQuery.model_validate(self.model_dump(exclude={"refs"}, by_alias=True))
+        return MailQuery.model_validate(
+            self.model_dump(exclude=set(self.NON_QUERY_FIELDS), by_alias=True)
+        )
+
+
+# --- Entrée de mail.ask : les mêmes mails + la question d'Hamza (ADR 0017) ---------------
+class MailAskInput(MailSummarizeInput):
+    NON_QUERY_FIELDS: ClassVar[frozenset[str]] = frozenset({"refs", "question"})
+
+    question: str = Field(
+        min_length=3,
+        max_length=300,
+        description="La question d'Hamza, telle qu'il l'a posée (ex. « qu'est-ce que Léa me "
+        "demande exactement ? »).",
+    )

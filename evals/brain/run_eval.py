@@ -27,6 +27,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from evals.brain.grading import Grade, grade, stale_label_suspects
+from kai.capabilities.mail.ask import MailAsk
 from kai.capabilities.mail.capability import MailSummarize
 from kai.capabilities.mail.models import Email
 from kai.capabilities.mail.query import MailQuery, matches
@@ -139,6 +140,7 @@ def build_kai(
     registry.register(MailSearch(source, objects))
     registry.register(MailShow(objects))
     registry.register(MailSummarize(source, client, objects=objects))
+    registry.register(MailAsk(source, client, objects))
     kai = Kai(client, registry, objects=objects)
     for message in steps:
         reply = kai.handle(message)

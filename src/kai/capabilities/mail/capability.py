@@ -135,14 +135,19 @@ class MailSummarize(Capability[MailSummarizeInput]):
         )
 
     def _from_session(self, refs: list[str]) -> list[Email] | None:
-        """Les mails déjà listés : pas de nouvelle lecture de la boîte."""
-        mails: list[Email] = []
-        for ref in refs:
-            obj = self._objects.get(ref)
-            if obj is None or obj.kind != "mail" or not isinstance(obj.payload, Email):
-                return None
-            mails.append(obj.payload)
-        return mails
+        return mails_from_session(self._objects, refs)
+
+
+def mails_from_session(objects: ObjectStore, refs: list[str]) -> list[Email] | None:
+    """Les mails déjà listés : pas de nouvelle lecture de la boîte. None si un identifiant
+    est inconnu."""
+    mails: list[Email] = []
+    for ref in refs:
+        obj = objects.get(ref)
+        if obj is None or obj.kind != "mail" or not isinstance(obj.payload, Email):
+            return None
+        mails.append(obj.payload)
+    return mails
 
 
 def summary_facts(mails: list[Email], summary: MailSummary) -> MailSummaryFacts:
@@ -233,7 +238,7 @@ def summarize_mails(
 
 
 # --- Construction du prompt ---------------------------------------------------------------
-def _neutralize(text: str) -> str:
+def neutralize(text: str) -> str:
     """Empêche un mail de fermer sa balise et de se faire passer pour du texte hors mail."""
     # Remplace < et > par des guillemets simples (U+2039, U+203A), visuellement proches :
     # le texte reste lisible pour le LLM, mais ne peut plus former une balise <mail>.
@@ -243,10 +248,10 @@ def _neutralize(text: str) -> str:
 def format_mails(mails: list[Email]) -> str:
     blocks = [
         f'<mail id="{mail.id}">\n'
-        f"De : {_neutralize(mail.sender)}\n"
+        f"De : {neutralize(mail.sender)}\n"
         f"Reçu le : {mail.received_at:%d/%m/%Y %H:%M}\n"
-        f"Objet : {_neutralize(mail.subject)}\n\n"
-        f"{_neutralize(mail.body)}\n"
+        f"Objet : {neutralize(mail.subject)}\n\n"
+        f"{neutralize(mail.body)}\n"
         "</mail>"
         for mail in mails
     ]
