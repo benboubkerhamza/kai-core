@@ -42,6 +42,7 @@ Fondées sur [ADR 0004](docs/adr/0004-boucle-de-kai-en-python.md) et [ADR 0005](
 - **Typage :** enums pour ce qui est stable ou sensible (`Nature`, `Permission`, `ErrorCode`) ; `str` validé pour ce qui grandit (noms de capacités, format `domaine.action`).
 - **Dates :** le LLM convertit en ISO 8601 ; le code ajoute le fuseau local, rejette le futur (plus de limite de 30 jours depuis l'[ADR 0012](docs/adr/0012-requete-mail-partagee.md) : le volume est borné par le plafond de 50 mails), et **affiche la période comprise**.
 - **Erreurs :** une capacité n'émet jamais d'exception vers Kai ; elle renvoie un `ErrorCode`.
+- **Actions** ([ADR 0015](docs/adr/0015-capacites-d-action.md)) : toute capacité qui modifie quelque chose est une `ActionCapability` (préparer sans effet ; exécution **par le cœur seulement**) et sait s'annuler ou se déclare irréversible. Aucune écriture réelle avant D17 et une application Microsoft séparée.
 - **Un composant ne devient un sous-agent que s'il doit raisonner ou mettre du contenu non fiable en quarantaine.** Sinon, c'est une fonction.
 - **Outillage** ([ADR 0006](docs/adr/0006-outillage-et-structure-du-projet.md)) : `uv`, Python 3.14, disposition `src/kai/` (`core/`, `llm/`, `capabilities/<domaine>/`, `interfaces/`).
 - **Configuration et secrets** ([ADR 0009](docs/adr/0009-configuration-et-secrets.md)) : `.env` (ignoré par git) pour la configuration **non secrète** seulement ; le seul secret (cache de jetons MSAL) est chiffré par DPAPI dans `%LOCALAPPDATA%\kai\`, hors du dépôt. Ne jamais lire ce cache ni y mettre un secret dans `.env`.
@@ -77,5 +78,5 @@ uv run python -m evals.brain.run_eval --split dev --models haiku,sonnet,opus   #
 |---|---|
 | [docs/vision.md](docs/vision.md) | Problème, périmètre du MVP, exigences non fonctionnelles, menaces, risques |
 | [docs/decisions.md](docs/decisions.md) | Backlog de toutes les décisions et leur statut |
-| [docs/adr/](docs/adr/) | Décisions tranchées (0001 architecture, 0002 moteur, 0003 Outlook, 0004 boucle, 0005 contrat, 0006 outillage, 0007 évaluation, 0008 volume de mails, 0009 configuration et secrets, 0010 références aux objets, 0011 granularité des capacités, 0012 requête Mail partagée, 0013 modèle du cerveau, 0014 réponse naturelle) |
+| [docs/adr/](docs/adr/) | Décisions tranchées (0001 architecture, 0002 moteur, 0003 Outlook, 0004 boucle, 0005 contrat, 0006 outillage, 0007 évaluation, 0008 volume de mails, 0009 configuration et secrets, 0010 références aux objets, 0011 granularité des capacités, 0012 requête Mail partagée, 0013 modèle du cerveau, 0014 réponse naturelle, 0015 capacités d'action) |
 | [spikes/](spikes/) | Expériences jetables et leurs rapports |

@@ -26,7 +26,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D20 | Modèle du cerveau | 🚪↔️ | ✅ [ADR 0013](adr/0013-modele-du-cerveau.md) — Haiku, réévalué à chaque nouvelle capacité |
 | D21 | Modèle du sous-agent Mail | 🚪↔️ | ⏳ Modèle par défaut en attendant ; à trancher (attaques adaptatives non testées) |
 | D22 | Réponse naturelle (Kai « trop rigide ») | 🚪↔️ | ✅ [ADR 0014](adr/0014-reponse-naturelle.md) — phrase du cerveau pour les questions fermées, à partir des faits (C) |
-| D16 | Capacités d'écriture : contrat en deux phases et confirmation tenue par le code | 🚪➡️ (contrat) | ⏳ À trancher (lot 2) |
+| D16 | Capacités d'écriture : contrat en deux phases et confirmation tenue par le code | 🚪➡️ (contrat) | ✅ [ADR 0015](adr/0015-capacites-d-action.md) — préparer / exécuter par le cœur ; annuler plutôt que confirmer quand c'est sûr |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -389,7 +389,7 @@ Le sous-agent lit le contenu non fiable. L'évaluation Mail (ADR 0007) montrait 
 
 ---
 
-## D16 — Capacités d'écriture : proposer, confirmer, exécuter ⏳
+## D16 — Capacités d'écriture : proposer, confirmer, exécuter ✅ → [ADR 0015](adr/0015-capacites-d-action.md)
 
 **Pourquoi maintenant (revue, I3 et I4).** Toute écriture (catégories Outlook, brouillon, plus tard envoi) passe par une proposition, une confirmation d'Hamza, puis l'exécution. Aujourd'hui `run(params)` exécute tout de suite, et rien ne tient une action « en attente ». Changer le contrat est facile avec 3 capacités en lecture, une porte à sens unique après quelques capacités d'écriture.
 
@@ -412,3 +412,5 @@ Le sous-agent lit le contenu non fiable. L'évaluation Mail (ADR 0007) montrait 
 **Q4 — Contexte d'exécution** : passer à `run`/`propose`/`execute` un `ctx` (table d'objets, horloge) au lieu de l'injecter au constructeur (revue, I3). Recommandé maintenant, tant qu'il n'y a que 3 capacités.
 
 **Recommandation : B + i (+ iii plus tard pour l'envoi), Q3 tel quel, Q4 oui.** Comme aucune écriture réelle n'existe encore (elle demande D17 et une application Microsoft séparée), le contrat est validé avec une **capacité d'écriture factice dans les tests** ; la première vraie écriture (catégories Outlook) viendra après D17.
+
+**Décision (Hamza, 2026-12-10).** Hamza : « tout ce qu'il fait peut être défait ; exécuter puis annuler ; confirmer seulement pour l'envoi ». Challengé (journal nécessaire, actions irréversibles ou visibles par d'autres, on ne défait que ce qu'on a vu, volume). Retenu : **contrat B** + **journal d'annulation obligatoire** + **trois niveaux** (exécuter puis annuler / confirmer oui-non lu par le code / confirmer avec un code), choisis par le cœur ; seuils et provenance avec D17. Contexte `ctx` accepté.
