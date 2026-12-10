@@ -270,5 +270,9 @@ class Kai:
             "répondre (« m2 et m5 sont à traiter ») ; ne décris jamais ce que tu ne vois pas.\n"
             "- then_answer=true quand Hamza pose une question fermée ou de comptage (« est-ce "
             "que j'ai… ? », « combien… ? », « est-ce le seul… ? ») : après la capacité, tu "
-            "formuleras une phrase courte à partir des faits. Sinon, false."
+            "formuleras une phrase courte à partir des faits. Sinon, false.\n"
+            "- Demandes de suivi (règle d'Hamza) : par défaut, garde les filtres de la demande "
+            "précédente (période, expéditeur, non lus…) ; un filtre précisé à nouveau remplace "
+            "l'ancien, et seulement lui ; « tous mes mails », « toute ma boîte », « en tout » "
+            "remettent tous les filtres à zéro."
         )

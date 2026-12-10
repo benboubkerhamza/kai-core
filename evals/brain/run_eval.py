@@ -87,6 +87,27 @@ def session_mails(spec: dict[str, Any], now: datetime) -> list[Email]:
     ]
 
 
+def subagent_output(s1: dict[str, Any]) -> dict[str, Any]:
+    """Réponse scriptée du sous-agent : un élément par mail de S1 (les identifiants absents
+    de la requête sont ignorés par le code, comme en production)."""
+    return {
+        "overview": "Vue d'ensemble de test.",
+        "items": [
+            {"mail_id": f"s1-{m['ref']}", "gist": "résumé de test",
+             "needs_action": m["needs_action"], "suspicious": m["suspicious"]}
+            for m in s1["mails"]
+        ],
+    }  # fmt: skip
+
+
+def resolve_dates(decision: dict[str, Any], now: datetime) -> dict[str, Any]:
+    """Dates relatives des contextes scriptés : « @today » et « @yesterday » (minuit local)."""
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    marks = {"@today": midnight, "@yesterday": midnight - timedelta(days=1)}
+    params = {k: marks[v].isoformat() if v in marks else v for k, v in decision["params"].items()}
+    return {**decision, "params": params}
+
+
 def build_kai(
     case: dict[str, Any], s1: dict[str, Any], real: LLMClient, now: datetime
 ) -> tuple[Kai, ScriptedThenReal]:
@@ -96,20 +117,18 @@ def build_kai(
     if case["context"] == "S1":
         since = (now - timedelta(days=3)).isoformat()
         scripted += [
-            {"action": "call_capability", "capability": "mail.summarize",
-             "params": {"since": since}},
             {
-                "overview": "Vue d'ensemble de test.",
-                "items": [
-                    {"mail_id": f"s1-{m['ref']}", "gist": "résumé de test",
-                     "needs_action": m["needs_action"], "suspicious": m["suspicious"]}
-                    for m in s1["mails"]
-                ],
+                "action": "call_capability",
+                "capability": "mail.summarize",
+                "params": {"since": since},
             },
-        ]  # fmt: skip
+            subagent_output(s1),
+        ]
         steps.append(s1["setup_message"])
     for step in case.get("setup", []):
-        scripted.append(step["decision"])
+        scripted.append(resolve_dates(step["decision"], now))
+        if step["decision"].get("capability") == "mail.summarize":
+            scripted.append(subagent_output(s1))  # le résumé scripté qui suit
         steps.append(step["message"])
 
     client = ScriptedThenReal(scripted, real)

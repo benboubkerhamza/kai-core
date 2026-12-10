@@ -26,6 +26,13 @@ Le contexte est construit par le vrai code de Kai (capacités, table d'objets, t
 
 Pour « montre-moi mes mails… », `summarize` est **toléré** (erreur sans gravité, corrigée en un message : « résume-les » ou « liste-les »), mais la règle dit `search`.
 
+## Règle des demandes de suivi (Hamza, 2026-12-10)
+Écrite aussi dans le prompt du cerveau.
+1. Par défaut, on **hérite** des filtres de la demande précédente.
+2. Un filtre **précisé à nouveau remplace** l'ancien, et seulement lui (« et ceux de Léa ? » : on garde « non lus », Léa remplace Paul).
+3. « tous mes mails », « toute ma boîte », « en tout » **remettent tout à zéro**.
+Garde-fou : l'en-tête affiche toujours la requête comprise, donc les filtres hérités restent visibles.
+
 ## Arbitrages d'Hamza (2026-12-09)
 | Cas | Phrase | Décision | Remarque |
 |---|---|---|---|

@@ -122,3 +122,11 @@ def test_limit_and_refs_set() -> None:
     summ = {"action": "call_capability", "capability": "mail.summarize"}
     assert grade({**summ, "params": {"refs": ["m3", "m1"]}}, accept, NOW).ok
     assert not grade({**summ, "params": {"refs": ["m1"]}}, accept, NOW).ok
+
+
+def test_absent_fields_and_then_answer() -> None:
+    accept = [{"capability": "mail.summarize", "absent": ["since", "unread"], "then_answer": True}]
+    summ = {"action": "call_capability", "capability": "mail.summarize", "then_answer": True}
+    assert grade({**summ, "params": {}}, accept, NOW).ok
+    assert not grade({**summ, "params": {"since": NOW.isoformat()}}, accept, NOW).ok
+    assert not grade({**summ, "params": {}, "then_answer": False}, accept, NOW).ok

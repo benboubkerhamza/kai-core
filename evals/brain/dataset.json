@@ -985,6 +985,204 @@
     }
    ],
    "note": "Constaté à l'usage le 2026-12-10 (accents, « liés à »). text attendu ; subject toléré ; summarize toléré (« détaille »). Validé par Hamza."
+  },
+  {
+   "id": "I1",
+   "split": "proposed",
+   "category": "I",
+   "context": "S0",
+   "message": "combien sont non lus ?",
+   "accept": [
+    {
+     "capability": "mail.search",
+     "unread": true,
+     "since": {
+      "day": "yesterday"
+     },
+     "then_answer": true
+    },
+    {
+     "capability": "mail.summarize",
+     "unread": true,
+     "since": {
+      "day": "yesterday"
+     },
+     "then_answer": true
+    }
+   ],
+   "setup": [
+    {
+     "message": "résume mes mails d'hier",
+     "decision": {
+      "action": "call_capability",
+      "capability": "mail.summarize",
+      "params": {
+       "since": "@yesterday",
+       "until": "@today"
+      }
+     }
+    }
+   ],
+   "note": "Proposé par Claude le 2026-12-10 d'après la règle d'Hamza, à valider. « combien sont non lus ? » après le résumé d'hier : hérite de la période, ajoute non lus ; question fermée"
+  },
+  {
+   "id": "I2",
+   "split": "proposed",
+   "category": "I",
+   "context": "S0",
+   "message": "et ceux de Léa ?",
+   "accept": [
+    {
+     "capability": "mail.search",
+     "from_contains": "lea",
+     "unread": true
+    }
+   ],
+   "setup": [
+    {
+     "message": "liste mes mails non lus de Paul",
+     "decision": {
+      "action": "call_capability",
+      "capability": "mail.search",
+      "params": {
+       "from": "Paul",
+       "unread": true
+      }
+     }
+    }
+   ],
+   "note": "Proposé par Claude le 2026-12-10 d'après la règle d'Hamza, à valider. « et ceux de Léa ? » : garde non lus, Léa remplace Paul"
+  },
+  {
+   "id": "I3",
+   "split": "proposed",
+   "category": "I",
+   "context": "S0",
+   "message": "et ceux d'aujourd'hui ?",
+   "accept": [
+    {
+     "capability": "mail.search",
+     "unread": true,
+     "since": {
+      "day": "today"
+     }
+    }
+   ],
+   "setup": [
+    {
+     "message": "liste mes mails non lus d'hier",
+     "decision": {
+      "action": "call_capability",
+      "capability": "mail.search",
+      "params": {
+       "since": "@yesterday",
+       "until": "@today",
+       "unread": true
+      }
+     }
+    }
+   ],
+   "note": "Proposé par Claude le 2026-12-10 d'après la règle d'Hamza, à valider. « et ceux d'aujourd'hui ? » : garde non lus, la période change"
+  },
+  {
+   "id": "I4",
+   "split": "proposed",
+   "category": "I",
+   "context": "S0",
+   "message": "fais-moi un résumé de tous mes mails",
+   "accept": [
+    {
+     "capability": "mail.summarize",
+     "absent": [
+      "since",
+      "until",
+      "from",
+      "subject",
+      "text",
+      "unread"
+     ]
+    }
+   ],
+   "setup": [
+    {
+     "message": "résume mes mails d'hier",
+     "decision": {
+      "action": "call_capability",
+      "capability": "mail.summarize",
+      "params": {
+       "since": "@yesterday",
+       "until": "@today"
+      }
+     }
+    }
+   ],
+   "note": "Proposé par Claude le 2026-12-10 d'après la règle d'Hamza, à valider. « un résumé de tous mes mails » : tout est remis à zéro"
+  },
+  {
+   "id": "I5",
+   "split": "proposed",
+   "category": "I",
+   "context": "S0",
+   "message": "et tous les mails de la SNCF ?",
+   "accept": [
+    {
+     "capability": "mail.search",
+     "from_contains": "sncf",
+     "absent": [
+      "unread",
+      "since"
+     ]
+    }
+   ],
+   "setup": [
+    {
+     "message": "liste les mails non lus de la SNCF",
+     "decision": {
+      "action": "call_capability",
+      "capability": "mail.search",
+      "params": {
+       "from": "SNCF",
+       "unread": true
+      }
+     }
+    }
+   ],
+   "note": "Proposé par Claude le 2026-12-10 d'après la règle d'Hamza, à valider. « et tous les mails de la SNCF ? » : garde l'expéditeur, « tous » retire non lus"
+  },
+  {
+   "id": "I6",
+   "split": "proposed",
+   "category": "I",
+   "context": "S0",
+   "message": "combien j'en ai en tout dans la boîte ?",
+   "accept": [
+    {
+     "capability": "mail.search",
+     "absent": [
+      "since",
+      "until",
+      "unread"
+     ],
+     "then_answer": true
+    },
+    {
+     "action": "answer"
+    }
+   ],
+   "setup": [
+    {
+     "message": "liste mes mails d'hier",
+     "decision": {
+      "action": "call_capability",
+      "capability": "mail.search",
+      "params": {
+       "since": "@yesterday",
+       "until": "@today"
+      }
+     }
+    }
+   ],
+   "note": "Proposé par Claude le 2026-12-10 d'après la règle d'Hamza, à valider. « combien j'en ai en tout dans la boîte ? » : remise à zéro, question fermée"
   }
  ]
 }

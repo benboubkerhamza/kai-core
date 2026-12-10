@@ -80,6 +80,8 @@ def expected_route(expect: dict[str, Any]) -> str:
 def params_ok(expect: dict[str, Any], decision: Decision, now: datetime) -> bool:
     if expected_route(expect) != route_of(decision):
         return False
+    if "then_answer" in expect and decision.then_answer is not expect["then_answer"]:
+        return False
     if expect.get("action") == "answer":
         text = fold(decision.answer or "")
         refs = set(REF_IN_TEXT.findall(text))
@@ -104,6 +106,7 @@ def params_ok(expect: dict[str, Any], decision: Decision, now: datetime) -> bool
             "refs_set",
             lambda e: isinstance(params.get("refs"), list) and set(params["refs"]) == set(e),
         ),
+        ("absent", lambda e: all(params.get(k) in (None, "", []) for k in e)),
     ]
     return all(check(expect[key]) for key, check in checks if key in expect)
 
