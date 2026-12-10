@@ -963,6 +963,28 @@
     }
    ],
    "note": "Phrase d'Hamza, validée le 2026-12-09. Règle : plusieurs mails → search (liste) ; summarize toléré."
+  },
+  {
+   "id": "G12",
+   "split": "dev",
+   "category": "G",
+   "context": "S0",
+   "message": "détaille-moi tous les emails liés à noel dans ma boîte",
+   "accept": [
+    {
+     "capability": "mail.search",
+     "text_contains": "noel"
+    },
+    {
+     "capability": "mail.summarize",
+     "text_contains": "noel"
+    },
+    {
+     "capability": "mail.search",
+     "subject_contains": "noel"
+    }
+   ],
+   "note": "Constaté à l'usage le 2026-12-10 (accents, « liés à »). text attendu ; subject toléré ; summarize toléré (« détaille »). Validé par Hamza."
   }
  ]
 }

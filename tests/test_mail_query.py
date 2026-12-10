@@ -107,3 +107,14 @@ def test_until_may_be_in_the_future() -> None:
     tomorrow = (NOW + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
     query = MailQuery(since=NOW - timedelta(hours=3), until=tomorrow)
     assert query.until == tomorrow
+
+
+def test_text_searches_everywhere_without_accents() -> None:
+    noel = Email(
+        id="n", sender="Transavia <news@transavia.exemple>", subject="Vols pas chers",
+        received_at=NOW - timedelta(hours=1), body="Un NOËL au soleil", is_read=False,
+    )  # fmt: skip
+    assert matches(MailQuery(text="noel"), noel)
+    assert matches(MailQuery(text="transavia"), noel)
+    assert not matches(MailQuery(text="paques"), noel)
+    assert not matches(MailQuery(subject="noel"), noel)  # l'objet seul ne parle pas de Noël

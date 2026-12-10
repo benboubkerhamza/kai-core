@@ -18,7 +18,7 @@ from pydantic import ValidationError
 from kai.capabilities.mail.graph import GraphMessage
 from kai.capabilities.mail.models import Email, MailAuthError, MailSourceError
 from kai.capabilities.mail.preprocess import email_from_graph
-from kai.capabilities.mail.query import MailQuery
+from kai.capabilities.mail.query import MailQuery, has_text_filter, matches
 
 logger = logging.getLogger(__name__)
 
@@ -60,32 +60,26 @@ def _utc(value: datetime) -> str:
     return value.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def odata_string(value: str) -> str:
-    """Littéral OData : l'apostrophe est doublée. La valeur vient du LLM : sans cet
-    échappement, « l'agence') or (true » réécrirait la requête (injection OData)."""
-    return "'" + value.replace("'", "''") + "'"
-
-
 def build_filter(query: MailQuery) -> str:
-    """Traduit la requête typée en UN `$filter` Graph (spike graph_search, sonde 17-18)."""
+    """Ce que Graph filtre lui-même : dates et lu/non lu. Le TEXTE (expéditeur, objet,
+    contenu) est cherché par notre code (`matches`), parce que `contains` de Graph est
+    sensible aux accents (« noel » ne trouve pas « Noël » : constaté à l'usage) et ne
+    cherche pas dans le corps.
+
+    Conséquence de sécurité : aucune valeur écrite par le LLM n'entre dans la requête
+    Graph ; l'injection OData est impossible par construction.
+    """
     clauses = [f"receivedDateTime ge {_utc(query.since or _EPOCH)}"]
     if query.until:
         clauses.append(f"receivedDateTime lt {_utc(query.until)}")
     if query.unread is not None:
         clauses.append(f"isRead eq {'false' if query.unread else 'true'}")
-    if query.sender:
-        value = odata_string(query.sender)
-        clauses.append(
-            f"(contains(from/emailAddress/name, {value}) or "
-            f"contains(from/emailAddress/address, {value}))"
-        )
-    if query.subject:
-        clauses.append(f"contains(subject, {odata_string(query.subject)})")
     return " and ".join(clauses)
 
 
 def first_page_url(query: MailQuery) -> str:
-    page = min(query.limit or PAGE_SIZE, PAGE_SIZE)
+    # Avec un filtre de texte, la limite s'applique APRÈS le tri par notre code.
+    page = PAGE_SIZE if has_text_filter(query) else min(query.limit or PAGE_SIZE, PAGE_SIZE)
     params = urllib.parse.urlencode(
         {
             "$filter": build_filter(query),
@@ -114,18 +108,22 @@ class GraphMailSource:
         token = self._token()
         url: str | None = first_page_url(query)
         wanted = min(query.limit or self._max_fetch, self._max_fetch)
-        mails: list[Email] = []
-        while url and len(mails) < wanted:
+        found: list[Email] = []
+        scanned = 0  # garde-fou : mails téléchargés, qu'ils correspondent ou non
+        while url and len(found) < wanted and scanned < self._max_fetch:
             # Le jeton ne part JAMAIS ailleurs que chez Graph, même si une réponse
             # (falsifiée ou modifiée) proposait une autre adresse de page suivante.
             if not url.startswith(GRAPH + "/"):
                 raise MailSourceError("lien de page suivante hors de Graph : refusé")
             data = self._fetch(url, token)
             for raw in data.get("value", []):
-                mails.append(self._to_email(raw))
+                scanned += 1
+                mail = self._to_email(raw)
+                if matches(query, mail):  # le texte, sans accents ni casse (même code que
+                    found.append(mail)  # la fausse source)
             next_link = data.get("@odata.nextLink")
             url = next_link if isinstance(next_link, str) else None
-        return mails[:wanted]
+        return found[:wanted]
 
     @staticmethod
     def _to_email(raw: Any) -> Email:

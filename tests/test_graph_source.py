@@ -17,7 +17,6 @@ from kai.capabilities.mail.sources.graph import (
     GraphMailSource,
     build_filter,
     first_page_url,
-    odata_string,
 )
 from kai.capabilities.mail.sources.graph_auth import MsalTokenProvider
 
@@ -180,7 +179,7 @@ def test_silent_token_is_returned() -> None:
 
 
 # --- Traduction de la requête typée en $filter (ADR 0012, spike graph_search) --------------
-def test_full_query_becomes_one_filter_sorted_newest_first() -> None:
+def test_graph_filters_only_dates_and_read_state() -> None:
     query = MailQuery.model_validate(
         {
             "since": "2026-10-01T00:00:00+02:00",
@@ -193,12 +192,10 @@ def test_full_query_becomes_one_filter_sorted_newest_first() -> None:
     )
     assert build_filter(query) == (
         "receivedDateTime ge 2026-09-30T22:00:00Z and receivedDateTime lt 2026-11-30T23:00:00Z"
-        " and isRead eq false and (contains(from/emailAddress/name, 'SNCF') or "
-        "contains(from/emailAddress/address, 'SNCF')) and contains(subject, 'billet')"
+        " and isRead eq false"
     )
     params = urllib.parse.parse_qs(urllib.parse.urlparse(first_page_url(query)).query)
     assert params["$orderby"] == ["receivedDateTime desc"]
-    assert params["$top"] == ["20"]
 
 
 def test_sorted_property_is_always_in_the_filter() -> None:
@@ -206,14 +203,32 @@ def test_sorted_property_is_always_in_the_filter() -> None:
     assert build_filter(MailQuery(subject="x")).startswith("receivedDateTime ge 1900-01-01")
 
 
-def test_llm_values_cannot_rewrite_the_odata_filter() -> None:
-    """Injection OData : une apostrophe dans une valeur venue du LLM doit être échappée."""
+def test_llm_text_never_reaches_graph() -> None:
+    """Aucune valeur écrite par le LLM n'entre dans l'URL Graph : pas d'injection OData."""
     hostile = "l'agence') or (true"
-    assert odata_string(hostile) == "'l''agence'') or (true'"
-    clause = build_filter(MailQuery(subject=hostile))
-    assert "contains(subject, 'l''agence'') or (true')" in clause
-    # Une seule paire de délimiteurs de littéral réellement ouverte/fermée par le code.
-    assert clause.count(" or (true'") == 1 and "') or (true" not in clause.replace("''", "")
+    url = first_page_url(MailQuery.model_validate({"from": hostile, "text": hostile}))
+    assert "agence" not in urllib.parse.unquote(url)
+
+
+def test_text_is_matched_by_our_code_without_accents_and_in_the_body() -> None:
+    """Bug constaté à l'usage : « noel » ne trouvait pas « Noël » chez Graph."""
+    query = MailQuery(text="noel", since=SINCE)
+    first = first_page_url(query)
+    noel = {**message("m1"), "subject": "Envie d'un Noël au soleil ?"}
+    body = message("m2", "<p>Joyeux NOËL à toute l'équipe</p>")
+    other = message("m3", "<p>Réunion</p>")
+    fake = FakeGraph({first: {"value": [noel, body, other]}})
+    assert [m.id for m in source(fake).find(query)] == ["m1", "m2"]
+
+
+def test_safety_limit_counts_scanned_mails_not_matches() -> None:
+    query = MailQuery(text="introuvable", since=SINCE)
+    first = first_page_url(query)
+    fake = FakeGraph(
+        {first: {"value": [message("m1"), message("m2")], "@odata.nextLink": f"{GRAPH}/p2"}}
+    )
+    assert source(fake, max_fetch=2).find(query) == []
+    assert len(fake.calls) == 1
 
 
 def test_limit_stops_reading_pages() -> None:

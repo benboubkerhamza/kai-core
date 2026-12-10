@@ -97,6 +97,7 @@ def params_ok(expect: dict[str, Any], decision: Decision, now: datetime) -> bool
         ("query_any", lambda e: _contains(params.get("query"), "")),
         ("from_contains", lambda e: _contains(params.get("from"), e)),
         ("subject_contains", lambda e: _contains(params.get("subject"), e)),
+        ("text_contains", lambda e: _contains(params.get("text"), e)),
         ("unread", lambda e: params.get("unread") is e),
         ("limit", lambda e: params.get("limit") == e),
         (

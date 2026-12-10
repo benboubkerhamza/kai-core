@@ -27,6 +27,6 @@
 - Le filtrage se fait chez Graph : seuls les mails voulus sont téléchargés (bon pour le plafond de 50 et la latence).
 
 ## Points ouverts
-- **Accents** : `contains` est-il insensible aux accents (« lea » trouve-t-il « Léa ») ? Non testé (pas de donnée accentuée choisie). Notre filtrage local, lui, l'est : **risque d'écart entre la fausse source et Graph**. À tester avec un mail d'un expéditeur accentué ; sinon, normaliser côté code.
-- **Apostrophes** dans une valeur (« l'agence ») : à échapper en OData (`''`), sinon requête invalide — et c'est une valeur fournie par le LLM : **échappement obligatoire** (injection OData).
+- **Accents — tranché à l'usage (2026-12-10)** : `contains` de Graph est **sensible aux accents** (« noel » ne trouve pas « Noël »), alors que la fausse source ne l'était pas. **Décision d'implémentation** : Graph ne filtre plus que les dates et le lu/non lu ; le texte (expéditeur, objet, **contenu**) est cherché par notre code, avec la même fonction que la fausse source.
+- **Apostrophes / injection OData** : sans objet depuis ce changement — aucune valeur écrite par le LLM n'entre dans la requête Graph.
 - **Type de compte** : `contains` sur l'expéditeur est réputé refusé sur certains comptes professionnels (Exchange Online). Résultat valable pour un compte **perso** : à revoir si Kai change de type de boîte.

@@ -4,8 +4,8 @@ Le cerveau REMPLIT cette structure ; le code la valide puis la traduit (requête
 filtrage local pour la fausse source). Souple dans ce qu'elle exprime, bornée dans ce qu'elle
 fait : lecture seule, champs connus.
 
-Champs confirmés par le spike Graph (spikes/graph_search) : tout tient dans un seul
-`$filter` + tri, sur un compte perso.
+Graph filtre les dates et le lu/non lu ; le texte est cherché par NOTRE code (`matches`),
+sans accents ni casse, y compris dans le contenu : Graph y est sensible aux accents.
 """
 
 import unicodedata
@@ -48,6 +48,12 @@ class MailQuery(BaseModel):
     subject: str | None = Field(
         default=None, max_length=100, description="Mot à chercher dans l'objet, ex. « facture »."
     )
+    text: str | None = Field(
+        default=None,
+        max_length=100,
+        description="Mot à chercher N'IMPORTE OÙ (expéditeur, objet, contenu), ex. « Noël ». "
+        "À préférer quand Hamza dit « lié à », « qui parle de », « à propos de ».",
+    )
     unread: bool | None = Field(
         default=None, description="true : seulement les non lus ; false : seulement les lus."
     )
@@ -58,7 +64,7 @@ class MailQuery(BaseModel):
         description="Nombre maximal de mails, les plus récents d'abord (ex. « les 20 derniers »).",
     )
 
-    @field_validator("sender", "subject")
+    @field_validator("sender", "subject", "text")
     @classmethod
     def _clean_text(cls, value: str | None) -> str | None:
         if value is None:
@@ -89,8 +95,14 @@ def matches(query: MailQuery, mail: Email) -> bool:
         return False
     if query.subject and fold(query.subject) not in fold(mail.subject):
         return False
+    if query.text and fold(query.text) not in fold(f"{mail.sender} {mail.subject} {mail.body}"):
+        return False
     # Lu/non lu inconnu (None) : on ne peut pas affirmer que le mail correspond.
     return query.unread is None or mail.is_read is (not query.unread)
+
+
+def has_text_filter(query: MailQuery) -> bool:
+    return bool(query.sender or query.subject or query.text)
 
 
 def apply_query(query: MailQuery, mails: list[Email]) -> list[Email]:
@@ -108,6 +120,8 @@ def describe(query: MailQuery) -> str:
         parts.append(f"de « {query.sender} »")
     if query.subject:
         parts.append(f"objet contenant « {query.subject} »")
+    if query.text:
+        parts.append(f"parlant de « {query.text} »")
     if query.unread is not None:
         parts.append("non lus" if query.unread else "déjà lus")
     if query.since:
