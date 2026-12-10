@@ -26,7 +26,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D20 | Modèle du cerveau | 🚪↔️ | ✅ [ADR 0013](adr/0013-modele-du-cerveau.md) — Haiku, réévalué à chaque nouvelle capacité |
 | D21 | Modèle du sous-agent Mail | 🚪↔️ | ⏳ Modèle par défaut en attendant ; à trancher (attaques adaptatives non testées) |
 | D22 | Réponse naturelle (Kai « trop rigide ») | 🚪↔️ | ✅ [ADR 0014](adr/0014-reponse-naturelle.md) — phrase du cerveau pour les questions fermées, à partir des faits (C) |
-| D23 | `mail.ask` : poser une question sur des mails, réponse en quarantaine | 🚪↔️ | ⏳ À trancher (proposée après la comparaison avec Muse) |
+| D23 | `mail.ask` : poser une question sur des mails, réponse en quarantaine | 🚪↔️ | ✅ [ADR 0017](adr/0017-mail-ask.md) |
 | D24 | Catalogue d'actions Mail par niveau et liste noire | 🚪➡️ (liste noire) | ⏳ Avant la première écriture |
 | D25 | Pièces jointes | 🚪↔️ | 🕒 Sujet ouvert, non urgent |
 | D16 | Capacités d'écriture : contrat en deux phases et confirmation tenue par le code | 🚪➡️ (contrat) | ✅ [ADR 0015](adr/0015-capacites-d-action.md) — préparer / exécuter par le cœur ; annuler plutôt que confirmer quand c'est sûr |
@@ -462,7 +462,7 @@ Le sous-agent lit le contenu non fiable. L'évaluation Mail (ADR 0007) montrait 
 
 Muse n'a pas d'agent Mail spécialisé : un agent unique lit les mails et tient tous les outils. Question d'Hamza : faire pareil ? Réponse : non, les agents de Kai servent le **cloisonnement**, pas la spécialisation ; mais Muse est plus fluide sur le contenu. D'où D23, et un nouvel ordre pour D8.
 
-## D23 — `mail.ask` ⏳
+## D23 — `mail.ask` ✅ → [ADR 0017](adr/0017-mail-ask.md)
 
 **Besoin.** Répondre à une question précise sur le contenu (« qu'est-ce que Léa me demande exactement ? », « il propose quelle heure ? ») : aujourd'hui Kai ne sait qu'afficher (`show`) ou résumer.
 
@@ -488,3 +488,5 @@ Muse n'a pas d'agent Mail spécialisé : un agent unique lit les mails et tient 
 ## D25 — Pièces jointes 🕒
 
 Non abordées : contenu non fiable (fichiers), taille, formats, stockage. À cadrer quand un besoin apparaîtra.
+
+**Décision (Hamza, 2026-12-10).** Tout validé : entrée comme `summarize` + question ; 10 mails max ; JSON `answer` / `found` / `sources` / `suspicious`, affichage composé par le code, « je ne trouve pas » plutôt qu'inventer ; règle à quatre lignes ; modèle du sous-agent ; évaluation dédiée.
