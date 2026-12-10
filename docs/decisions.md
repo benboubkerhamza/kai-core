@@ -29,6 +29,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D23 | `mail.ask` : poser une question sur des mails, réponse en quarantaine | 🚪↔️ | ✅ [ADR 0017](adr/0017-mail-ask.md) |
 | D24 | Catalogue d'actions Mail par niveau et liste noire | 🚪➡️ (liste noire) | ⏳ Avant la première écriture |
 | D25 | Pièces jointes | 🚪↔️ | 🕒 Sujet ouvert, non urgent |
+| D27 | Organisation multi-domaines : arbre d'agents (secrétaire, maison, codeur) ? | 🚪↔️ | 🕒 Réflexion consignée ; on reste sur un routeur unique + domaines |
 | D16 | Capacités d'écriture : contrat en deux phases et confirmation tenue par le code | 🚪➡️ (contrat) | ✅ [ADR 0015](adr/0015-capacites-d-action.md) — préparer / exécuter par le cœur ; annuler plutôt que confirmer quand c'est sûr |
 | D17 | Provenance des décisions et permissions appliquées par le cœur | 🚪➡️ (sécurité de toutes les actions) | ✅ [ADR 0016](adr/0016-provenance-et-permissions.md) — provenance par l'appelant, politique dans le cœur, outils selon les droits |
 
@@ -490,3 +491,26 @@ Muse n'a pas d'agent Mail spécialisé : un agent unique lit les mails et tient 
 Non abordées : contenu non fiable (fichiers), taille, formats, stockage. À cadrer quand un besoin apparaîtra.
 
 **Décision (Hamza, 2026-12-10).** Tout validé : entrée comme `summarize` + question ; 10 mails max ; JSON `answer` / `found` / `sources` / `suspicious`, affichage composé par le code, « je ne trouve pas » plutôt qu'inventer ; règle à quatre lignes ; modèle du sous-agent ; évaluation dédiée.
+
+---
+
+## D27 — Organisation multi-domaines : un arbre d'agents ? 🕒
+
+**Idée d'Hamza (2026-12-10).** Kai superviserait des sous-agents : Secrétaire (mail, agenda, envoi, planification), Maison, Codeur (lui-même avec un agent GitHub et un agent par projet). Patron « superviseur hiérarchique » ; c'est l'option 3 de D0, écartée au départ.
+
+| Avantages | Défauts |
+|---|---|
+| Chaque agent voit peu d'outils (meilleur routage) | Latence multipliée (un appel LLM par niveau, ~5 s chacun) |
+| Cloisonnement par domaine | Erreurs cumulées (3 aiguillages à 97 % ≈ 91 %) |
+| Prompt, modèle, mémoire par domaine | Information résumée entre niveaux (« téléphone arabe ») |
+| Évolution et évaluation par branche | Demandes à cheval sur deux branches difficiles à coordonner |
+| | Nouveau chemin d'injection à chaque lien (faits typés seulement, à chaque niveau) |
+| | Évaluation par trajectoires, bien plus difficile |
+
+**Principe qui tranche** (CLAUDE.md) : un composant ne devient un agent que s'il doit raisonner ou mettre du contenu non fiable en quarantaine. Maison → **fonctions** ; Secrétaire → sous-agents de quarantaine (déjà là) + **mode conversationnel** (handoff, D8) ; Codeur → **déléguer à un outil existant** (Claude Code) dans un dossier de projet, avec un cloisonnement fort (agent qui exécute du code) : sujet à part ; GitHub, projets → outils et contexte, pas des agents.
+
+**Retenu pour l'instant :** l'arbre comme **organisation** (domaines, droits, modes), pas comme **pile d'appels LLM** : routeur unique, capacités groupées par domaine, **sélection en deux temps** au-delà d'une quinzaine de capacités (ADR 0011), sous-agents pour la quarantaine et les longues tâches autonomes, handoff par domaine.
+
+**À revoir si** un domaine devient trop riche pour la sélection en deux temps, ou si les tâches longues et autonomes se multiplient.
+
+**Changer plus tard demande-t-il un nouveau projet ? Non.** Les capacités, le contrat, la table d'objets, la politique et les évaluations se réutilisent ; passer à l'arbre complet = refaire la boucle de `Kai.handle` (un routeur qui délègue à des agents), dans ce même dépôt. Un dépôt à part ne se justifierait que pour un produit différent (un service de code autonome) ou un autre mode d'exécution (déploiement), et même là un seul dépôt peut héberger plusieurs paquets.
