@@ -58,6 +58,7 @@ Phrases et décisions attendues validées par Hamza le 2026-12-09, **sur lecture
 | 2026-12-10 | G9 | `text` contenant « banque » accepté | Étiquette périmée : le champ `text` a été ajouté **après** elle, sans relecture du jeu (même erreur qu'A5/A9). Accord d'Hamza |
 | 2026-12-10 | E1, E2, E3, C4 | `mail.ask` ajouté (attendu pour E2, toléré ailleurs) | Relecture obligatoire après l'ajout d'une capacité (ADR 0017). Accord d'Hamza |
 | 2026-12-10 | H1, C4, E1 | routes préférées revues : H1 → `show` (un numéro donné : rien à chercher ; `search` retiré) ; C4 → `ask` ou `summarize` ; E1 → `ask` ou `summarize` (`show` retiré) | Définition d'Hamza : `show` = ouvrir le mail en entier (voir l'original, vérifier un résumé), pas répondre à « de quoi parle ». Décision d'Hamza |
+| 2026-12-10 | E3, C1, G12 | E3 → `summarize` (« résume ») ; C1 → `show` ; G12 → `show` (plusieurs mails, D26), `summarize` toléré | Vocabulaire d'Hamza : « détails / détaille / ouvre » = mail complet (`show`) ; « résume » = `summarize`. Décision d'Hamza |
 | 2026-12-10 | I1 | réponse directe acceptée, marquée « à relire » | Les faits « non lu » des objets suffisent : répondre sans appel est juste et plus rapide. Le chiffre dépend de l'heure du passage : non vérifiable automatiquement. Accord d'Hamza |
 
 Corrections faites après un passage sur `dev` : elles ne touchent pas le jeu `test`.
