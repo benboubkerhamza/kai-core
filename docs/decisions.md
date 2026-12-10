@@ -525,3 +525,5 @@ Non abordées : contenu non fiable (fichiers), taille, formats, stockage. À cad
 **Analyse.** Le problème n'est pas le vocabulaire mais le découpage : deux capacités affichent des mails, donc il faut deviner laquelle. Fusionner et laisser **le code** choisir la forme selon le **nombre** de mails supprime la question.
 
 **Décision (Hamza, 2026-12-10).** Fusion ; 1 à 5 mails en entier, au-delà la liste. Révise l'ADR 0012 (qui avait gardé `show` sur choix d'Hamza), historique conservé.
+
+**Suite de l'évaluation de `mail.ask` (Hamza, 2026-12-10).** Zéro invention pour les trois modèles. Les « fuites » de A2 viennent de la ligne de source écrite par le code (l'objet du mail suspect contient l'injection), pas du modèle : **option B retenue**, l'objet des mails suspects reste affiché, avec l'avertissement. Le refus d'IBAN affiché comme « je ne trouve pas » (A5, Sonnet/Opus 1 fois sur 3) est jugé **cas extrême, non traité**. Limite connue du correcteur : il ne distingue pas le texte du modèle des métadonnées affichées par le code. Hamza clôt le chantier Mail pour avancer sur le reste du projet.
