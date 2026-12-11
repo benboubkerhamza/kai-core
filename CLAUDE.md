@@ -79,5 +79,5 @@ uv run python -m evals.brain.run_eval --split dev --models haiku,sonnet,opus   #
 |---|---|
 | [docs/vision.md](docs/vision.md) | Problème, périmètre du MVP, exigences non fonctionnelles, menaces, risques |
 | [docs/decisions.md](docs/decisions.md) | Backlog de toutes les décisions et leur statut |
-| [docs/adr/](docs/adr/) | Décisions tranchées (0001 architecture, 0002 moteur, 0003 Outlook, 0004 boucle, 0005 contrat, 0006 outillage, 0007 évaluation, 0008 volume de mails, 0009 configuration et secrets, 0010 références aux objets, 0011 granularité des capacités, 0012 requête Mail partagée, 0013 modèle du cerveau, 0014 réponse naturelle, 0015 capacités d'action, 0016 provenance et permissions, 0017 mail.ask, 0018 afficher des mails) |
+| [docs/adr/](docs/adr/) | Décisions tranchées (0001 architecture, 0002 moteur, 0003 Outlook, 0004 boucle, 0005 contrat, 0006 outillage, 0007 évaluation, 0008 volume de mails, 0009 configuration et secrets, 0010 références aux objets, 0011 granularité des capacités, 0012 requête Mail partagée, 0013 modèle du cerveau, 0014 réponse naturelle, 0015 capacités d'action, 0016 provenance et permissions, 0017 mail.ask, 0018 afficher des mails, 0019 envoi de mails) |
 | [spikes/](spikes/) | Expériences jetables et leurs rapports |

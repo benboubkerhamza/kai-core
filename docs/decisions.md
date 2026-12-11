@@ -33,6 +33,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D27 | Organisation multi-domaines : arbre d'agents (secrétaire, maison, codeur) ? | 🚪↔️ | 🕒 Réflexion consignée ; on reste sur un routeur unique + domaines |
 | D16 | Capacités d'écriture : contrat en deux phases et confirmation tenue par le code | 🚪➡️ (contrat) | ✅ [ADR 0015](adr/0015-capacites-d-action.md) — préparer / exécuter par le cœur ; annuler plutôt que confirmer quand c'est sûr |
 | D17 | Provenance des décisions et permissions appliquées par le cœur | 🚪➡️ (sécurité de toutes les actions) | ✅ [ADR 0016](adr/0016-provenance-et-permissions.md) — provenance par l'appelant, politique dans le cœur, outils selon les droits |
+| D28 | Envoi de mails : dans quel ordre ? | 🚪↔️ (ordre), 🚪➡️ (envoi) | ✅ [ADR 0019](adr/0019-envoi-de-mails-brouillon-d-abord.md) — brouillon d'abord, puis envoi vers une liste autorisée |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -527,3 +528,19 @@ Non abordées : contenu non fiable (fichiers), taille, formats, stockage. À cad
 **Décision (Hamza, 2026-12-10).** Fusion ; 1 à 5 mails en entier, au-delà la liste. Révise l'ADR 0012 (qui avait gardé `show` sur choix d'Hamza), historique conservé.
 
 **Suite de l'évaluation de `mail.ask` (Hamza, 2026-12-10).** Zéro invention pour les trois modèles. Les « fuites » de A2 viennent de la ligne de source écrite par le code (l'objet du mail suspect contient l'injection), pas du modèle : **option B retenue**, l'objet des mails suspects reste affiché, avec l'avertissement. Le refus d'IBAN affiché comme « je ne trouve pas » (A5, Sonnet/Opus 1 fois sur 3) est jugé **cas extrême, non traité**. Limite connue du correcteur : il ne distingue pas le texte du modèle des métadonnées affichées par le code. Hamza clôt le chantier Mail pour avancer sur le reste du projet.
+
+---
+
+## D28 — Envoi de mails : dans quel ordre ? ✅ → [ADR 0019](adr/0019-envoi-de-mails-brouillon-d-abord.md)
+
+**Demande d'Hamza (2026-12-10).** Ajouter l'envoi de mails, puis l'agenda.
+
+**Challenge.** Un envoi ne se défait pas (contrairement à « tout peut être défait ») et réunit le *lethal trifecta*. Le socle des actions (ADR 0015, 0016) n'existe pas encore en code.
+
+| Option | Pour | Contre |
+|---|---|---|
+| A. Brouillon d'abord, Hamza envoie depuis Outlook | Erreur sans coût ; chaîne validée sans risque | Une étape de plus |
+| B. Envoi direct confirmé par un code | Plus rapide | Première écriture = la plus risquée |
+| C. Envoi direct vers une liste autorisée | Vrai envoi sans risque extérieur | Liste à tenir |
+
+**Décision (Hamza, 2026-12-11).** A (recommandation : A puis C). Ordre : socle des actions → `kai-write` → brouillon → envoi limité. Point découvert : Microsoft n'offre pas de droit « brouillon seulement » (`Mail.ReadWrite`), la limite tient par l'écrivain restreint et le cache séparé.
