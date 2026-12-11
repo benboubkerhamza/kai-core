@@ -11,6 +11,7 @@ réponses, et des traces rédigées par le code.
 
 import json
 import logging
+import secrets
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -18,11 +19,29 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
-from kai.core.contract import Capability, CapabilityResult, ErrorCode
+from kai.core.actions import (
+    JournalEntry,
+    PendingAction,
+    UndoJournal,
+    is_cancel,
+    is_confirm_attempt,
+    is_undo,
+)
+from kai.core.contract import (
+    ActionCapability,
+    ActionContext,
+    ActionOutcome,
+    Capability,
+    CapabilityResult,
+    ErrorCode,
+    Permission,
+    Proposal,
+)
 from kai.core.decision import Action, Decision, decision_schema
 from kai.core.objects import ObjectStore
+from kai.core.policy import ActionProfile, Provenance, Verdict, policy
 from kai.core.registry import CapabilityRegistry
 from kai.core.safety import describe_exception, sanitize_display
 from kai.llm.base import LLMClient, LLMError
@@ -40,7 +59,19 @@ ERROR_MESSAGES: dict[ErrorCode, str] = {
     "Elle est consignée dans les logs.",
     ErrorCode.NOT_FOUND: "Je ne trouve pas cet élément : l'identifiant est inconnu dans cette "
     "session. Demande d'abord un résumé pour obtenir des identifiants (m1, m2…).",
+    ErrorCode.NOT_ALLOWED: "Je n'ai pas le droit de faire cela.",
 }
+
+CANCELLED = "Action annulée : rien n'a été fait."
+WRONG_CODE = "Ce n'est pas le code attendu : action annulée, rien n'a été fait."
+NOTHING_TO_UNDO = "Il n'y a aucune action à annuler."
+UNDO_HINT = "(Écris « annule » pour revenir en arrière.)"
+IRREVERSIBLE_WARNING = "Attention : cette action ne pourra pas être annulée."
+
+
+def _random_code() -> str:
+    """Code à recopier pour les actions lourdes (anti-clic machinal, ADR 0015 iii)."""
+    return str(secrets.randbelow(90) + 10)
 
 
 DECIDE_INSTRUCTION = "Décide comment traiter le DERNIER message d'Hamza."
@@ -89,6 +120,8 @@ class TurnTrace:
     nature: str | None = None
     params: dict[str, Any] | None = None
     error: str | None = None
+    verdict: str | None = None  # politique du cœur (ADR 0016)
+    handled_by_code: str | None = None  # « oui », « annule »… lus sans le cerveau
     phrase: bool = False
     timings: dict[str, float] = field(default_factory=dict)
 
@@ -115,9 +148,16 @@ class Kai:
         max_history: int = 20,
         clock: Callable[[], datetime] = _local_now,
         objects: ObjectStore | None = None,
+        allowed: frozenset[Permission] = frozenset(Permission),
+        code_generator: Callable[[], str] = _random_code,
     ) -> None:
         self._llm = llm
         self._registry = registry
+        # Droits que le cerveau peut exercer (ADR 0016) ; tout autre est refusé.
+        self._allowed = allowed
+        self._code_generator = code_generator
+        self._pending: PendingAction | None = None  # une seule proposition en attente
+        self._journal = UndoJournal()
         # Table des objets de la session (ADR 0010), partagée avec les capacités.
         self._objects = objects if objects is not None else ObjectStore()
         self._max_history = max_history
@@ -150,6 +190,29 @@ class Kai:
         return raw
 
     def handle(self, message: str) -> Reply:
+        # ADR 0015 : les réponses à une action (« oui », « oui 47 », « annule ») sont lues
+        # par le CODE, avant le cerveau. Une proposition expire au message suivant.
+        if self._pending is not None:
+            pending, self._pending = self._pending, None
+            name = pending.capability.name
+            if pending.is_confirmed_by(message):
+                self.last_trace = TurnTrace(handled_by_code="confirmation", capability=name)
+                self._remember(Role.USER, message)
+                return self._execute(pending.capability, pending.proposal)
+            self._remember(Role.TRACE, f"action {name} annulée : Hamza ne l'a pas confirmée.")
+            if is_cancel(message) or is_confirm_attempt(message):
+                self.last_trace = TurnTrace(handled_by_code="annulation", capability=name)
+                self._remember(Role.USER, message)
+                return Reply(WRONG_CODE if is_confirm_attempt(message) else CANCELLED, name)
+            reply = self._handle_with_brain(message)
+            return Reply(f"{CANCELLED}\n\n{reply.text}", reply.capability, reply.error)
+        if is_undo(message):
+            self.last_trace = TurnTrace(handled_by_code="annuler la dernière action")
+            self._remember(Role.USER, message)
+            return self._undo()
+        return self._handle_with_brain(message)
+
+    def _handle_with_brain(self, message: str) -> Reply:
         # Étapes 1-3 : le cerveau décide.
         try:
             raw = self.decide(message)
@@ -181,10 +244,27 @@ class Kai:
             logger.info("paramètres rejetés pour %s : %s", capability.name, exc.errors())
             return self._fail(capability.name, ErrorCode.INVALID_PARAMS)
 
-        # Étapes 4-5 : le code exécute la capacité.
         self.last_trace.capability = capability.name
         self.last_trace.nature = capability.nature.value
         self.last_trace.params = params.model_dump(mode="json", by_alias=True, exclude_none=True)
+
+        # Une action est préparée, puis soumise à la politique (ADR 0015, 0016).
+        if isinstance(capability, ActionCapability):
+            return self._propose(capability, params, Provenance.CLEAN)
+        if not isinstance(capability, Capability):
+            return self._fail(capability.name, ErrorCode.INTERNAL_ERROR)
+        verdict = policy(
+            capability.permissions,
+            allowed=self._allowed,
+            provenance=Provenance.CLEAN,
+            action=None,
+        )
+        self.last_trace.verdict = verdict.value
+        if verdict is not Verdict.EXECUTE:
+            logger.warning("lecture %s refusée par la politique", capability.name)
+            return self._fail(capability.name, ErrorCode.NOT_ALLOWED)
+
+        # Étapes 4-5 : le code exécute la capacité.
         start = time.perf_counter()
         result = self._run(capability, params)
         self.last_trace.timings["capacité"] = time.perf_counter() - start
@@ -249,6 +329,112 @@ class Kai:
             time.perf_counter() - start,
         )
         return result
+
+    # --- Actions (ADR 0015, 0016) -------------------------------------------------------
+    def _context(self) -> ActionContext:
+        return ActionContext(objects=self._objects, now=self._clock())
+
+    def _propose(
+        self, capability: ActionCapability[Any], params: BaseModel, provenance: Provenance
+    ) -> Reply:
+        name = capability.name
+        start = time.perf_counter()
+        try:
+            proposed: Proposal | ErrorCode = capability.propose(params, self._context())
+        except Exception as exc:
+            logger.error("l'action %s a levé %s (propose)", name, describe_exception(exc))
+            proposed = ErrorCode.INTERNAL_ERROR
+        self.last_trace.timings["préparation"] = time.perf_counter() - start
+        if isinstance(proposed, ErrorCode):
+            self.last_trace.error = proposed.value
+            self._remember(Role.TRACE, f"action {name} : préparation échouée, code {proposed}")
+            return Reply(ERROR_MESSAGES[proposed], name, proposed)
+
+        verdict = policy(
+            capability.permissions,
+            allowed=self._allowed,
+            provenance=provenance,
+            action=ActionProfile(
+                irreversible=capability.irreversible,
+                visible_to_others=capability.visible_to_others,
+                count=proposed.count,
+                touches_suspicious=proposed.touches_suspicious,
+            ),
+        )
+        self.last_trace.verdict = verdict.value
+        logger.info("action %s : %s (%d objet(s))", name, verdict.value, proposed.count)
+        if verdict is Verdict.REFUSE:
+            return self._fail(name, ErrorCode.NOT_ALLOWED)
+        if verdict is Verdict.EXECUTE:
+            return self._execute(capability, proposed)
+
+        code = self._code_generator() if verdict is Verdict.CONFIRM_WITH_CODE else None
+        pending = PendingAction(capability, proposed, verdict, code)
+        self._pending = pending
+        # Trace pour le cerveau : identifiants et nombres seulement, jamais l'aperçu.
+        self._remember(
+            Role.TRACE,
+            f"action {name} préparée ({proposed.count} objet(s), cibles "
+            f"{json.dumps(list(proposed.targets))}) et EN ATTENTE de la confirmation d'Hamza : "
+            "rien n'est fait. L'aperçu lui a été affiché ; tu n'en connais pas le contenu.",
+        )
+        lines = [sanitize_display(proposed.preview), ""]
+        if capability.irreversible or capability.visible_to_others:
+            lines.append(IRREVERSIBLE_WARNING)
+        lines.append(
+            f"Pour confirmer, réponds exactement « {pending.expected()} ». "
+            "Tout autre message annule."
+        )
+        return Reply("\n".join(lines), name)
+
+    def _execute(self, capability: ActionCapability[Any], proposal: Proposal) -> Reply:
+        """Seul endroit où une action s'exécute : après la politique, et la confirmation
+        d'Hamza si elle l'exige."""
+        name = capability.name
+        start = time.perf_counter()
+        try:
+            outcome = capability.execute(proposal, self._context())
+        except Exception as exc:
+            logger.error("l'action %s a levé %s (execute)", name, describe_exception(exc))
+            outcome = ActionOutcome(CapabilityResult(display="", error=ErrorCode.INTERNAL_ERROR))
+        self.last_trace.timings["exécution"] = time.perf_counter() - start
+        result = outcome.result
+        undoable = result.ok and not capability.irreversible and outcome.undo_record is not None
+        if undoable:
+            self._journal.push(JournalEntry(capability, outcome.undo_record))
+        logger.info("action %s exécutée : %s", name, result.error or "succès")
+
+        status = "succès" if result.ok else f"échec, code {result.error}"
+        trace = f"action {name} exécutée ({status}), cibles {json.dumps(list(proposal.targets))}."
+        if result.facts is not None:
+            trace += f" Faits : {result.facts.model_dump_json()}"
+        if undoable:
+            trace += " Hamza peut la défaire en écrivant « annule »."
+        self._remember(Role.TRACE, trace)
+
+        if result.error is not None:
+            self.last_trace.error = result.error.value
+            return Reply(ERROR_MESSAGES[result.error], name, result.error)
+        display = sanitize_display(result.display)
+        return Reply(f"{display}\n\n{UNDO_HINT}" if undoable else display, name)
+
+    def _undo(self) -> Reply:
+        entry = self._journal.pop()
+        if entry is None:
+            self._remember(Role.TRACE, "aucune action à annuler.")
+            return Reply(NOTHING_TO_UNDO)
+        name = entry.capability.name
+        self.last_trace.capability = name
+        try:
+            result = entry.capability.undo(entry.record, self._context())
+        except Exception as exc:
+            logger.error("l'action %s a levé %s (undo)", name, describe_exception(exc))
+            result = CapabilityResult(display="", error=ErrorCode.INTERNAL_ERROR)
+        status = "succès" if result.ok else f"échec, code {result.error}"
+        self._remember(Role.TRACE, f"dernière action {name} annulée ({status}).")
+        if result.error is not None:
+            return Reply(ERROR_MESSAGES[result.error], name, result.error)
+        return Reply(sanitize_display(result.display), name)
 
     def _fail(self, capability: str | None, error: ErrorCode) -> Reply:
         self._remember(Role.TRACE, f"échec du traitement : code {error.value}")

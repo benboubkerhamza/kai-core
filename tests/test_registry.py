@@ -1,7 +1,17 @@
 import pytest
 from pydantic import BaseModel
 
-from kai.core.contract import Capability, CapabilityResult, Nature, Permission
+from kai.core.contract import (
+    ActionCapability,
+    ActionContext,
+    ActionOutcome,
+    Capability,
+    CapabilityResult,
+    ErrorCode,
+    Nature,
+    Permission,
+    Proposal,
+)
 from kai.core.decision import decision_schema
 from kai.core.registry import CapabilityRegistry, RegistryError
 
@@ -66,3 +76,46 @@ def test_decision_schema_without_capabilities_only_allows_answers() -> None:
     schema = decision_schema([])
     assert schema["properties"]["action"]["enum"] == ["answer"]
     assert "capability" not in schema["properties"]
+
+
+# --- Droits cohérents avec la forme (ADR 0016, Q4) ---------------------------------------
+class _Action(ActionCapability[NoInput]):
+    name = "test.act"
+    description = "Agit."
+    nature = Nature.FUNCTION
+    permissions = frozenset({Permission.MAIL_WRITE})
+    input_model = NoInput
+
+    def propose(self, params: NoInput, ctx: ActionContext) -> Proposal | ErrorCode:
+        return Proposal(preview="", count=1)
+
+    def execute(self, proposal: Proposal, ctx: ActionContext) -> ActionOutcome:
+        return ActionOutcome(CapabilityResult(display="ok"))
+
+
+def test_reversible_action_without_undo_is_rejected() -> None:
+    with pytest.raises(RegistryError, match="undo"):
+        CapabilityRegistry().register(_Action())
+
+
+def test_irreversible_action_without_undo_is_accepted() -> None:
+    class Irreversible(_Action):
+        irreversible = True
+
+    CapabilityRegistry().register(Irreversible())
+
+
+def test_action_without_write_right_is_rejected() -> None:
+    class ReadOnly(_Action):
+        irreversible = True
+        permissions = frozenset({Permission.MAIL_READ})
+
+    with pytest.raises(RegistryError, match="droit d'écriture"):
+        CapabilityRegistry().register(ReadOnly())
+
+
+def test_read_capability_with_write_right_is_rejected() -> None:
+    capability = make_capability("mail.peek")
+    type(capability).permissions = frozenset({Permission.MAIL_READ, Permission.MAIL_WRITE})
+    with pytest.raises(RegistryError, match="lecture ne peut pas"):
+        CapabilityRegistry().register(capability)

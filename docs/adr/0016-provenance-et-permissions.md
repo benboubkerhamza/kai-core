@@ -1,6 +1,6 @@
 # ADR 0016 — Provenance par l'appelant, politique dans le cœur, outils selon les droits
 
-- **Statut :** Accepté ; implémenté avec l'ADR 0015 (capacité d'action factice dans les tests) ; séparation Microsoft (Q3) à la première écriture réelle
+- **Statut :** Accepté ; Q1, Q2 et Q4 **implémentés le 2026-12-11** (provenance `propre` seulement, politique appliquée aux lectures et aux actions, registre qui refuse les droits incohérents) ; Q3 (`kai-write`) à la première écriture réelle
 - **Date :** 2026-12-10
 - **Décideur :** Hamza
 - **Type de porte :** 🚪➡️ (sécurité de toutes les actions à venir)

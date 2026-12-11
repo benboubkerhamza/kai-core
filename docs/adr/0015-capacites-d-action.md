@@ -1,6 +1,6 @@
 # ADR 0015 — Capacités d'action : préparer, puis exécuter par le cœur ; annuler plutôt que confirmer quand c'est sûr
 
-- **Statut :** Accepté (principes) ; implémentation avec D17 (politique et permissions appliquées par le cœur)
+- **Statut :** Accepté ; **socle implémenté le 2026-12-11** (`core/actions.py`, `core/policy.py`, action factice dans `tests/test_actions.py`), aucune écriture réelle
 - **Date :** 2026-12-10
 - **Décideur :** Hamza
 - **Type de porte :** 🚪➡️ (contrat des capacités d'écriture : à fixer avant la première)
@@ -54,3 +54,10 @@ Position d'Hamza : la plupart des actions sont réversibles ; les confirmer tout
 - Une action réversible a des effets différés chez d'autres (ex. une règle Outlook qui transfère) → la classer irréversible.
 - Les annulations deviennent fréquentes → le seuil du niveau 1 est trop haut.
 - Le journal doit survivre à un redémarrage (actions longues, mode proactif).
+
+## Notes d'implémentation (2026-12-11)
+- Une tentative de confirmation ratée (« oui » quand un code est attendu, « oui 12 » au lieu de « oui 47 ») annule **par le code**, sans appel au cerveau : sinon ce « oui » partait au cerveau, qui devait deviner.
+- « non », « annule », « laisse tomber », « stop » annulent une proposition sans appel au cerveau ; tout autre message l'annule puis est traité normalement.
+- Le code de confirmation est un nombre aléatoire de 10 à 99 (`secrets`).
+- **Dette :** seules les actions reçoivent `ctx` ; les capacités de lecture gardent la table d'objets au constructeur (migration de `run` à faire quand une 4ᵉ capacité arrivera).
+- Rien n'empêche techniquement une capacité d'appeler `execute` d'une autre : la séparation tient par le type et la revue de code (aucun chemin du cœur ne le fait hors de `Kai._execute`).

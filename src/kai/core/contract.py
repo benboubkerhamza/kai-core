@@ -6,12 +6,16 @@ Règle de typage : enums pour ce qui est stable ou sensible, `str` validé pour 
 
 import types
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from datetime import date, datetime
 from enum import Enum, StrEnum
-from typing import Any, ClassVar, Literal, Union, get_args, get_origin
+from typing import TYPE_CHECKING, Any, ClassVar, Literal, Union, get_args, get_origin
 
 from pydantic import BaseModel, ConfigDict, GetCoreSchemaHandler
 from pydantic_core import core_schema
+
+if TYPE_CHECKING:
+    from kai.core.objects import ObjectStore
 
 
 class Nature(StrEnum):
@@ -25,6 +29,13 @@ class Permission(StrEnum):
     """Vocabulaire contrôlé des droits. En ajouter un = revue de sécurité."""
 
     MAIL_READ = "mail:read"
+    # Écriture dans la boîte (ADR 0015, 0016, 0019). Aucune capacité réelle ne la porte
+    # encore : elle exigera l'application Microsoft séparée « kai-write ».
+    MAIL_WRITE = "mail:write"
+
+
+# Droits qui modifient quelque chose : réservés aux `ActionCapability` (ADR 0016, Q4).
+WRITE_PERMISSIONS: frozenset[Permission] = frozenset({Permission.MAIL_WRITE})
 
 
 class ErrorCode(StrEnum):
@@ -37,6 +48,7 @@ class ErrorCode(StrEnum):
     LLM_UNAVAILABLE = "llm_unavailable"
     INTERNAL_ERROR = "internal_error"
     NOT_FOUND = "not_found"  # identifiant inconnu ou expiré (ADR 0010)
+    NOT_ALLOWED = "not_allowed"  # refusé par la politique du cœur (ADR 0016)
 
 
 # --- Faits sûrs (règle 2 de CLAUDE.md, ADR 0005) -------------------------------------
@@ -129,19 +141,16 @@ class CapabilityResult(BaseModel):
         return self.error is None
 
 
-class Capability[InT: BaseModel](ABC):
-    """Une capacité de Kai.
+class BaseCapability[InT: BaseModel](ABC):
+    """Tronc commun des capacités : ce que le registre et le cerveau en connaissent.
 
     Attributs de classe à définir par chaque capacité :
     - `name`        : identifiant `domaine.action` (ex. "mail.summarize"), unique.
     - `description` : lue par le cerveau pour choisir la capacité — c'est du prompt.
     - `nature`      : fonction ou sous-agent.
-    - `permissions` : droits déclarés, ensemble figé.
+    - `permissions` : droits déclarés, ensemble figé. Lus par la politique du cœur.
     - `input_model` : modèle Pydantic des paramètres. Sert à valider ce que produit le LLM
                       et à générer le schéma JSON qu'on lui présente.
-
-    `run` ne doit JAMAIS lever d'exception : en cas d'échec, renvoyer un `CapabilityResult`
-    avec un `ErrorCode`.
     """
 
     name: ClassVar[str]
@@ -150,5 +159,80 @@ class Capability[InT: BaseModel](ABC):
     permissions: ClassVar[frozenset[Permission]]
     input_model: type[InT]
 
+
+class Capability[InT: BaseModel](BaseCapability[InT]):
+    """Une capacité de LECTURE : `run` agit tout de suite, sans rien modifier.
+
+    `run` ne doit JAMAIS lever d'exception : en cas d'échec, renvoyer un `CapabilityResult`
+    avec un `ErrorCode`.
+    """
+
     @abstractmethod
     def run(self, params: InT) -> CapabilityResult: ...
+
+
+# --- Actions (ADR 0015) ------------------------------------------------------------------
+@dataclass(frozen=True)
+class ActionContext:
+    """Ce que le cœur prête à une action pour un appel : la table d'objets (pour résoudre
+    les identifiants) et l'heure. Passé à chaque appel plutôt qu'au constructeur."""
+
+    objects: ObjectStore
+    now: datetime
+
+
+class Proposal(BaseModel):
+    """Une action préparée, SANS aucun effet.
+
+    - `preview` : aperçu rendu par le CODE de la capacité, montré à Hamza seulement (jamais
+      au cerveau) ; ce qui est confirmé est exactement ce qui s'exécute.
+    - `targets` : identifiants de session touchés, résolus par le code.
+    - `count`   : nombre d'objets touchés (la politique s'en sert).
+    - `touches_suspicious` : vrai si une cible est un mail marqué suspect.
+    - `payload` : données opaques pour `execute` (objets résolus, contenu à écrire).
+    """
+
+    model_config = ConfigDict(frozen=True, arbitrary_types_allowed=True)
+
+    preview: str
+    targets: tuple[Ref, ...] = ()
+    count: int
+    touches_suspicious: bool = False
+    payload: Any = None
+
+
+@dataclass(frozen=True)
+class ActionOutcome:
+    """Résultat d'une exécution : ce qui s'affiche, et de quoi la défaire (None si rien)."""
+
+    result: CapabilityResult
+    undo_record: Any = None
+
+
+class ActionCapability[InT: BaseModel](BaseCapability[InT]):
+    """Une capacité qui MODIFIE quelque chose (ADR 0015, contrat B).
+
+    - `propose` prépare l'action sans effet ; il renvoie une `Proposal` ou un `ErrorCode`.
+    - `execute` agit. Il n'est appelé QUE par le cœur, après la politique (et la
+      confirmation d'Hamza si elle l'exige) ; jamais par une autre capacité ni par un LLM.
+    - `undo` défait une exécution grâce à son enregistrement ; une capacité qui ne sait pas
+      se défaire déclare `irreversible = True` (le registre vérifie l'un ou l'autre).
+    - `visible_to_others` : l'action a un effet chez quelqu'un d'autre (envoi, réponse).
+
+    Ces deux déclarations sont des attributs de CLASSE, lus par la politique du cœur : la
+    capacité décrit ce qu'elle fait, le cœur décide du niveau de confirmation.
+    Aucune de ces méthodes ne doit lever d'exception.
+    """
+
+    irreversible: ClassVar[bool] = False
+    visible_to_others: ClassVar[bool] = False
+
+    @abstractmethod
+    def propose(self, params: InT, ctx: ActionContext) -> Proposal | ErrorCode: ...
+
+    @abstractmethod
+    def execute(self, proposal: Proposal, ctx: ActionContext) -> ActionOutcome: ...
+
+    def undo(self, record: Any, ctx: ActionContext) -> CapabilityResult:
+        """À redéfinir par toute action réversible."""
+        raise NotImplementedError

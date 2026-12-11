@@ -88,6 +88,15 @@ def render_trace(trace: TurnTrace) -> str:
     Sûr par construction : le cerveau ne reçoit jamais le contenu des mails (règle 2), donc
     ce qu'il a vu peut être montré tel quel.
     """
+    if trace.handled_by_code:
+        lines = [
+            "┄┄┄ debug ┄┄┄",
+            f"LU PAR LE CODE, SANS LE CERVEAU : {trace.handled_by_code}"
+            + (f" ({trace.capability})" if trace.capability else ""),
+            "APPELS AU LLM : 0",
+            "┄┄┄┄┄┄┄┄┄┄┄┄┄",
+        ]
+        return DIM + "\n".join(lines) + RESET
     decision = json.dumps(trace.decision, ensure_ascii=False) if trace.decision else "(aucune)"
     lines = [
         "┄┄┄ debug ┄┄┄",
@@ -110,6 +119,8 @@ def render_trace(trace: TurnTrace) -> str:
             f"LE CODE : {trace.capability} ({trace.nature}), paramètres validés {params}{error}",
             f"APPELS AU LLM : {calls} ({detail})",
         ]
+        if trace.verdict:
+            lines.append(f"POLITIQUE DU CŒUR : {trace.verdict}")
     timings = " · ".join(f"{name} {seconds:.1f} s" for name, seconds in trace.timings.items())
     lines += [f"DURÉES : {timings}", "┄┄┄┄┄┄┄┄┄┄┄┄┄"]
     return DIM + "\n".join(lines) + RESET
