@@ -15,6 +15,7 @@ par le code. Les actions de tous passent par la même politique, ici.
 
 import json
 import logging
+import re
 import secrets
 import time
 from collections.abc import Callable, Sequence
@@ -195,6 +196,7 @@ class Kai:
         self._mode: str | None = None  # agent qui écoute Hamza ; None = le cerveau
         self._session_events: list[str] = []  # journal du code pendant le mode
         self._session_messages = 0
+        self._executed = False  # la dernière action proposée a-t-elle été exécutée ?
 
     @property
     def history(self) -> tuple[Turn, ...]:
@@ -509,6 +511,7 @@ class Kai:
         if result.error is not None:
             self.last_trace.error = result.error.value
             return Reply(ERROR_MESSAGES[result.error], name, result.error)
+        self._executed = True
         display = sanitize_display(result.display)
         return Reply(f"{display}\n\n{UNDO_HINT}" if undoable else display, name)
 
@@ -597,14 +600,18 @@ class Kai:
         self._session_messages += 1
         self.last_trace.agent = agent.name
         outputs: list[str] = []
+        unseen: list[str] = []  # lus par l'agent sans qu'Hamza les voie, pendant ce tour
         capability_name: str | None = None
+        schema = agent_decision_schema(
+            agent.registry.names(), can_flag=agent.mark_suspicious is not None
+        )
         for _ in range(MAX_AGENT_STEPS):
             start = time.perf_counter()
             try:
                 raw = agent.llm.complete_json(
                     system=agent_system_prompt(agent, self._clock().isoformat(timespec="minutes")),
                     prompt=f"{memory.transcript()}\n\n{AGENT_INSTRUCTION}",
-                    schema=agent_decision_schema(agent.registry.names()),
+                    schema=schema,
                 )
             except LLMError as exc:
                 logger.warning("agent %s indisponible : %s", agent.name, exc)
@@ -622,9 +629,7 @@ class Kai:
                 continue
 
             if decision.action is AgentAction.REPLY:
-                text = (decision.reply or "").strip()
-                memory.add(AgentRole.AGENT, text)
-                outputs.append(sanitize_display(agent.render_reply(text)))
+                outputs += self._agent_reply(agent, decision, unseen)
                 break
             if decision.action is AgentAction.HAND_BACK:
                 logger.info("l'agent %s rend la main", agent.name)
@@ -635,32 +640,60 @@ class Kai:
                 return Reply("\n\n".join(outputs), reply.capability, reply.error)
 
             capability_name = decision.capability
-            reply_text = self._agent_call(agent, decision)
-            if reply_text:
-                outputs.append(reply_text)
+            shown, succeeded, read = self._agent_call(agent, decision)
+            unseen += read
+            if shown:
+                outputs.append(shown)
             if self._pending is not None:
                 break  # une confirmation attend Hamza : le tour s'arrête là
+            if decision.final:
+                # Phrase de fin annoncée avec l'action : affichée seulement si elle a réussi.
+                if succeeded and decision.reply and decision.reply.strip():
+                    outputs += self._agent_reply(agent, decision, [])
+                break
         else:
             outputs.append(STEP_LIMIT)
-        return Reply("\n\n".join(outputs), capability_name, agent=agent.name)
+        return Reply("\n\n".join(o for o in outputs if o), capability_name, agent=agent.name)
 
-    def _agent_call(self, agent: AgentSpec, decision: AgentDecision) -> str:
-        """Une capacité demandée par un agent. Renvoie ce qui s'affiche à Hamza."""
+    def _agent_reply(
+        self, agent: AgentSpec, decision: AgentDecision, unseen: list[str]
+    ) -> list[str]:
+        """La réponse d'un agent, passée par le code : masquages, objets marqués suspects,
+        objets lus en coulisse mais non cités (« aucun mail oublié »)."""
+        text = (decision.reply or "").strip()
+        self._memories[agent.name].add(AgentRole.AGENT, text)
+        lines = [sanitize_display(agent.render_reply(text))]
+        if decision.suspicious and agent.mark_suspicious is not None:
+            known = [r for r in decision.suspicious if self._objects.get(r) is not None]
+            warning = agent.mark_suspicious(self._objects, known) if known else None
+            if warning:
+                lines.append(warning)
+                self._log(agent.name, f"objets marqués suspects : {json.dumps(known)}.")
+        missing = [r for r in dict.fromkeys(unseen) if not re.search(rf"\b{r}\b", text)]
+        if missing:
+            lines.append(f"(Lus mais non cités : {', '.join(missing)}.)")
+        return lines
+
+    def _agent_call(self, agent: AgentSpec, decision: AgentDecision) -> tuple[str, bool, list[str]]:
+        """Une capacité demandée par un agent. Renvoie ce qui s'affiche à Hamza, si elle a
+        réussi (pour une action : exécutée), et les objets lus sans qu'Hamza les voie."""
         memory = self._memories[agent.name]
         capability = agent.registry.get(decision.capability or "")
         if capability is None:
             memory.add(AgentRole.SYSTEM, f"capacité inconnue : {decision.capability!r}.")
-            return ""
+            return "", False, []
         try:
             params = capability.input_model.model_validate(decision.params)
         except ValidationError as exc:
             errors = "; ".join(f"{'.'.join(map(str, e['loc']))} : {e['msg']}" for e in exc.errors())
             memory.add(AgentRole.SYSTEM, f"paramètres refusés pour {capability.name} : {errors}")
-            return ""
+            return "", False, []
         if isinstance(capability, ActionCapability):
-            return self._propose(capability, params, agent.name).text
+            self._executed = False
+            text = self._propose(capability, params, agent.name).text
+            return text, self._executed, []
         if not isinstance(capability, Capability):
-            return ERROR_MESSAGES[ErrorCode.INTERNAL_ERROR]
+            return ERROR_MESSAGES[ErrorCode.INTERNAL_ERROR], False, []
         verdict = policy(
             capability.permissions,
             allowed=self._allowed_for(agent.name),
@@ -669,7 +702,7 @@ class Kai:
         )
         if verdict is not Verdict.EXECUTE:
             self._log(agent.name, f"capacité {capability.name} refusée par la politique du cœur.")
-            return ERROR_MESSAGES[ErrorCode.NOT_ALLOWED]
+            return ERROR_MESSAGES[ErrorCode.NOT_ALLOWED], False, []
         result = self._run(capability, params)
         observation = result.agent_view if result.agent_view is not None else result.display
         self._log(
@@ -678,8 +711,8 @@ class Kai:
             observation=observation if result.ok else None,
         )
         if result.error is not None:
-            return ERROR_MESSAGES[result.error]
-        return sanitize_display(result.display)
+            return ERROR_MESSAGES[result.error], False, []
+        return sanitize_display(result.display), True, list(result.unseen_refs)
 
     def _fail(self, capability: str | None, error: ErrorCode) -> Reply:
         self._remember(Role.TRACE, f"échec du traitement : code {error.value}")

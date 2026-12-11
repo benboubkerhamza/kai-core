@@ -1,9 +1,13 @@
-"""Capacité `mail.find` : l'agent mail LIT des mails sans les afficher (ADR 0021).
+"""Capacité `mail.read` : l'agent mail lit des mails, et Hamza les voit s'il le faut (ADR 0021).
 
-Une FONCTION, outil de l'agent mail seulement. Pour répondre à une question sur un contenu
-ou préparer une réponse, l'agent doit lire le mail ; Hamza n'a pas besoin de le voir. Le
-code affiche une ligne de transparence (« l'agent a lu m1, m4 ») ; le contenu va dans
-`agent_view`, que seul l'agent lit (jamais le cerveau).
+Une FONCTION, outil de l'agent mail seulement. Fusion de `find` et `show` (révision de
+l'ADR 0021) : la même recherche ; une seule question pour l'agent, « Hamza doit-il les
+voir ? » (`show`).
+- L'agent lit au plus 10 mails, les plus récents (`agent_view`, jamais vu du cerveau).
+- `show=true` : le CODE affiche les mails tels quels (1 à 5 en entier, au-delà la liste :
+  règle de l'ADR 0018), sans que l'agent les recopie.
+- `show=false` : une ligne de transparence (« l'agent a lu m1, m4 ») ; les mails lus sont
+  signalés au cœur (`unseen_refs`), qui vérifie que la réponse de l'agent les cite.
 
 Le contenu a déjà traversé la préparation (texte caché retiré, codes de vérification
 masqués) ; l'agent le reçoit délimité comme donnée.
@@ -24,6 +28,7 @@ from kai.capabilities.mail.models import (
     MailSourceError,
 )
 from kai.capabilities.mail.query import MailSelection, describe
+from kai.capabilities.mail.show import FULL_LIMIT, LIST_LIMIT, render_full, render_list
 from kai.core.contract import (
     Capability,
     CapabilityResult,
@@ -38,7 +43,7 @@ from kai.core.safety import describe_exception
 
 logger = logging.getLogger(__name__)
 
-MAX_FIND = 10  # mails lus par appel (contexte de l'agent, tokens)
+MAX_READ = 10  # mails lus par l'agent par appel (contexte, tokens ; choix d'Hamza)
 MAX_WITH_THREAD = 20  # avec les fils de conversation
 
 
@@ -46,9 +51,15 @@ class MailReader(MailSource, DraftContextSource, Protocol):
     """Une source qui sait chercher, lire un fil et lister les personnes à qui Hamza a écrit."""
 
 
-class MailFindInput(MailSelection):
-    NON_QUERY_FIELDS: ClassVar[frozenset[str]] = frozenset({"refs", "with_thread"})
+class MailReadInput(MailSelection):
+    NON_QUERY_FIELDS: ClassVar[frozenset[str]] = frozenset({"refs", "show", "with_thread"})
 
+    show: bool = Field(
+        default=False,
+        description="True si Hamza veut VOIR les mails (« montre », « affiche », « liste ») : "
+        "le code les affiche lui-même. False pour les lire toi-même (question, résumé, "
+        "préparer une réponse).",
+    )
     with_thread: bool = Field(
         default=False,
         description="True pour lire aussi toute la conversation (y compris les mails envoyés "
@@ -56,29 +67,32 @@ class MailFindInput(MailSelection):
     )
 
 
-class MailFindFacts(SafeFacts):
+class MailReadFacts(SafeFacts):
+    """Pour le journal du cerveau : combien, lesquels (dans l'ordre affiché), affichés ou non."""
+
     matches: int
     refs: list[Ref]
-    truncated: bool
+    shown: bool
+    truncated: bool  # plus de mails que l'agent n'en a lu
 
 
-class MailFind(Capability[MailFindInput]):
-    name = "mail.find"
+class MailRead(Capability[MailReadInput]):
+    name = "mail.read"
     description = (
-        "Pour LIRE toi-même des mails, sans les afficher à Hamza : répondre à une question sur "
-        "leur contenu, retrouver le mail auquel répondre. Par identifiants (refs) ou par une "
-        "requête (période, expéditeur `from`, objet, texte, non lus, nombre) ; au plus 10, les "
-        "plus récents. with_thread=true ajoute la conversation complète."
+        "Lire des mails (toi), et les afficher à Hamza s'il veut les voir (show=true). Par "
+        "identifiants (refs) ou par une requête (période, expéditeur `from`, objet, texte, non "
+        "lus, nombre). Tu lis au plus 10 mails, les plus récents. with_thread=true ajoute la "
+        "conversation complète (utile avant de répondre)."
     )
     nature = Nature.FUNCTION
     permissions = frozenset({Permission.MAIL_READ})
-    input_model = MailFindInput
+    input_model = MailReadInput
 
     def __init__(self, source: MailReader, objects: ObjectStore) -> None:
         self._source = source
         self._objects = objects
 
-    def run(self, params: MailFindInput) -> CapabilityResult:
+    def run(self, params: MailReadInput) -> CapabilityResult:
         try:
             return self._run(params)
         except MailAuthError:
@@ -89,7 +103,7 @@ class MailFind(Capability[MailFindInput]):
             logger.error("erreur imprévue dans %s : %s", self.name, describe_exception(exc))
             return CapabilityResult(display="", error=ErrorCode.INTERNAL_ERROR)
 
-    def _run(self, params: MailFindInput) -> CapabilityResult:
+    def _run(self, params: MailReadInput) -> CapabilityResult:
         if params.refs:
             found = mails_from_session(self._objects, params.refs)
             if found is None:
@@ -97,25 +111,44 @@ class MailFind(Capability[MailFindInput]):
             label = "Mails " + ", ".join(params.refs)
         else:
             query = params.as_query()
+            if query.limit is None:
+                query = query.model_copy(update={"limit": LIST_LIMIT})
             found = self._source.find(query)
-            label = describe(query)
+            label = describe(params.as_query())
 
-        mails, skipped = keep_most_recent(found, MAX_FIND)
+        # Numéros dans l'ordre d'AFFICHAGE (« le deuxième »), puis ce que lit l'agent.
+        refs = register_listed(self._objects, found)
+        read, skipped = keep_most_recent(found, MAX_READ)
         if params.with_thread:
-            mails = with_threads(self._source, mails)
-        refs = register_listed(self._objects, mails)
-        ordered = sorted(mails, key=lambda m: m.received_at)
-        shown = [refs[m.id] for m in ordered]
-        display = (
-            f"(L'agent mail a lu {len(mails)} mail(s) : {', '.join(shown)}.)"
-            if mails
-            else "(L'agent mail n'a trouvé aucun mail.)"
+            read = with_threads(self._source, read)
+            refs |= register_listed(self._objects, [m for m in read if m.id not in refs])
+        ordered = sorted(read, key=lambda m: m.received_at)
+        read_refs = [refs[m.id] for m in ordered]
+
+        if params.show and found:
+            full = len(found) <= FULL_LIMIT
+            display = (
+                render_full(label, found, refs)
+                if full
+                else render_list(label, found, refs, truncated=len(found) >= LIST_LIMIT)
+            )
+        elif read:
+            display = f"(L'agent mail a lu {len(read)} mail(s) : {', '.join(read_refs)}.)"
+        else:
+            display = f"{label} : aucun mail."
+        facts = MailReadFacts(
+            matches=len(found),
+            refs=[Ref(refs[m.id]) for m in found] if params.show else [Ref(r) for r in read_refs],
+            shown=params.show,
+            truncated=skipped > 0,
         )
-        view = render_for_agent(self._objects, label, ordered, refs, skipped)
-        facts = MailFindFacts(
-            matches=len(found), refs=[Ref(r) for r in shown], truncated=skipped > 0
+        return CapabilityResult(
+            display=display,
+            facts=facts,
+            agent_view=render_for_agent(self._objects, label, ordered, refs, skipped),
+            # Ce qu'Hamza n'a pas vu en entier : la réponse de l'agent doit le citer.
+            unseen_refs=() if params.show else tuple(read_refs),
         )
-        return CapabilityResult(display=display, facts=facts, agent_view=view)
 
 
 def with_threads(source: MailReader, mails: list[Email]) -> list[Email]:
@@ -139,7 +172,10 @@ def render_for_agent(
         return f"{label} : aucun mail."
     blocks = [f"{label} : {len(mails)} mail(s), du plus ancien au plus récent."]
     if skipped:
-        blocks.append(f"({skipped} plus ancien(s) non lu(s) : précise la requête au besoin.)")
+        blocks.append(
+            f"({skipped} plus ancien(s) non lu(s) par toi : dis-le à Hamza et propose de "
+            "préciser la demande.)"
+        )
     for mail in mails:
         ref = refs[mail.id]
         obj = objects.get(ref)

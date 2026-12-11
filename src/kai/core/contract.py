@@ -139,6 +139,9 @@ class CapabilityResult(BaseModel):
     # Ce que lit un AGENT de domaine (ADR 0021) quand ce n'est pas `display` (ex. des mails
     # chargés sans être affichés). Jamais transmis au cerveau, comme `display`.
     agent_view: str | None = None
+    # Objets de session que l'agent a lus SANS qu'Hamza les voie : le cœur vérifie que la
+    # réponse de l'agent les cite (ADR 0021, révision : « aucun mail oublié »).
+    unseen_refs: tuple[str, ...] = ()
 
     @property
     def ok(self) -> bool:
