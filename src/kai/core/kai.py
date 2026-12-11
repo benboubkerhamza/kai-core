@@ -83,6 +83,7 @@ WRONG_CODE = "Ce n'est pas le code attendu : action annulée, rien n'a été fai
 NOTHING_TO_UNDO = "Il n'y a aucune action à annuler."
 UNDO_HINT = "(Écris « annule » pour revenir en arrière.)"
 IRREVERSIBLE_WARNING = "Attention : cette action ne pourra pas être annulée."
+USER_CONTEXT = 10  # messages d'Hamza prêtés à une action (vérification des liens)
 STEP_LIMIT = "(Je me suis arrêté là : trop d'étapes pour un seul message. Précise ta demande.)"
 NO_SUCH_HANDLER = "Je ne sais pas traiter cette demande."
 BACK_TO_KAI = "Retour à Kai."
@@ -399,8 +400,14 @@ class Kai:
         return result
 
     # --- Actions (ADR 0015, 0016) -------------------------------------------------------
-    def _context(self) -> ActionContext:
-        return ActionContext(objects=self._objects, now=self._clock())
+    def _context(self, owner: str | None = None) -> ActionContext:
+        if owner is None:
+            said = [t.text for t in self._history if t.role is Role.USER]
+        else:
+            said = [t.text for t in self._memories[owner].turns if t.role is AgentRole.USER]
+        return ActionContext(
+            objects=self._objects, now=self._clock(), user_messages=tuple(said[-USER_CONTEXT:])
+        )
 
     def _propose(
         self, capability: ActionCapability[Any], params: BaseModel, owner: str | None
@@ -409,7 +416,7 @@ class Kai:
         name = capability.name
         start = time.perf_counter()
         try:
-            proposed = capability.propose(params, self._context())
+            proposed = capability.propose(params, self._context(owner))
         except Exception as exc:
             logger.error("l'action %s a levé %s (propose)", name, describe_exception(exc))
             proposed = CapabilityResult(display="", error=ErrorCode.INTERNAL_ERROR)
@@ -480,7 +487,7 @@ class Kai:
         name = capability.name
         start = time.perf_counter()
         try:
-            outcome = capability.execute(proposal, self._context())
+            outcome = capability.execute(proposal, self._context(owner))
         except Exception as exc:
             logger.error("l'action %s a levé %s (execute)", name, describe_exception(exc))
             outcome = ActionOutcome(CapabilityResult(display="", error=ErrorCode.INTERNAL_ERROR))
@@ -513,7 +520,7 @@ class Kai:
         name = entry.capability.name
         self.last_trace.capability = name
         try:
-            result = entry.capability.undo(entry.record, self._context())
+            result = entry.capability.undo(entry.record, self._context(entry.owner))
         except Exception as exc:
             logger.error("l'action %s a levé %s (undo)", name, describe_exception(exc))
             result = CapabilityResult(display="", error=ErrorCode.INTERNAL_ERROR)

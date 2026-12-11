@@ -45,8 +45,8 @@ class MailShow(Capability[MailShowInput]):
         "« liste », « est-ce que j'ai des mails de… ? », « combien… ? ». Désignés par "
         "identifiants (refs : m1, m2…) ou par une requête sur toute la boîte (période, "
         "expéditeur, objet, texte, non lus, nombre). Le code choisit la forme : 1 à 5 mails en "
-        "entier, au-delà la liste. Pour un résumé : mail.summarize ; pour une réponse précise "
-        "sur le contenu : mail.ask."
+        "entier, au-delà la liste. Pour un résumé : mail.summarize ; pour lire un mail sans "
+        "l'afficher : mail.find."
     )
     nature = Nature.FUNCTION
     permissions = frozenset({Permission.MAIL_READ})

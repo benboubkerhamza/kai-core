@@ -13,17 +13,19 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
-from pydantic import ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
-from kai.capabilities.mail.graph import GraphMessage
-from kai.capabilities.mail.models import Email, MailAuthError, MailSourceError
+from kai.capabilities.mail.graph import GraphMessage, GraphRecipient
+from kai.capabilities.mail.models import Contact, Email, MailAuthError, MailSourceError
 from kai.capabilities.mail.preprocess import email_from_graph
 from kai.capabilities.mail.query import MailQuery, has_text_filter, matches
 
 logger = logging.getLogger(__name__)
 
 GRAPH = "https://graph.microsoft.com/v1.0"
-SELECT = "id,subject,from,receivedDateTime,body,isRead"
+SELECT = "id,subject,from,receivedDateTime,body,isRead,conversationId"
+THREAD_MAX = 20  # mails d'un fil lus au plus (ADR 0021)
+SENT_MAX = 100  # mails envoyés parcourus pour les contacts (D30)
 PAGE_SIZE = 50
 # Garde-fou : au-delà, on arrête de paginer. La capacité ne résume de toute façon que les
 # 50 plus récents (ADR 0008) ; le décompte des mails écartés est alors un minimum.
@@ -125,6 +127,51 @@ class GraphMailSource:
             url = next_link if isinstance(next_link, str) else None
         return found[:wanted]
 
+    # --- Contexte des brouillons et de l'agent mail (ADR 0020, 0021) ------------------------
+    def thread(self, mail: Email) -> list[Email]:
+        """Le fil du mail : tous les dossiers (y compris les mails envoyés). L'identifiant de
+        conversation vient de Graph, jamais d'un LLM ; il est tout de même échappé."""
+        if not mail.conversation_id:
+            return [mail]
+        conversation = mail.conversation_id.replace("'", "''")
+        params = urllib.parse.urlencode(
+            {
+                "$filter": f"conversationId eq '{conversation}'",
+                "$select": SELECT,
+                "$top": str(THREAD_MAX),
+            }
+        )
+        data = self._fetch(f"{GRAPH}/me/messages?{params}", self._token())
+        return [self._to_email(raw) for raw in data.get("value", [])]
+
+    def sent_contacts(self) -> list[Contact]:
+        """Les personnes à qui Hamza a écrit (D30) : destinataires de ses mails envoyés."""
+        params = urllib.parse.urlencode(
+            {
+                "$select": "toRecipients,sentDateTime",
+                "$orderby": "sentDateTime desc",
+                "$top": str(SENT_MAX),
+            }
+        )
+        data = self._fetch(f"{GRAPH}/me/mailFolders/sentitems/messages?{params}", self._token())
+        contacts: list[Contact] = []
+        for raw in data.get("value", []):
+            try:
+                sent = _SentMessage.model_validate(raw)
+            except ValidationError as exc:
+                raise MailSourceError("mail envoyé au format inattendu") from exc
+            for recipient in sent.toRecipients:
+                address = recipient.emailAddress
+                if address.address:
+                    contacts.append(
+                        Contact(
+                            name=address.name or address.address,
+                            address=address.address,
+                            last_sent=sent.sentDateTime,
+                        )
+                    )
+        return contacts
+
     @staticmethod
     def _to_email(raw: Any) -> Email:
         try:
@@ -135,3 +182,8 @@ class GraphMailSource:
             fields = [error["loc"] for error in exc.errors()]
             logger.warning("message Graph au format inattendu, champs : %s", fields)
             raise MailSourceError("message Graph au format inattendu") from exc
+
+
+class _SentMessage(BaseModel):
+    toRecipients: list[GraphRecipient] = Field(default_factory=list)
+    sentDateTime: datetime

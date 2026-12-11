@@ -183,6 +183,9 @@ class ActionContext:
 
     objects: ObjectStore
     now: datetime
+    # Derniers messages d'Hamza (fiables : c'est lui) à qui agit : une capacité peut s'en
+    # servir pour vérifier qu'un lien ou une adresse vient bien de lui (ADR 0020, 0021).
+    user_messages: tuple[str, ...] = ()
 
 
 class Proposal(BaseModel):

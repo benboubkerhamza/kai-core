@@ -246,3 +246,50 @@ def test_read_state_comes_from_graph() -> None:
     fake = FakeGraph({first: {"value": [{**message("m1"), "isRead": False}]}})
     [mail] = source(fake).find(Q)
     assert mail.is_read is False
+
+
+# --- Fil et contacts (ADR 0020, 0021) : lecture seule, Mail.Read suffit -----------------
+class AnyUrlGraph:
+    """Renvoie la même réponse quelle que soit l'URL ; garde les URL appelées."""
+
+    def __init__(self, data: dict[str, Any]) -> None:
+        self.data = data
+        self.urls: list[str] = []
+
+    def __call__(self, url: str, token: str) -> dict[str, Any]:
+        self.urls.append(url)
+        return self.data
+
+
+def test_thread_filters_on_the_conversation_and_escapes_quotes() -> None:
+    fake = AnyUrlGraph({"value": [message("a"), message("b")]})
+    source = GraphMailSource(lambda: "jeton", fetch=fake)
+    mail = source._to_email({**message("a"), "conversationId": "conv'1"})
+    assert [m.id for m in source.thread(mail)] == ["a", "b"]
+    query = urllib.parse.parse_qs(urllib.parse.urlsplit(fake.urls[0]).query)
+    assert query["$filter"] == ["conversationId eq 'conv''1'"]
+    assert fake.urls[0].startswith(GRAPH + "/me/messages?")
+
+
+def test_thread_without_conversation_is_the_mail_alone() -> None:
+    fake = AnyUrlGraph({"value": []})
+    source = GraphMailSource(lambda: "jeton", fetch=fake)
+    mail = source._to_email(message("a"))
+    assert source.thread(mail) == [mail] and fake.urls == []
+
+
+def test_sent_contacts_come_from_sent_items() -> None:
+    sent = {
+        "toRecipients": [
+            {"emailAddress": {"name": "Paul Martin", "address": "paul@exemple.com"}},
+            {"emailAddress": {"address": "lea@exemple.com"}},
+        ],
+        "sentDateTime": "2026-12-05T08:00:00Z",
+    }
+    fake = AnyUrlGraph({"value": [sent]})
+    contacts = GraphMailSource(lambda: "jeton", fetch=fake).sent_contacts()
+    assert [(c.name, c.address) for c in contacts] == [
+        ("Paul Martin", "paul@exemple.com"),
+        ("lea@exemple.com", "lea@exemple.com"),
+    ]
+    assert "/me/mailFolders/sentitems/messages?" in fake.urls[0]

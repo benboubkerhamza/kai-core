@@ -27,6 +27,11 @@ from kai.llm.base import LLMClient
 
 MAX_AGENT_STEPS = 3  # décisions de l'agent par message d'Hamza (ADR 0021, Q2)
 AGENT_MEMORY = 40  # entrées gardées dans la mémoire d'un agent
+# Résultats gardés EN ENTIER dans le contexte de l'agent ; les plus anciens sont remplacés
+# par une mention (leur ligne de journal, avec les identifiants, reste) : chaque étape ne
+# renvoie pas au modèle tous les mails déjà lus (tokens, latence).
+FULL_OBSERVATIONS = 2
+OLD_OBSERVATION = "[résultat plus ancien retiré du contexte : relance la capacité si besoin]"
 
 
 class AgentAction(StrEnum):
@@ -122,9 +127,13 @@ class AgentMemory:
     def transcript(self) -> str:
         """Les résultats sont DÉLIMITÉS comme données (spotlighting) et ne peuvent pas fermer
         leur balise."""
+        observations = [i for i, t in enumerate(self._turns) if t.role is AgentRole.OBSERVATION]
+        recent = set(observations[-FULL_OBSERVATIONS:])
         lines = []
-        for turn in self._turns:
-            if turn.role is AgentRole.OBSERVATION:
+        for i, turn in enumerate(self._turns):
+            if turn.role is AgentRole.OBSERVATION and i not in recent:
+                lines.append(OLD_OBSERVATION)
+            elif turn.role is AgentRole.OBSERVATION:
                 text = turn.text.replace("<", chr(0x2039)).replace(">", chr(0x203A))
                 lines.append(f"<resultat>\n{text}\n</resultat>")
             else:

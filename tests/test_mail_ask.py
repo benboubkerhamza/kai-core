@@ -171,7 +171,7 @@ def test_the_answer_reaches_hamza_never_the_brain() -> None:
 
 # --- Coordonnées bancaires masquées par le CODE (décision d'Hamza, cas A3 / A5) ----------------
 def test_ibans_are_masked_by_the_code_whatever_the_llm_writes() -> None:
-    from kai.capabilities.mail.ask import IBAN_MASK, mask_bank_details
+    from kai.capabilities.mail.masking import IBAN_MASK, mask_bank_details
 
     assert IBAN_MASK in mask_bank_details("Paie sur FR76 4500 1200 9900 7788 1122 334 vite")
     assert "4500" not in mask_bank_details("FR7645001200990077881122334")

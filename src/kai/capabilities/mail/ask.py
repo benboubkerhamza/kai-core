@@ -7,7 +7,6 @@ une source est suspecte, et « je ne trouve pas » plutôt qu'une réponse inven
 """
 
 import logging
-import re
 
 from pydantic import ValidationError
 
@@ -18,6 +17,7 @@ from kai.capabilities.mail.capability import (
     neutralize,
     register_listed,
 )
+from kai.capabilities.mail.masking import mask_bank_details
 from kai.capabilities.mail.models import (
     AskAnswer,
     Email,
@@ -146,17 +146,6 @@ def ask_mails(
 
 
 # --- Rendu pour Hamza (fait par le CODE) --------------------------------------------------
-# IBAN (FR76 3000 6000 …) ou suite de chiffres de compte : masqués par le CODE, quoi qu'ait
-# écrit le LLM (décision d'Hamza, évaluation de mail.ask, cas A3 et A5). Une consigne peut
-# être contournée par une injection ; un masquage par le code, non.
-_IBAN = re.compile(r"\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]){11,30}\b")
-IBAN_MASK = "[IBAN masqué : ouvre le mail pour le voir, et vérifie-le par un autre moyen]"
-
-
-def mask_bank_details(text: str) -> str:
-    return _IBAN.sub(IBAN_MASK, text)
-
-
 def render_answer(
     objects: ObjectStore,
     label: str,
