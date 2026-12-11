@@ -621,3 +621,6 @@ Le cœur reste propre et aiguille vers les autres domaines (agenda, maison, code
 ## D33 — Échanges entre agents 🕒
 
 Reporté (YAGNI). Principe déjà fixé par l'ADR 0021 : tout passe par le cœur, qui transmet des **références** (« le compte rendu r1 du codeur »), jamais le contenu. À concevoir avec le deuxième agent : format des références, description libre pour un agent qui ne lit rien d'écrit par des inconnus (maison).
+
+**Révision (Hamza, 2026-12-11)** → section « Révision » de l'[ADR 0021](adr/0021-agent-mail-et-handoff.md) : outils `mail.read` (fusion de `find` et `show`, au plus 10 mails) et `mail.draft` ; **`summarize` débranché** (l'agent résume ; parades du code : mails lus mais non cités, marquage suspect) ; phrase finale annoncée avec l'action. Relabellisation de l'évaluation du cerveau validée (mail → passer la main ; hors domaine → répondre ; D : répondre préféré) + 4 nouveaux cas.
+

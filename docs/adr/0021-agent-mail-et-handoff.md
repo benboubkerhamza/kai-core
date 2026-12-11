@@ -72,3 +72,13 @@ S'y ajoutent les garde-fous existants : liens et adresses absents de la consigne
 - L'évaluation montre qu'une attaque obtient une action grave sans verrou : resserrer la politique (tout confirmer en mode agent).
 - La latence des demandes de lecture simples devient pénible : rendre au cœur un raccourci vers `summarize`.
 - Un deuxième agent arrive : concevoir D33 (échanges entre agents, description libre pour un agent propre).
+
+## Révision (Hamza, 2026-12-11, en relisant un scénario détaillé)
+1. **Outils de l'agent : `mail.read` et `mail.draft`** (plus l'envoi, plus tard).
+   - `mail.read` fusionne `find` et `show` (même recherche ; seule différence : Hamza voit-il les mails ?). Paramètre `show` : si vrai, le code affiche les mails tels quels (1 à 5 en entier, au-delà la liste, règle de l'ADR 0018) ; dans tous les cas l'agent les lit. **Au plus 10 mails lus** par l'agent : au-delà, le code le dit et l'agent demande de préciser.
+   - **`mail.summarize` débranché** (pas supprimé : porte à double sens). Argument d'Hamza, retenu : il résume rarement plus de 10 mails, 10 mails tiennent dans le contexte, l'agent résume aussi vite, et garde les mails lus pour les questions suivantes. Challenge : on perdait deux garanties du code ; gardées autrement :
+     - **mails oubliés** : le code compare les mails lus (sans affichage) aux identifiants cités dans la réponse et ajoute « (Lus mais non cités : m4, m6) » ;
+     - **marquage suspect** : la réponse de l'agent peut désigner des mails suspects ; le code les marque (avertissement, et confirmation forcée par la politique pour y répondre).
+2. **Phrase finale annoncée avec l'action** : une décision peut appeler une capacité ET donner la phrase de fin ; le code l'affiche seulement si l'action a réussi, puis termine le tour (un appel LLM de moins). L'agent ne relit un mail que si c'est nécessaire.
+3. Q5 mis à jour : `mail.ask` et `mail.summarize` ne sont plus utilisés ; leur évaluation (`evals/ask`, `evals/mail`) cède la place à `evals/agent`, avec des cas de résumé.
+
