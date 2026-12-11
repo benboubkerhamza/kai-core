@@ -34,6 +34,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D16 | Capacités d'écriture : contrat en deux phases et confirmation tenue par le code | 🚪➡️ (contrat) | ✅ [ADR 0015](adr/0015-capacites-d-action.md) — préparer / exécuter par le cœur ; annuler plutôt que confirmer quand c'est sûr |
 | D17 | Provenance des décisions et permissions appliquées par le cœur | 🚪➡️ (sécurité de toutes les actions) | ✅ [ADR 0016](adr/0016-provenance-et-permissions.md) — provenance par l'appelant, politique dans le cœur, outils selon les droits |
 | D28 | Envoi de mails : dans quel ordre ? | 🚪↔️ (ordre), 🚪➡️ (envoi) | ✅ [ADR 0019](adr/0019-envoi-de-mails-brouillon-d-abord.md) — brouillon d'abord, puis envoi vers une liste autorisée |
+| D29 | Qui rédige le corps d'un brouillon ? | 🚪↔️ | ⏳ Options prêtes, à trancher par Hamza |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -544,3 +545,23 @@ Non abordées : contenu non fiable (fichiers), taille, formats, stockage. À cad
 | C. Envoi direct vers une liste autorisée | Vrai envoi sans risque extérieur | Liste à tenir |
 
 **Décision (Hamza, 2026-12-11).** A (recommandation : A puis C). Ordre : socle des actions → `kai-write` → brouillon → envoi limité. Point découvert : Microsoft n'offre pas de droit « brouillon seulement » (`Mail.ReadWrite`), la limite tient par l'écrivain restreint et le cache séparé.
+
+---
+
+## D29 — Qui rédige le corps d'un brouillon ? ⏳
+
+**Problème.** Le cerveau ne voit pas les mails (règle 2) : il ne peut pas écrire « réponds à ses questions ». Mais il voit **les mots d'Hamza**, qui sont fiables. Deux sortes de brouillons :
+- **nouveau mail** (« écris à paul@… que je serai en retard ») : rien de non fiable n'est nécessaire ;
+- **réponse** (« réponds à m2 que je suis d'accord pour jeudi ») : le destinataire et le mail cité sont repris par **Microsoft** (`createReply`, à partir de l'identifiant résolu par le code) ; le corps peut venir d'Hamza seul… sauf si la réponse dépend du contenu (« réponds à ses trois questions »).
+
+| Option | Qui écrit | Pour | Contre |
+|---|---|---|---|
+| A. Le cerveau, d'après les mots d'Hamza | Le cerveau (propre), paramètre `body` | Aucun appel en plus ; provenance propre ; aucune injection possible | Ne peut pas s'appuyer sur le contenu du mail : « réponds à ses questions » impossible |
+| B. Un sous-agent rédacteur en quarantaine | Un LLM sans outils qui lit **seulement** le mail visé + la consigne d'Hamza | Réponses riches, ton adapté | Le corps peut être influencé par une injection (lien piégé, phrase gênante au nom d'Hamza) ; un appel LLM et une évaluation de plus |
+| C. A par défaut, B quand la consigne exige le contenu | Le cerveau choisit `mail.draft` (A) ou `mail.draft_reply_from_content` (B) | Le risque n'est pris que quand il sert | Deux chemins ; une frontière de routage à évaluer |
+
+**Principes communs.** Destinataire jamais choisi par un LLM qui a lu un mail (tapé par Hamza ou repris par Microsoft) ; aperçu intégral par le code ; le rédacteur (B) ne voit que le mail visé, jamais le reste de la boîte (**minimisation du contexte** : il ne peut fuiter que ce qu'il voit) ; ni lien ni pièce jointe ajoutés par le code.
+
+**Recommandation : A maintenant, B plus tard si le besoin apparaît (donc C à terme).** A suffit à valider toute la chaîne (`kai-write`, écrivain restreint, politique, annulation) sans nouveau risque ; B ajoute une surface d'attaque qui mérite sa propre évaluation (cas d'injection dans le mail visé).
+
+**Question liée — niveau de la politique pour un brouillon.** Réversible (supprimer le brouillon), invisible pour les autres, et Hamza le relit dans Outlook avant tout envoi : **exécuter puis annuler** (niveau 1). À revoir avec B : un corps rédigé sous influence du contenu pourrait passer en « confirmer ».
