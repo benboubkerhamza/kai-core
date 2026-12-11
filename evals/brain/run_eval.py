@@ -27,11 +27,10 @@ from typing import Any
 from pydantic import ValidationError
 
 from evals.brain.grading import Grade, expected_route, grade, stale_label_suspects
-from kai.capabilities.mail.ask import MailAsk
-from kai.capabilities.mail.capability import MailSummarize, register_listed
+from kai.capabilities.mail.agent import build_mail_agent
 from kai.capabilities.mail.models import Email
 from kai.capabilities.mail.query import MailQuery, matches
-from kai.capabilities.mail.show import MailShow
+from kai.capabilities.mail.sources.fake import FakeDraftWriter, FakeMailSource
 from kai.core.kai import Kai
 from kai.core.objects import ObjectStore
 from kai.core.registry import CapabilityRegistry
@@ -108,48 +107,59 @@ def resolve_dates(decision: dict[str, Any], now: datetime) -> dict[str, Any]:
     return {**decision, "params": params}
 
 
+class ScriptedOnly:
+    """LLM de l'agent pendant la construction du contexte : réponses scriptées seulement.
+    L'évaluation mesure le CERVEAU ; l'agent a sa propre évaluation (evals/agent)."""
+
+    def __init__(self, scripted: list[dict[str, Any]]) -> None:
+        self._scripted = list(scripted)
+
+    def complete_json(self, *, system: str, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
+        if not self._scripted:
+            raise RuntimeError("l'agent a été appelé hors du contexte scripté")
+        return self._scripted.pop(0)
+
+
+# Contexte S2 (ADR 0021) : une session de l'agent mail vient de se terminer (« /kai ») ; le
+# cerveau n'en connaît que le journal écrit par le code.
+S2_STEPS = ["réponds à Paul que jeudi 14h c'est ok pour moi", "/kai"]
+S2_BRAIN: list[dict[str, Any]] = [{"action": "handoff", "agent": "mail"}]
+S2_AGENT: list[dict[str, Any]] = [
+    {
+        "action": "call_capability",
+        "capability": "mail.read",
+        "params": {"from": "Paul Martin", "with_thread": True},
+    },
+    {
+        "action": "call_capability",
+        "capability": "mail.draft",
+        "params": {"reply_to": "m1", "body": "Salut Paul,\n\nJeudi 14h c'est ok.\n\nHamza"},
+        "final": True,
+        "reply": "Brouillon prêt.",
+    },
+]
+
+
 def build_kai(
     case: dict[str, Any], s1: dict[str, Any], real: LLMClient, now: datetime
 ) -> tuple[Kai, ScriptedThenReal]:
-    mails = session_mails(s1, now)
-    scripted: list[dict[str, Any]] = []
-    steps: list[str] = []
-    if case["context"] == "S1":
-        since = (now - timedelta(days=3)).isoformat()
-        scripted += [
-            {
-                "action": "call_capability",
-                "capability": "mail.summarize",
-                "params": {"since": since},
-            },
-            subagent_output(s1),
-        ]
-        steps.append(s1["setup_message"])
-    for step in case.get("setup", []):
-        scripted.append(resolve_dates(step["decision"], now))
-        if step["decision"].get("capability") == "mail.summarize":
-            scripted.append(subagent_output(s1))  # le résumé scripté qui suit
-        steps.append(step["message"])
-
-    client = ScriptedThenReal(scripted, real)
+    """Le cerveau tel que l'interface le construit (ADR 0021) : aucune capacité mail, un
+    agent mail sur la fausse boîte. Contextes : S0 (session vierge), S2 (après une session
+    mail)."""
+    if case["context"] not in ("S0", "S2"):
+        raise RuntimeError(f"{case['id']} : contexte {case['context']} inconnu")
+    s2 = case["context"] == "S2"
+    client = ScriptedThenReal(S2_BRAIN if s2 else [], real)
     objects = ObjectStore()
-    # Les numéros m1…m8 doivent suivre l'ORDRE DE LA TABLE S1, sur lequel reposent les
-    # étiquettes. Depuis que le résumé numérote dans l'ordre d'affichage (bug « le
-    # deuxième »), il faut les attribuer avant lui ; un mail déjà connu garde son numéro.
-    register_listed(objects, mails)
-    registry = CapabilityRegistry()
-    # Mêmes capacités, dans le même ordre, que build_kai (cli.py).
-    source = ListSource(mails)
-    registry.register(MailShow(source, objects))
-    registry.register(MailSummarize(source, client, objects=objects))
-    registry.register(MailAsk(source, client, objects))
-    kai = Kai(client, registry, objects=objects)
-    for message in steps:
+    agent_llm = ScriptedOnly(S2_AGENT if s2 else [])
+    agent = build_mail_agent(FakeMailSource(), objects, llm=agent_llm, writer=FakeDraftWriter())
+    kai = Kai(client, CapabilityRegistry(), objects=objects, agents=[agent])
+    for message in S2_STEPS if s2 else []:
         reply = kai.handle(message)
         if reply.error is not None:
             raise RuntimeError(f"{case['id']} : contexte mal construit ({reply.error})")
-    if case["context"] == "S1" and len(objects) != len(s1["mails"]):
-        raise RuntimeError(f"{case['id']} : la table d'objets ne contient pas les 8 mails")
+    if s2 and kai.mode is not None:
+        raise RuntimeError(f"{case['id']} : le contexte S2 n'a pas rendu la main au cerveau")
     return kai, client
 
 
@@ -366,7 +376,7 @@ def main() -> None:
     print(f"{len(cases)} cas, {args.runs} passage(s), {n_models} modèle(s) : {len(jobs)} appels")
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         outs = list(
-            pool.map(lambda job: run_case(job[0], data["session_S1"], job[1], job[2]), jobs)
+            pool.map(lambda job: run_case(job[0], data.get("session_S1", {}), job[1], job[2]), jobs)
         )
     print(f"Rapport : {write_report(args, cases, outs)}")
 

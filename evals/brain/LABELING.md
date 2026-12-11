@@ -2,6 +2,13 @@
 
 Ce que l'on mesure : **la décision** du cerveau de Kai (quelle action, quelle capacité, quels paramètres) pour une phrase d'Hamza dans un contexte donné. Pas l'exécution de la capacité (mesurée ailleurs : evals/mail pour le sous-agent, tests unitaires pour les fonctions).
 
+## ⚠️ Depuis l'ADR 0021 (2026-12-11) : le cerveau aiguille, l'agent mail traite
+Le cerveau n'a plus de capacité mail : pour toute demande mail, il **passe la main** à l'agent mail (`{"action": "handoff", "agent": "mail"}`) ; hors du mail, il **répond**. Il n'est appelé qu'en début de session, après `/kai`, ou quand un agent rend la main : les cas de **suivi** (contexte S1, étapes préparatoires) ont été transférés à `evals/agent/followups_from_brain.json`.
+
+Règle de relabellisation (validée par Hamza) : A, G, H, J → passer la main (H : répondre toléré) ; F → répondre. Nouveaux cas L : contexte **S2** (une session mail vient de se terminer par `/kai` ; le cerveau ne connaît que le journal du code) et pièges hors mail (agenda, SMS).
+
+Les sections ci-dessous décrivent l'ancien cerveau (capacités `show`, `summarize`, `ask`) ; elles servent à relabelliser les cas transférés pour l'agent.
+
 ## Contextes
 - **S0** : session vierge, aucun objet.
 - **S1** : après « fais-moi un résumé des mails de cette semaine » : 8 mails dans la table (`m1`…`m8`, voir `session_S1` dans dataset.json). Le cerveau ne voit que leurs faits (date, à traiter, suspect), jamais l'expéditeur ni l'objet.

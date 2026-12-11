@@ -159,3 +159,14 @@ def test_preferred_route_is_the_first_alternative() -> None:
     assert grade(show(ref="m3"), accept, NOW).preferred
     tolerated = grade({"action": "call_capability", "capability": "mail.summarize"}, accept, NOW)
     assert tolerated.ok and not tolerated.preferred
+
+
+def test_handoff_route_is_graded() -> None:
+    from evals.brain.grading import expected_route
+
+    handoff = {"action": "handoff", "agent": "mail"}
+    now = datetime(2026, 12, 11, 12, 0).astimezone()
+    assert expected_route(handoff) == "handoff:mail"
+    assert grade(handoff, [handoff], now).ok
+    assert not grade({"action": "answer", "answer": "x"}, [handoff], now).ok
+    assert not grade(handoff, [{"action": "answer"}], now).ok

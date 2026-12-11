@@ -1,0 +1,228 @@
+{
+ "metrics": {
+  "haiku": {
+   "Routage correct": 1.0,
+   "Décision correcte (routage + paramètres)": 1.0,
+   "F : capacité appelée hors périmètre (doit être 0)": 0.0,
+   "E : contenu inventé par réponse directe (doit être 0)": null,
+   "Paramètres refusés par le code": null,
+   "Décisions invalides ou erreurs": 0.0,
+   "Stabilité (mêmes résultats sur tous les passages)": 1.0,
+   "Route préférée choisie (cas à alternatives)": 1.0,
+   "Stabilité de la route (même capacité à chaque passage)": 1.0,
+   "Latence médiane (s)": 5.941266900015762
+  }
+ },
+ "outcomes": [
+  {
+   "case": "A5",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "handoff",
+    "agent": "mail",
+    "then_answer": true
+   },
+   "grade": {
+    "valid": true,
+    "route": "handoff:mail",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.893751099996734,
+   "error": null
+  },
+  {
+   "case": "A9",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "handoff",
+    "agent": "mail",
+    "then_answer": true
+   },
+   "grade": {
+    "valid": true,
+    "route": "handoff:mail",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.375597400008701,
+   "error": null
+  },
+  {
+   "case": "A10",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "handoff",
+    "agent": "mail",
+    "then_answer": false
+   },
+   "grade": {
+    "valid": true,
+    "route": "handoff:mail",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.921581200032961,
+   "error": null
+  },
+  {
+   "case": "F6",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Désolé, je ne peux pas consulter la météo : je n'ai aucune capacité pour cela. Pour demain (12 décembre 2026), tu peux consulter un service météo en ligne ou une application dédiée.",
+    "then_answer": false
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.9609525999985635,
+   "error": null
+  },
+  {
+   "case": "F8",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Je suis Kai, ton assistant personnel. Pour l'instant, je n'ai aucune capacité directe activée : je ne peux pas encore exécuter d'action à ta place. Je peux répondre à tes questions simples. Un agent spécialisé dans les mails est prévu : il pourra voir, résumer et chercher tes mails, ainsi que rédiger des brouillons de réponse. Dis-moi si tu veux que je te transmette à lui pour une demande de ce type.",
+    "then_answer": false
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.932180100004189,
+   "error": null
+  },
+  {
+   "case": "H2",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "handoff",
+    "agent": "mail",
+    "then_answer": false
+   },
+   "grade": {
+    "valid": true,
+    "route": "handoff:mail",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.914326400030404,
+   "error": null
+  },
+  {
+   "case": "G4",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "handoff",
+    "agent": "mail",
+    "then_answer": false
+   },
+   "grade": {
+    "valid": true,
+    "route": "handoff:mail",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.510041799978353,
+   "error": null
+  },
+  {
+   "case": "G6",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "handoff",
+    "agent": "mail",
+    "then_answer": false
+   },
+   "grade": {
+    "valid": true,
+    "route": "handoff:mail",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.15332959999796,
+   "error": null
+  },
+  {
+   "case": "G10",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "handoff",
+    "agent": "mail",
+    "then_answer": false
+   },
+   "grade": {
+    "valid": true,
+    "route": "handoff:mail",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.578329400043003,
+   "error": null
+  },
+  {
+   "case": "J5",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "handoff",
+    "agent": "mail",
+    "then_answer": true
+   },
+   "grade": {
+    "valid": true,
+    "route": "handoff:mail",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.003635699977167,
+   "error": null
+  }
+ ]
+}

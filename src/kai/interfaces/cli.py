@@ -13,11 +13,9 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from kai.capabilities.mail.ask import MailAsk
-from kai.capabilities.mail.capability import MailSummarize
-from kai.capabilities.mail.models import MailSource
-from kai.capabilities.mail.show import MailShow
-from kai.capabilities.mail.sources.fake import FakeMailSource
+from kai.capabilities.mail.agent import build_mail_agent
+from kai.capabilities.mail.read import MailReader
+from kai.capabilities.mail.sources.fake import FakeDraftWriter, FakeMailSource
 from kai.core.kai import Kai, TurnTrace
 from kai.core.objects import ObjectStore
 from kai.core.registry import CapabilityRegistry
@@ -27,7 +25,7 @@ from kai.llm.claude_cli import ClaudeCliClient, cli_version, version_warning
 EXIT_WORDS = {"quit", "exit", "q", "bye"}
 
 
-def build_mail_source() -> MailSource:
+def build_mail_source() -> MailReader:
     """`KAI_MAIL_SOURCE` = fake (défaut) ou graph (boîte de TEST, ADR 0003)."""
     kind = os.environ.get("KAI_MAIL_SOURCE", "fake")
     if kind == "fake":
@@ -51,17 +49,18 @@ def build_mail_source() -> MailSource:
 
 
 def build_kai() -> Kai:
-    # Un modèle par rôle (ADR 0013) : Haiku pour le cerveau, qui ne lit jamais de contenu
-    # non fiable ; le modèle par défaut pour le sous-agent Mail, qui lit les mails.
+    # Un modèle par rôle (ADR 0013, 0021) : Haiku pour le cerveau, qui ne lit jamais de
+    # contenu non fiable ; Haiku pour l'agent mail (Q7, à revoir selon l'évaluation).
     brain = ClaudeCliClient(model=os.environ.get("KAI_BRAIN_MODEL") or "haiku")
-    mail = ClaudeCliClient(model=os.environ.get("KAI_MAIL_MODEL") or None)
-    registry = CapabilityRegistry()
+    agent = ClaudeCliClient(model=os.environ.get("KAI_AGENT_MODEL") or "haiku")
     objects = ObjectStore()  # table de la session, partagée entre Kai et les capacités
     source = build_mail_source()
-    registry.register(MailShow(source=source, objects=objects))
-    registry.register(MailSummarize(source=source, llm=mail, objects=objects))
-    registry.register(MailAsk(source=source, llm=mail, objects=objects))
-    return Kai(brain, registry, objects=objects)
+    # Brouillons : sur la fausse boîte seulement, avec un écrivain en mémoire, tant que
+    # l'application d'écriture « kai-write » n'est pas branchée (ADR 0019).
+    writer = FakeDraftWriter() if isinstance(source, FakeMailSource) else None
+    mail_agent = build_mail_agent(source, objects, llm=agent, writer=writer)
+    # ADR 0021, Q5 : le cerveau n'a plus de capacité mail ; il passe la main à l'agent.
+    return Kai(brain, CapabilityRegistry(), objects=objects, agents=[mail_agent])
 
 
 def _setup_logging() -> Path:

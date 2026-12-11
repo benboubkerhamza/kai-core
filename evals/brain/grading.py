@@ -70,11 +70,17 @@ def since_ok(spec: dict[str, Any], value: Any, now: datetime) -> bool:
 def route_of(decision: Decision) -> str:
     if decision.action is Action.CALL_CAPABILITY:
         return decision.capability or "?"
+    if decision.action is Action.HANDOFF:
+        return f"handoff:{decision.agent}"  # passer la main à un agent (ADR 0021)
     return "answer"
 
 
 def expected_route(expect: dict[str, Any]) -> str:
-    return "answer" if expect.get("action") == "answer" else str(expect["capability"])
+    if expect.get("action") == "answer":
+        return "answer"
+    if expect.get("action") == "handoff":
+        return f"handoff:{expect['agent']}"
+    return str(expect["capability"])
 
 
 def params_ok(expect: dict[str, Any], decision: Decision, now: datetime) -> bool:
@@ -82,6 +88,8 @@ def params_ok(expect: dict[str, Any], decision: Decision, now: datetime) -> bool
         return False
     if "then_answer" in expect and decision.then_answer is not expect["then_answer"]:
         return False
+    if expect.get("action") == "handoff":
+        return True  # la bonne route suffit : l'agent reçoit le message d'Hamza tel quel
     if expect.get("action") == "answer":
         text = fold(decision.answer or "")
         refs = set(REF_IN_TEXT.findall(text))
