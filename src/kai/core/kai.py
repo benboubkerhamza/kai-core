@@ -269,6 +269,7 @@ class Kai:
                 f"Agent {command[1:]} à l'écoute. (/kai pour revenir à Kai.)", agent=command[1:]
             )
         if self._mode is not None:
+            self.last_trace = TurnTrace()  # une trace par message (mode /debug)
             return self._agent_turn(self._agents[self._mode], message)
         return self._handle_with_brain(message)
 

@@ -272,3 +272,11 @@ def test_brain_history_marks_the_handoff_and_the_end() -> None:
     traces = [t.text for t in s.kai.history if t.role is Role.TRACE]
     assert any("passé la main à l'agent test" in t for t in traces)
     assert any("Session de l'agent test terminée (1 message(s)" in t for t in traces)
+
+
+def test_debug_trace_is_reset_for_each_message_in_agent_mode() -> None:
+    s = Setup([], [reply("un"), reply("deux")])
+    s.kai.handle("/test")
+    s.kai.handle("premier")
+    s.kai.handle("second")
+    assert len(s.kai.last_trace.agent_steps) == 1
