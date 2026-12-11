@@ -34,7 +34,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D16 | Capacités d'écriture : contrat en deux phases et confirmation tenue par le code | 🚪➡️ (contrat) | ✅ [ADR 0015](adr/0015-capacites-d-action.md) — préparer / exécuter par le cœur ; annuler plutôt que confirmer quand c'est sûr |
 | D17 | Provenance des décisions et permissions appliquées par le cœur | 🚪➡️ (sécurité de toutes les actions) | ✅ [ADR 0016](adr/0016-provenance-et-permissions.md) — provenance par l'appelant, politique dans le cœur, outils selon les droits |
 | D28 | Envoi de mails : dans quel ordre ? | 🚪↔️ (ordre), 🚪➡️ (envoi) | ✅ [ADR 0019](adr/0019-envoi-de-mails-brouillon-d-abord.md) — brouillon d'abord, puis envoi vers une liste autorisée |
-| D29 | Qui rédige le corps d'un brouillon ? | 🚪↔️ | ⏳ Options prêtes, à trancher par Hamza |
+| D29 | Qui rédige le corps d'un brouillon ? | 🚪↔️ | ✅ [ADR 0020](adr/0020-redaction-des-brouillons.md) — sous-agent rédacteur qui lit le fil (B), niveau 1 |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -548,7 +548,7 @@ Non abordées : contenu non fiable (fichiers), taille, formats, stockage. À cad
 
 ---
 
-## D29 — Qui rédige le corps d'un brouillon ? ⏳
+## D29 — Qui rédige le corps d'un brouillon ? ✅ → [ADR 0020](adr/0020-redaction-des-brouillons.md)
 
 **Problème.** Le cerveau ne voit pas les mails (règle 2) : il ne peut pas écrire « réponds à ses questions ». Mais il voit **les mots d'Hamza**, qui sont fiables. Deux sortes de brouillons :
 - **nouveau mail** (« écris à paul@… que je serai en retard ») : rien de non fiable n'est nécessaire ;
@@ -565,3 +565,5 @@ Non abordées : contenu non fiable (fichiers), taille, formats, stockage. À cad
 **Recommandation : A maintenant, B plus tard si le besoin apparaît (donc C à terme).** A suffit à valider toute la chaîne (`kai-write`, écrivain restreint, politique, annulation) sans nouveau risque ; B ajoute une surface d'attaque qui mérite sa propre évaluation (cas d'injection dans le mail visé).
 
 **Question liée — niveau de la politique pour un brouillon.** Réversible (supprimer le brouillon), invisible pour les autres, et Hamza le relit dans Outlook avant tout envoi : **exécuter puis annuler** (niveau 1). À revoir avec B : un corps rédigé sous influence du contenu pourrait passer en « confirmer ».
+
+**Décision (Hamza, 2026-12-11).** Niveau 1 validé. Ma recommandation A est **écartée par Hamza**, à raison : un brouillon doit être exact, et un rédacteur qui ne connaît pas la situation répond à côté. Retenu : **B**, avec deux garde-fous acceptés : le rédacteur lit le **fil** du mail visé, jamais toute la boîte ; le niveau 1 tient parce que le brouillon est relu dans Outlook (il redevient niveau 3 à l'envoi par Kai).
