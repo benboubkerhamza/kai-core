@@ -38,6 +38,7 @@ class ActionProfile:
     visible_to_others: bool
     count: int
     touches_suspicious: bool
+    creates_only: bool = False
 
 
 def policy(
@@ -53,7 +54,9 @@ def policy(
     - droit hors du périmètre de l'agent : refuser ;
     - lecture : exécuter, quelle que soit la provenance ;
     - irréversible ou visible par d'autres : confirmer avec un code ;
-    - réversible mais beaucoup d'objets, provenance contaminée ou mail suspect : confirmer ;
+    - réversible mais beaucoup d'objets, mail suspect, ou provenance contaminée sur une action
+      qui modifie l'existant : confirmer (ADR 0021, Q6 : créer un brouillon n'a pas besoin de
+      confirmation, archiver l'alerte de la banque si) ;
     - sinon : exécuter, puis permettre d'annuler.
     """
     if not permissions <= allowed:
@@ -68,7 +71,7 @@ def policy(
         return Verdict.CONFIRM_WITH_CODE
     if (
         action.count > AUTO_EXECUTE_MAX
-        or provenance is Provenance.CONTAMINATED
+        or (provenance is Provenance.CONTAMINATED and not action.creates_only)
         or action.touches_suspicious
     ):
         return Verdict.CONFIRM

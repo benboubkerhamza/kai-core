@@ -98,14 +98,25 @@ def render_trace(trace: TurnTrace) -> str:
         ]
         return DIM + "\n".join(lines) + RESET
     decision = json.dumps(trace.decision, ensure_ascii=False) if trace.decision else "(aucune)"
-    lines = [
-        "┄┄┄ debug ┄┄┄",
-        "CE QUE LE CERVEAU A VU (identifiants et faits, jamais le contenu des mails) :",
-        sanitize_display(trace.brain_prompt),
-        "",
-        f"SA DÉCISION : {sanitize_display(decision)}",
-    ]
-    if trace.capability:
+    if trace.brain_prompt:
+        lines = [
+            "┄┄┄ debug ┄┄┄",
+            "CE QUE LE CERVEAU A VU (identifiants et faits, jamais le contenu des mails) :",
+            sanitize_display(trace.brain_prompt),
+            "",
+            f"SA DÉCISION : {sanitize_display(decision)}",
+        ]
+    else:
+        lines = ["┄┄┄ debug ┄┄┄", "LE CERVEAU N'A PAS ÉTÉ APPELÉ (un agent écoutait)."]
+    if trace.agent:
+        # Les décisions d'un agent peuvent contenir du contenu de mail : elles ne sont
+        # montrées qu'à Hamza, jamais au cerveau.
+        lines.append(f"AGENT {trace.agent} : {len(trace.agent_steps)} étape(s)")
+        lines += [
+            f"  {i}. {sanitize_display(json.dumps(step, ensure_ascii=False))}"
+            for i, step in enumerate(trace.agent_steps, 1)
+        ]
+    if trace.capability and not trace.agent:
         subagent = trace.nature == "subagent"
         calls = 1 + subagent + trace.phrase
         detail = (
@@ -147,7 +158,8 @@ def main() -> None:
     debug = False
     while True:
         try:
-            message = input("toi > ").strip()
+            listener = "" if kai.mode is None else f" (agent {kai.mode})"
+            message = input(f"toi{listener} > ").strip()
         except EOFError, KeyboardInterrupt:
             print()
             break
@@ -163,7 +175,8 @@ def main() -> None:
         reply = kai.handle(message)
         if debug:
             print(render_trace(kai.last_trace))
-        print(f"\nKai > {reply.text}\n")
+        speaker = f"Kai·{reply.agent}" if reply.agent else "Kai"
+        print(f"\n{speaker} > {reply.text}\n")
 
 
 if __name__ == "__main__":

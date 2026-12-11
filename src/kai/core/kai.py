@@ -7,13 +7,17 @@ Distinction clé :
 Invariant de sécurité : le cerveau ne reçoit JAMAIS `CapabilityResult.display`, ni aucun
 contenu dérivé d'une source non fiable. Il ne voit que les messages d'Hamza, ses propres
 réponses, et des traces rédigées par le code.
+
+Passage de main (ADR 0021) : le cerveau peut confier la conversation à un agent de domaine
+(« mode »). L'agent a sa propre mémoire ; le cerveau ne reçoit de lui que le journal écrit
+par le code. Les actions de tous passent par la même politique, ici.
 """
 
 import json
 import logging
 import secrets
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
@@ -28,6 +32,16 @@ from kai.core.actions import (
     is_cancel,
     is_confirm_attempt,
     is_undo,
+)
+from kai.core.agents import (
+    MAX_AGENT_STEPS,
+    AgentAction,
+    AgentDecision,
+    AgentMemory,
+    AgentRole,
+    AgentSpec,
+    agent_decision_schema,
+    agent_system_prompt,
 )
 from kai.core.contract import (
     ActionCapability,
@@ -69,6 +83,10 @@ WRONG_CODE = "Ce n'est pas le code attendu : action annulée, rien n'a été fai
 NOTHING_TO_UNDO = "Il n'y a aucune action à annuler."
 UNDO_HINT = "(Écris « annule » pour revenir en arrière.)"
 IRREVERSIBLE_WARNING = "Attention : cette action ne pourra pas être annulée."
+STEP_LIMIT = "(Je me suis arrêté là : trop d'étapes pour un seul message. Précise ta demande.)"
+NO_SUCH_HANDLER = "Je ne sais pas traiter cette demande."
+BACK_TO_KAI = "Retour à Kai."
+AGENT_INSTRUCTION = "Décide de ta prochaine étape pour le DERNIER message d'Hamza."
 
 
 def _random_code() -> str:
@@ -124,6 +142,8 @@ class TurnTrace:
     error: str | None = None
     verdict: str | None = None  # politique du cœur (ADR 0016)
     handled_by_code: str | None = None  # « oui », « annule »… lus sans le cerveau
+    agent: str | None = None  # agent de domaine qui a traité le message (ADR 0021)
+    agent_steps: list[dict[str, Any]] = field(default_factory=list)  # ses décisions brutes
     phrase: bool = False
     timings: dict[str, float] = field(default_factory=dict)
 
@@ -135,6 +155,7 @@ class Reply:
     text: str
     capability: str | None = None
     error: ErrorCode | None = None
+    agent: str | None = None  # l'agent qui a répondu (l'interface l'affiche)
 
 
 def _local_now() -> datetime:
@@ -152,6 +173,7 @@ class Kai:
         objects: ObjectStore | None = None,
         allowed: frozenset[Permission] = frozenset(Permission),
         code_generator: Callable[[], str] = _random_code,
+        agents: Sequence[AgentSpec] = (),
     ) -> None:
         self._llm = llm
         self._registry = registry
@@ -166,10 +188,24 @@ class Kai:
         self._clock = clock
         self._history: list[Turn] = []
         self.last_trace = TurnTrace()  # mode /debug
+        # Agents de domaine (ADR 0021) : chacun sa mémoire privée, gardée pendant la session.
+        self._agents = {agent.name: agent for agent in agents}
+        self._memories = {agent.name: AgentMemory() for agent in agents}
+        self._mode: str | None = None  # agent qui écoute Hamza ; None = le cerveau
+        self._session_events: list[str] = []  # journal du code pendant le mode
+        self._session_messages = 0
 
     @property
     def history(self) -> tuple[Turn, ...]:
         return tuple(self._history)
+
+    @property
+    def mode(self) -> str | None:
+        """Qui écoute Hamza : le nom d'un agent, ou None pour le cerveau de Kai."""
+        return self._mode
+
+    def agent_memory(self, name: str) -> tuple[Any, ...]:
+        return self._memories[name].turns
 
     # --- Boucle -------------------------------------------------------------------------
     def decide(self, message: str) -> dict[str, Any]:
@@ -184,7 +220,7 @@ class Kai:
             raw = self._llm.complete_json(
                 system=self._system_prompt(),
                 prompt=prompt,
-                schema=decision_schema(self._registry.names()),
+                schema=decision_schema(self._registry.names(), list(self._agents)),
             )
         finally:
             self.last_trace.timings["cerveau"] = time.perf_counter() - start
@@ -197,24 +233,43 @@ class Kai:
         if self._pending is not None:
             pending, self._pending = self._pending, None
             name = pending.capability.name
+            owner = pending.owner
             if pending.is_confirmed_by(message):
                 self.last_trace = TurnTrace(handled_by_code="confirmation", capability=name)
-                self._remember(Role.USER, message)
-                return self._execute(pending.capability, pending.proposal)
-            self._remember(Role.TRACE, f"action {name} annulée : Hamza ne l'a pas confirmée.")
+                self._note_user(owner, message)
+                return self._execute(pending.capability, pending.proposal, owner)
+            self._log(owner, f"action {name} annulée : Hamza ne l'a pas confirmée.")
             if is_cancel(message) or is_confirm_attempt(message):
                 self.last_trace = TurnTrace(handled_by_code="annulation", capability=name)
-                self._remember(Role.USER, message)
+                self._note_user(owner, message)
                 return Reply(WRONG_CODE if is_confirm_attempt(message) else CANCELLED, name)
-            reply = self._handle_with_brain(message)
-            return Reply(f"{CANCELLED}\n\n{reply.text}", reply.capability, reply.error)
+            reply = self._route(message)
+            return Reply(f"{CANCELLED}\n\n{reply.text}", reply.capability, reply.error, reply.agent)
         if is_undo(message):
             self.last_trace = TurnTrace(handled_by_code="annuler la dernière action")
-            self._remember(Role.USER, message)
+            self._note_user(self._mode, message)
             return self._undo()
+        return self._route(message)
+
+    def _route(self, message: str) -> Reply:
+        """Commandes lues par le CODE (`/kai`, `/mail`…), puis l'agent qui écoute, sinon le
+        cerveau."""
+        command = message.strip().lower()
+        if command == "/kai":
+            self.last_trace = TurnTrace(handled_by_code="retour à Kai")
+            self._leave_mode()
+            return Reply(BACK_TO_KAI)
+        if command.startswith("/") and command[1:] in self._agents:
+            self.last_trace = TurnTrace(handled_by_code=f"passage à l'agent {command[1:]}")
+            self._enter_mode(command[1:])
+            return Reply(
+                f"Agent {command[1:]} à l'écoute. (/kai pour revenir à Kai.)", agent=command[1:]
+            )
+        if self._mode is not None:
+            return self._agent_turn(self._agents[self._mode], message)
         return self._handle_with_brain(message)
 
-    def _handle_with_brain(self, message: str) -> Reply:
+    def _handle_with_brain(self, message: str, *, allow_handoff: bool = True) -> Reply:
         # Étapes 1-3 : le cerveau décide.
         try:
             raw = self.decide(message)
@@ -235,6 +290,17 @@ class Kai:
             logger.info("décision : answer")
             return Reply(answer)
 
+        if decision.action is Action.HANDOFF:
+            agent = self._agents.get(decision.agent or "")
+            if agent is None or not allow_handoff:
+                # Agent inconnu, ou l'agent vient de rendre la main pour ce message : pas de
+                # ping-pong.
+                logger.warning("passage de main refusé : %r", decision.agent)
+                return self._fail(None, ErrorCode.INTERNAL_ERROR)
+            logger.info("décision : passage de main à l'agent %s", agent.name)
+            self._enter_mode(agent.name)
+            return self._agent_turn(agent, message)
+
         # …puis le SENS : capacité connue, paramètres valides.
         capability = self._registry.get(decision.capability or "")
         if capability is None:
@@ -252,7 +318,7 @@ class Kai:
 
         # Une action est préparée, puis soumise à la politique (ADR 0015, 0016).
         if isinstance(capability, ActionCapability):
-            return self._propose(capability, params, Provenance.CLEAN)
+            return self._propose(capability, params, None)
         if not isinstance(capability, Capability):
             return self._fail(capability.name, ErrorCode.INTERNAL_ERROR)
         verdict = policy(
@@ -337,8 +403,9 @@ class Kai:
         return ActionContext(objects=self._objects, now=self._clock())
 
     def _propose(
-        self, capability: ActionCapability[Any], params: BaseModel, provenance: Provenance
+        self, capability: ActionCapability[Any], params: BaseModel, owner: str | None
     ) -> Reply:
+        """`owner` : l'agent qui demande l'action, ou None pour le cerveau."""
         name = capability.name
         start = time.perf_counter()
         try:
@@ -351,12 +418,16 @@ class Kai:
             # Rien à proposer (erreur, ou information comme « lequel ? ») : traité comme
             # une lecture. Rien n'a été fait.
             self.last_trace.error = proposed.error.value if proposed.error else None
-            self._remember(
-                Role.TRACE,
-                self._trace(
-                    name, params.model_dump(mode="json", by_alias=True, exclude_none=True), proposed
-                )
-                + " Aucune action n'a été faite.",
+            # Les paramètres d'un agent contaminé ne vont jamais au cerveau.
+            shown = (
+                params.model_dump(mode="json", by_alias=True, exclude_none=True)
+                if owner is None
+                else None
+            )
+            self._log(
+                owner,
+                self._trace(name, shown, proposed) + " Aucune action n'a été faite.",
+                observation=proposed.display if proposed.ok else None,
             )
             if proposed.error is not None:
                 return Reply(ERROR_MESSAGES[proposed.error], name, proposed.error)
@@ -364,28 +435,30 @@ class Kai:
 
         verdict = policy(
             capability.permissions,
-            allowed=self._allowed,
-            provenance=provenance,
+            allowed=self._allowed_for(owner),
+            provenance=self._provenance(owner),
             action=ActionProfile(
                 irreversible=capability.irreversible,
                 visible_to_others=capability.visible_to_others,
                 count=proposed.count,
                 touches_suspicious=proposed.touches_suspicious,
+                creates_only=capability.creates_only,
             ),
         )
         self.last_trace.verdict = verdict.value
         logger.info("action %s : %s (%d objet(s))", name, verdict.value, proposed.count)
         if verdict is Verdict.REFUSE:
-            return self._fail(name, ErrorCode.NOT_ALLOWED)
+            self._log(owner, f"action {name} refusée par la politique du cœur.")
+            return Reply(ERROR_MESSAGES[ErrorCode.NOT_ALLOWED], name, ErrorCode.NOT_ALLOWED)
         if verdict is Verdict.EXECUTE:
-            return self._execute(capability, proposed)
+            return self._execute(capability, proposed, owner)
 
         code = self._code_generator() if verdict is Verdict.CONFIRM_WITH_CODE else None
-        pending = PendingAction(capability, proposed, verdict, code)
+        pending = PendingAction(capability, proposed, verdict, code, owner)
         self._pending = pending
-        # Trace pour le cerveau : identifiants et nombres seulement, jamais l'aperçu.
-        self._remember(
-            Role.TRACE,
+        # Trace : identifiants et nombres seulement, jamais l'aperçu.
+        self._log(
+            owner,
             f"action {name} préparée ({proposed.count} objet(s), cibles "
             f"{json.dumps(list(proposed.targets))}) et EN ATTENTE de la confirmation d'Hamza : "
             "rien n'est fait. L'aperçu lui a été affiché ; tu n'en connais pas le contenu.",
@@ -399,7 +472,9 @@ class Kai:
         )
         return Reply("\n".join(lines), name)
 
-    def _execute(self, capability: ActionCapability[Any], proposal: Proposal) -> Reply:
+    def _execute(
+        self, capability: ActionCapability[Any], proposal: Proposal, owner: str | None
+    ) -> Reply:
         """Seul endroit où une action s'exécute : après la politique, et la confirmation
         d'Hamza si elle l'exige."""
         name = capability.name
@@ -413,7 +488,7 @@ class Kai:
         result = outcome.result
         undoable = result.ok and not capability.irreversible and outcome.undo_record is not None
         if undoable:
-            self._journal.push(JournalEntry(capability, outcome.undo_record))
+            self._journal.push(JournalEntry(capability, outcome.undo_record, owner))
         logger.info("action %s exécutée : %s", name, result.error or "succès")
 
         status = "succès" if result.ok else f"échec, code {result.error}"
@@ -422,7 +497,7 @@ class Kai:
             trace += f" Faits : {result.facts.model_dump_json()}"
         if undoable:
             trace += " Hamza peut la défaire en écrivant « annule »."
-        self._remember(Role.TRACE, trace)
+        self._log(owner, trace, observation=result.display if result.ok else None)
 
         if result.error is not None:
             self.last_trace.error = result.error.value
@@ -443,20 +518,172 @@ class Kai:
             logger.error("l'action %s a levé %s (undo)", name, describe_exception(exc))
             result = CapabilityResult(display="", error=ErrorCode.INTERNAL_ERROR)
         status = "succès" if result.ok else f"échec, code {result.error}"
-        self._remember(Role.TRACE, f"dernière action {name} annulée ({status}).")
+        self._log(entry.owner, f"dernière action {name} annulée ({status}).")
         if result.error is not None:
             return Reply(ERROR_MESSAGES[result.error], name, result.error)
         return Reply(sanitize_display(result.display), name)
+
+    # --- Agents de domaine (ADR 0021) ----------------------------------------------------
+    def _provenance(self, owner: str | None) -> Provenance:
+        return Provenance.CLEAN if owner is None else self._agents[owner].provenance
+
+    def _allowed_for(self, owner: str | None) -> frozenset[Permission]:
+        return self._allowed if owner is None else self._allowed & self._agents[owner].allowed
+
+    def _log(self, owner: str | None, line: str, observation: str | None = None) -> None:
+        """Trace écrite par le CODE, rangée chez celui qui a agi.
+
+        - le cerveau : dans son historique ;
+        - un agent : dans SA mémoire (avec ce qu'il doit lire du résultat), et la ligne
+          seule (sans contenu) au journal de session, que le cerveau recevra en fin de mode.
+        """
+        if owner is None:
+            self._remember(Role.TRACE, line)
+            return
+        memory = self._memories[owner]
+        memory.add(AgentRole.SYSTEM, line)
+        if observation:
+            memory.add(AgentRole.OBSERVATION, observation)
+        if self._mode == owner:
+            self._session_events.append(line)
+        else:  # ex. « annule » après la fin du mode : le cerveau l'apprend tout de suite
+            self._remember(Role.TRACE, f"[agent {owner}] {line}")
+
+    def _note_user(self, owner: str | None, message: str) -> None:
+        if owner is None:
+            self._remember(Role.USER, message)
+        else:
+            self._memories[owner].add(AgentRole.USER, message)
+
+    def _enter_mode(self, name: str) -> None:
+        if self._mode == name:
+            return
+        self._leave_mode()
+        self._mode = name
+        self._session_events = []
+        self._session_messages = 0
+        self._remember(
+            Role.TRACE,
+            f"Kai a passé la main à l'agent {name} : il traite les messages d'Hamza jusqu'à "
+            "ce qu'il rende la main.",
+        )
+
+    def _leave_mode(self) -> None:
+        """Fin du mode : le cerveau reçoit le JOURNAL DU CODE, jamais le texte de l'agent."""
+        if self._mode is None:
+            return
+        events = " ; ".join(self._session_events) or "aucune action"
+        self._remember(
+            Role.TRACE,
+            f"Session de l'agent {self._mode} terminée ({self._session_messages} message(s) "
+            f"d'Hamza). Journal du code : {events}. Tu ne connais pas le contenu de ces "
+            "échanges : pour une question sur leur contenu, repasse la main à l'agent.",
+        )
+        self._mode = None
+        self._session_events = []
+
+    def _agent_turn(self, agent: AgentSpec, message: str) -> Reply:
+        """Un message d'Hamza traité par un agent : au plus MAX_AGENT_STEPS décisions, chacune
+        validée par le code, soumise à la politique (provenance de l'agent) puis exécutée."""
+        memory = self._memories[agent.name]
+        memory.add(AgentRole.USER, message)
+        self._session_messages += 1
+        self.last_trace.agent = agent.name
+        outputs: list[str] = []
+        capability_name: str | None = None
+        for _ in range(MAX_AGENT_STEPS):
+            start = time.perf_counter()
+            try:
+                raw = agent.llm.complete_json(
+                    system=agent_system_prompt(agent, self._clock().isoformat(timespec="minutes")),
+                    prompt=f"{memory.transcript()}\n\n{AGENT_INSTRUCTION}",
+                    schema=agent_decision_schema(agent.registry.names()),
+                )
+            except LLMError as exc:
+                logger.warning("agent %s indisponible : %s", agent.name, exc)
+                outputs.append(ERROR_MESSAGES[ErrorCode.LLM_UNAVAILABLE])
+                break
+            finally:
+                step = len(self.last_trace.agent_steps) + 1
+                self.last_trace.timings[f"agent {step}"] = time.perf_counter() - start
+            self.last_trace.agent_steps.append(raw)
+            try:
+                decision = AgentDecision.model_validate(raw)
+            except ValidationError:
+                logger.warning("décision de l'agent %s invalide, rejetée", agent.name)
+                memory.add(AgentRole.SYSTEM, "ta décision était invalide : le code l'a rejetée.")
+                continue
+
+            if decision.action is AgentAction.REPLY:
+                text = (decision.reply or "").strip()
+                memory.add(AgentRole.AGENT, text)
+                outputs.append(sanitize_display(agent.render_reply(text)))
+                break
+            if decision.action is AgentAction.HAND_BACK:
+                logger.info("l'agent %s rend la main", agent.name)
+                memory.add(AgentRole.SYSTEM, "tu as rendu la main au cerveau de Kai.")
+                self._leave_mode()
+                reply = self._handle_with_brain(message, allow_handoff=False)
+                outputs.append(reply.text)
+                return Reply("\n\n".join(outputs), reply.capability, reply.error)
+
+            capability_name = decision.capability
+            reply_text = self._agent_call(agent, decision)
+            if reply_text:
+                outputs.append(reply_text)
+            if self._pending is not None:
+                break  # une confirmation attend Hamza : le tour s'arrête là
+        else:
+            outputs.append(STEP_LIMIT)
+        return Reply("\n\n".join(outputs), capability_name, agent=agent.name)
+
+    def _agent_call(self, agent: AgentSpec, decision: AgentDecision) -> str:
+        """Une capacité demandée par un agent. Renvoie ce qui s'affiche à Hamza."""
+        memory = self._memories[agent.name]
+        capability = agent.registry.get(decision.capability or "")
+        if capability is None:
+            memory.add(AgentRole.SYSTEM, f"capacité inconnue : {decision.capability!r}.")
+            return ""
+        try:
+            params = capability.input_model.model_validate(decision.params)
+        except ValidationError as exc:
+            errors = "; ".join(f"{'.'.join(map(str, e['loc']))} : {e['msg']}" for e in exc.errors())
+            memory.add(AgentRole.SYSTEM, f"paramètres refusés pour {capability.name} : {errors}")
+            return ""
+        if isinstance(capability, ActionCapability):
+            return self._propose(capability, params, agent.name).text
+        if not isinstance(capability, Capability):
+            return ERROR_MESSAGES[ErrorCode.INTERNAL_ERROR]
+        verdict = policy(
+            capability.permissions,
+            allowed=self._allowed_for(agent.name),
+            provenance=agent.provenance,
+            action=None,
+        )
+        if verdict is not Verdict.EXECUTE:
+            self._log(agent.name, f"capacité {capability.name} refusée par la politique du cœur.")
+            return ERROR_MESSAGES[ErrorCode.NOT_ALLOWED]
+        result = self._run(capability, params)
+        observation = result.agent_view if result.agent_view is not None else result.display
+        self._log(
+            agent.name,
+            self._trace(capability.name, None, result),
+            observation=observation if result.ok else None,
+        )
+        if result.error is not None:
+            return ERROR_MESSAGES[result.error]
+        return sanitize_display(result.display)
 
     def _fail(self, capability: str | None, error: ErrorCode) -> Reply:
         self._remember(Role.TRACE, f"échec du traitement : code {error.value}")
         return Reply(ERROR_MESSAGES[error], capability, error)
 
     @staticmethod
-    def _trace(name: str, params: dict[str, Any], result: CapabilityResult) -> str:
+    def _trace(name: str, params: dict[str, Any] | None, result: CapabilityResult) -> str:
         status = "succès" if result.ok else f"échec, code {result.error}"
+        shown = f", paramètres {json.dumps(params)}" if params is not None else ""
         trace = (
-            f"capacité {name} exécutée ({status}), paramètres {json.dumps(params)}. "
+            f"capacité {name} exécutée ({status}){shown}. "
             "Le résultat a été affiché directement à Hamza ; tu n'en connais pas le contenu."
         )
         if result.facts is not None:
@@ -509,7 +736,19 @@ class Kai:
             "précédente (période, expéditeur, non lus…) ; un filtre précisé à nouveau remplace "
             "l'ancien, et seulement lui ; « tous mes mails », « toute ma boîte », « en tout » "
             "remettent tous les filtres à zéro.\n"
+            f"{self._agents_prompt()}"
             "- « le premier », « le deuxième », « le dernier » : position dans la DERNIÈRE liste "
             "affichée, donnée par les faits de la dernière trace (`displayed` pour un résumé, "
             "`refs` pour une recherche), jamais par l'ordre des numéros."
+        )
+
+    def _agents_prompt(self) -> str:
+        if not self._agents:
+            return ""
+        lines = "".join(
+            f"  - {agent.name} : {agent.description}\n" for agent in self._agents.values()
+        )
+        return (
+            "- Agents de domaine : pour une demande de leur domaine, action=handoff avec "
+            "agent=<nom> ; l'agent traitera ce message et les suivants.\n" + lines
         )

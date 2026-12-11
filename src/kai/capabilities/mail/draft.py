@@ -137,6 +137,7 @@ class MailDraft(ActionCapability[MailDraftInput]):
     nature = Nature.SUBAGENT
     permissions = frozenset({Permission.MAIL_READ, Permission.MAIL_WRITE})
     input_model = MailDraftInput
+    creates_only = True  # un brouillon ne touche à rien d'existant (ADR 0021, Q6)
 
     def __init__(self, source: DraftContextSource, writer: DraftWriter, llm: LLMClient) -> None:
         self._source = source

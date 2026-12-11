@@ -33,6 +33,7 @@ class PendingAction:
     proposal: Proposal
     verdict: Verdict
     code: str | None = None  # pour CONFIRM_WITH_CODE
+    owner: str | None = None  # agent qui l'a proposée ; None = le cerveau
 
     def expected(self) -> str:
         return f"{CONFIRM_WORD} {self.code}" if self.code else CONFIRM_WORD
@@ -58,6 +59,7 @@ def is_undo(message: str) -> bool:
 class JournalEntry:
     capability: ActionCapability[Any]
     record: Any
+    owner: str | None = None
 
 
 class UndoJournal:

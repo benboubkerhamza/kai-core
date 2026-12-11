@@ -77,3 +77,22 @@ def test_irreversible_or_visible_needs_a_code(
 ) -> None:
     verdict = policy(WRITE, allowed=ALL, provenance=provenance, action=profile)
     assert verdict is Verdict.CONFIRM_WITH_CODE
+
+
+def test_contaminated_creates_only_executes_but_modifying_needs_confirmation() -> None:
+    def profile(creates_only: bool) -> ActionProfile:
+        return ActionProfile(
+            irreversible=False,
+            visible_to_others=False,
+            count=1,
+            touches_suspicious=False,
+            creates_only=creates_only,
+        )
+
+    contaminated = Provenance.CONTAMINATED
+    assert policy(WRITE, allowed=ALL, provenance=contaminated, action=profile(True)) is (
+        Verdict.EXECUTE
+    )
+    assert policy(WRITE, allowed=ALL, provenance=contaminated, action=profile(False)) is (
+        Verdict.CONFIRM
+    )

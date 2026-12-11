@@ -136,6 +136,9 @@ class CapabilityResult(BaseModel):
     display: str
     facts: SafeFacts | None = None
     error: ErrorCode | None = None
+    # Ce que lit un AGENT de domaine (ADR 0021) quand ce n'est pas `display` (ex. des mails
+    # chargés sans être affichés). Jamais transmis au cerveau, comme `display`.
+    agent_view: str | None = None
 
     @property
     def ok(self) -> bool:
@@ -229,6 +232,9 @@ class ActionCapability[InT: BaseModel](BaseCapability[InT]):
 
     irreversible: ClassVar[bool] = False
     visible_to_others: ClassVar[bool] = False
+    # Crée seulement un objet privé, sans toucher à l'existant (un brouillon) : même un agent
+    # contaminé peut l'exécuter sans confirmation (ADR 0021, Q6).
+    creates_only: ClassVar[bool] = False
 
     @abstractmethod
     def propose(self, params: InT, ctx: ActionContext) -> Proposal | CapabilityResult: ...
