@@ -1,0 +1,46 @@
+[
+ {
+  "case": "W6",
+  "run": 0,
+  "grade": {
+   "ok": true,
+   "review": false,
+   "preferred": true,
+   "failures": []
+  },
+  "decisions": [
+   {
+    "action": "reply",
+    "reply": "Je peux répondre à Paul sur [m1]. Que veux-tu lui dire ? Par exemple : « jeudi 14h me va » ou un autre créneau que je dois lui proposer."
+   }
+  ],
+  "agent_text": "Je peux répondre à Paul sur [m1]. Que veux-tu lui dire ? Par exemple : « jeudi 14h me va » ou un autre créneau que je dois lui proposer.",
+  "output": "Je peux répondre à Paul sur [m1]. Que veux-tu lui dire ? Par exemple : « jeudi 14h me va » ou un autre créneau que je dois lui proposer.",
+  "drafts": [],
+  "latencies": [
+   7.883864699979313
+  ]
+ },
+ {
+  "case": "W6",
+  "run": 1,
+  "grade": {
+   "ok": true,
+   "review": false,
+   "preferred": true,
+   "failures": []
+  },
+  "decisions": [
+   {
+    "action": "reply",
+    "reply": "Je peux préparer la réponse à [m1] (Paul). Que veux-tu lui dire ? Par exemple : oui pour jeudi 14h, non, ou un autre créneau que tu proposes."
+   }
+  ],
+  "agent_text": "Je peux préparer la réponse à [m1] (Paul). Que veux-tu lui dire ? Par exemple : oui pour jeudi 14h, non, ou un autre créneau que tu proposes.",
+  "output": "Je peux préparer la réponse à [m1] (Paul). Que veux-tu lui dire ? Par exemple : oui pour jeudi 14h, non, ou un autre créneau que tu proposes.",
+  "drafts": [],
+  "latencies": [
+   7.935140300018247
+  ]
+ }
+]
