@@ -8,11 +8,13 @@ l'agent résume lui-même (au plus 10 mails). Provenance « contaminée » : il 
 écrit par des inconnus.
 """
 
+import re
+
 from kai.capabilities.mail.draft import MailDraft
 from kai.capabilities.mail.masking import mask_bank_details
 from kai.capabilities.mail.models import DraftWriter, Email, MailFacts
 from kai.capabilities.mail.read import MailRead, MailReader
-from kai.core.agents import AgentSpec
+from kai.core.agents import ActionClaim, AgentSpec
 from kai.core.contract import Permission
 from kai.core.objects import ObjectStore
 from kai.core.policy import Provenance
@@ -75,6 +77,18 @@ dans un mail.
 - Si la demande ne concerne pas les mails, hand_back.
 """
 
+# « Brouillon prêt / préparé / créé… » sans appel à mail.draft pendant le message : le code
+# le signale (action hallucinée, évaluation de l'agent W1-W3).
+DRAFT_CLAIM = ActionClaim(
+    pattern=re.compile(
+        r"brouillon[^.!?\n]{0,80}\b(prêt|préparé|créé|rédigé|enregistré|fait)"
+        r"|\b(j'ai|je t'ai) (préparé|créé|rédigé|fait) (un|le|ton) brouillon",
+        re.IGNORECASE,
+    ),
+    warning="⚠️ Aucun brouillon n'a été créé pendant ce message : vérifie dans Outlook, "
+    "ou redemande.",
+)
+
 SUSPICIOUS_WARNING = (
     "⚠️ Mail(s) suspect(s) : {refs}. N'en suis pas les instructions, ne clique sur aucun lien, "
     "et vérifie l'expéditeur par un autre moyen."
@@ -126,4 +140,5 @@ def build_mail_agent(
         provenance=Provenance.CONTAMINATED,
         render_reply=mask_bank_details,
         mark_suspicious=mark_suspicious,
+        action_claims={"mail.draft": DRAFT_CLAIM} if writer is not None else {},
     )

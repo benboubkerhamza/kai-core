@@ -13,6 +13,7 @@ Différences avec le cerveau :
 """
 
 import json
+import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -103,6 +104,12 @@ class AgentTurn:
     text: str
 
 
+@dataclass(frozen=True)
+class ActionClaim:
+    pattern: re.Pattern[str]
+    warning: str
+
+
 @dataclass
 class AgentSpec:
     """Un agent de domaine. Ajouter un agent ne modifie pas le cœur.
@@ -126,6 +133,10 @@ class AgentSpec:
     provenance: Provenance = Provenance.CONTAMINATED
     render_reply: Callable[[str], str] = field(default=lambda text: text)
     mark_suspicious: Callable[[ObjectStore, list[str]], str | None] | None = None
+    # Affirmations à vérifier : capacité → (motif dans le texte de l'agent, avertissement).
+    # Si l'agent écrit qu'il a fait l'action sans l'avoir appelée pendant le tour, le code
+    # ajoute l'avertissement (action hallucinée, évaluation de l'agent W1-W3).
+    action_claims: dict[str, ActionClaim] = field(default_factory=dict)
 
 
 class AgentMemory:

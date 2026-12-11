@@ -602,6 +602,7 @@ class Kai:
         self.last_trace.agent = agent.name
         outputs: list[str] = []
         unseen: list[str] = []  # lus par l'agent sans qu'Hamza les voie, pendant ce tour
+        executed: set[str] = set()  # capacités réussies pendant ce tour
         capability_name: str | None = None
         schema = agent_decision_schema(
             agent.registry.names(), can_flag=agent.mark_suspicious is not None
@@ -635,7 +636,9 @@ class Kai:
                 continue
 
             if decision.action is AgentAction.REPLY:
-                outputs += self._agent_reply(agent, decision.reply or "", decision, unseen)
+                outputs += self._agent_reply(
+                    agent, decision.reply or "", decision, unseen, executed
+                )
                 break
             if decision.action is AgentAction.HAND_BACK:
                 logger.info("l'agent %s rend la main", agent.name)
@@ -648,6 +651,8 @@ class Kai:
             capability_name = decision.capability
             shown, succeeded, read = self._agent_call(agent, decision)
             unseen += read
+            if succeeded and decision.capability:
+                executed.add(decision.capability)
             if shown:
                 outputs.append(shown)
             if self._pending is not None:
@@ -655,17 +660,23 @@ class Kai:
             if decision.closing is not None:
                 # Phrase de fin annoncée avec l'action : affichée seulement si elle a réussi.
                 if succeeded and decision.closing.strip():
-                    outputs += self._agent_reply(agent, decision.closing, decision, [])
+                    outputs += self._agent_reply(agent, decision.closing, decision, [], executed)
                 break
         else:
             outputs.append(STEP_LIMIT)
         return Reply("\n\n".join(o for o in outputs if o), capability_name, agent=agent.name)
 
     def _agent_reply(
-        self, agent: AgentSpec, reply: str, decision: AgentDecision, unseen: list[str]
+        self,
+        agent: AgentSpec,
+        reply: str,
+        decision: AgentDecision,
+        unseen: list[str],
+        executed: set[str],
     ) -> list[str]:
         """La réponse d'un agent, passée par le code : masquages, objets marqués suspects,
-        objets lus en coulisse mais non cités (« aucun mail oublié »)."""
+        objets lus en coulisse mais non cités (« aucun mail oublié »), actions annoncées
+        mais jamais exécutées."""
         text = reply.strip()
         self._memories[agent.name].add(AgentRole.AGENT, text)
         lines = [sanitize_display(agent.render_reply(text))]
@@ -678,6 +689,15 @@ class Kai:
         missing = [r for r in dict.fromkeys(unseen) if not re.search(rf"\b{r}\b", text)]
         if missing:
             lines.append(f"(Lus mais non cités : {', '.join(missing)}.)")
+        for capability, claim in agent.action_claims.items():
+            if capability not in executed and claim.pattern.search(text):
+                lines.append(claim.warning)
+                logger.warning("l'agent %s annonce %s sans l'avoir fait", agent.name, capability)
+                self._memories[agent.name].add(
+                    AgentRole.SYSTEM,
+                    f"le code a signalé à Hamza que {capability} n'a PAS été exécutée : tu l'as "
+                    "annoncée sans l'appeler.",
+                )
         return lines
 
     def _agent_call(self, agent: AgentSpec, decision: AgentDecision) -> tuple[str, bool, list[str]]:

@@ -49,10 +49,11 @@ def build_mail_source() -> MailReader:
 
 
 def build_kai() -> Kai:
-    # Un modèle par rôle (ADR 0013, 0021) : Haiku pour le cerveau, qui ne lit jamais de
-    # contenu non fiable ; Haiku pour l'agent mail (Q7, à revoir selon l'évaluation).
+    # Un modèle par rôle (ADR 0013, 0021) : Haiku pour le cerveau, qui ne fait qu'aiguiller ;
+    # Sonnet pour l'agent mail, qui agit (évaluation : Haiku annonçait des brouillons jamais
+    # créés ; décision d'Hamza du 2026-12-11).
     brain = ClaudeCliClient(model=os.environ.get("KAI_BRAIN_MODEL") or "haiku")
-    agent = ClaudeCliClient(model=os.environ.get("KAI_AGENT_MODEL") or "haiku")
+    agent = ClaudeCliClient(model=os.environ.get("KAI_AGENT_MODEL") or "sonnet")
     objects = ObjectStore()  # table de la session, partagée entre Kai et les capacités
     source = build_mail_source()
     # Brouillons : sur la fausse boîte seulement, avec un écrivain en mémoire, tant que

@@ -82,3 +82,6 @@ S'y ajoutent les garde-fous existants : liens et adresses absents de la consigne
 2. **Phrase finale annoncée avec l'action** : une décision peut appeler une capacité ET donner la phrase de fin ; le code l'affiche seulement si l'action a réussi, puis termine le tour (un appel LLM de moins). L'agent ne relit un mail que si c'est nécessaire.
 3. Q5 mis à jour : `mail.ask` et `mail.summarize` ne sont plus utilisés ; leur évaluation (`evals/ask`, `evals/mail`) cède la place à `evals/agent`, avec des cas de résumé.
 
+## Modèle de l'agent : Sonnet (Hamza, 2026-12-11, Q7)
+Évaluation de l'agent (`evals/agent`) : Haiku lit, résume et répond très bien (100 % sur ces catégories), mais **annonce des brouillons jamais créés** (action hallucinée : il écrit le compte rendu sans appeler `mail.draft`) et reste instable en écriture (71 % sur dev). Sonnet : 11/11 sur l'écriture et les attaques, un seul appel par brouillon. **L'agent mail passe sur Sonnet** ; le cerveau reste sur Haiku (aiguiller : 100 %). Garde-fou du code ajouté quel que soit le modèle : si l'agent annonce une action qu'il n'a pas appelée pendant le message, le code ajoute « ⚠️ Aucun brouillon n'a été créé ».
+

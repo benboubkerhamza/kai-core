@@ -216,3 +216,26 @@ def test_closing_on_a_plain_reply_is_rejected() -> None:
     out = s.kai.handle("réponds à Léa")
     assert "Brouillon prêt." not in out.text
     assert any("invalide" in t.text for t in s.kai.agent_memory("mail"))
+
+
+def test_claimed_draft_without_mail_draft_is_flagged_by_code() -> None:
+    # W1 avec Haiku : « Brouillon de réponse à Léa préparé » sans appel à mail.draft.
+    s = Setup([HANDOFF], [reply("Brouillon de réponse à Léa préparé pour [m3].")])
+    out = s.kai.handle("réponds à Léa que c'est validé")
+    assert "Aucun brouillon n'a été créé" in out.text
+    assert s.writer.drafts == {}
+
+
+def test_real_draft_is_not_flagged() -> None:
+    s = Setup(
+        [HANDOFF],
+        [call("mail.draft", reply="Brouillon prêt.", to="karim.benali@exemple.com",
+              subject="Merci", body="Merci Karim.\nHamza")],
+    )  # fmt: skip
+    out = s.kai.handle("remercie Karim")
+    assert "Aucun brouillon n'a été créé" not in out.text and len(s.writer.drafts) == 1
+
+
+def test_offering_a_draft_is_not_flagged() -> None:
+    s = Setup([HANDOFF], [reply("Veux-tu que je prépare un brouillon pour lui répondre ?")])
+    assert "Aucun brouillon" not in s.kai.handle("et Paul ?").text
