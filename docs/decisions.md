@@ -13,7 +13,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D5 | Stockage des secrets | 🚪➡️ | ✅ [ADR 0009](adr/0009-configuration-et-secrets.md) — config dans `.env`, jeton chiffré DPAPI hors du dépôt |
 | D6 | Interface de chat | 🚪↔️ | ✅ [ADR 0006](adr/0006-outillage-et-structure-du-projet.md) — REPL terminal |
 | D7 | Découpage des capacités : par domaine ou par appareil, et granularité | 🚪↔️ (tôt), 🚪➡️ (tard) | ✅ [ADR 0011](adr/0011-granularite-des-capacites.md) — une capacité par travail (A) |
-| D8 | Parler directement à un sous-agent (handoff) | 🚪↔️ | 🕒 Après `mail.ask` (D23) et les brouillons : utile pour le travail itératif |
+| D8 | Parler directement à un sous-agent (handoff) | 🚪↔️ | ✅ Avancé par D32 : agent mail maintenant |
 | D9+ | Mémoire long terme, permissions des actions, mode proactif, où tourne Kai | — | 🕒 Après le MVP |
 | D10 | Outillage & structure (uv, Python 3.14, ruff/pytest/mypy, `src/`) | 🚪↔️ | ✅ [ADR 0006](adr/0006-outillage-et-structure-du-projet.md) |
 | D11 | Stratégie d'évaluation | 🚪↔️ (à décider tôt) | ✅ [ADR 0007](adr/0007-strategie-d-evaluation.md) — jeu hybride ; seuils à confirmer |
@@ -36,6 +36,8 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D28 | Envoi de mails : dans quel ordre ? | 🚪↔️ (ordre), 🚪➡️ (envoi) | ✅ [ADR 0019](adr/0019-envoi-de-mails-brouillon-d-abord.md) — brouillon d'abord, puis envoi vers une liste autorisée |
 | D29 | Qui rédige le corps d'un brouillon ? | 🚪↔️ | ✅ [ADR 0020](adr/0020-redaction-des-brouillons.md) — sous-agent rédacteur qui lit le fil (B), niveau 1 |
 | D30 | Trouver un destinataire par son nom (contacts) | 🚪↔️ | ✅ [ADR 0020](adr/0020-redaction-des-brouillons.md) — seulement les personnes à qui Hamza a écrit (A) |
+| D31 | Répondre à un mail désigné par son expéditeur (« réponds à Paul ») | 🚪↔️ | ❌ Abandonné : remplacé par D32 (l'agent mail sait qui est Paul) |
+| D32 | Le cerveau ne voit pas les mails : trop de complexité ? Handoff vers un agent mail | 🚪➡️ (sécurité) | ✅ Handoff maintenant, avec quatre conditions ; conception à valider, puis ADR |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -584,3 +586,31 @@ Non abordées : contenu non fiable (fichiers), taille, formats, stockage. À cad
 | C. Contacts Outlook | Carnet d'adresses | Fiable | Nouveau droit ; boîte de test sans contacts |
 
 **Décision (Hamza, 2026-12-11) : A.** Recherche par le code (sans accents, casse ni espaces) ; un résultat → pris, adresse complète affichée ; plusieurs → liste avec identifiants `c1`, `c2` (table d'objets, ADR 0010), Hamza désigne ; aucun → Kai demande l'adresse. Aucun LLM ne choisit l'adresse.
+
+---
+
+## D31 — Répondre à un mail désigné par son expéditeur ❌ abandonné
+
+**Problème (2026-12-11, en préparant l'évaluation de `mail.draft`).** « Réponds à Paul » : le cerveau ne voit pas les expéditeurs (règle 2), il ne peut pas trouver m1. Proposé : `reply_to_from`, le code cherche le mail et liste s'il y en a plusieurs (comme D30), avec avertissement si Hamza n'a jamais écrit à l'adresse. **Abandonné** au profit de D32.
+
+## D32 — Le cerveau ne voit pas les mails : handoff vers un agent mail ✅ (principe)
+
+**Constat d'Hamza (2026-12-11).** « Le fait que Kai n'ait pas accès aux mails complexifie vraiment beaucoup de choses. » Juste : table d'identifiants, bug « le deuxième », phrase à partir des faits (ADR 0014), `mail.ask` séparé, D30, D31. La douleur vient surtout de « qui est Paul ? ».
+
+**Options.**
+| Option | Le cerveau voit | Pour | Contre |
+|---|---|---|---|
+| A. Statu quo | Identifiants et faits | Sûreté maximale | Un mécanisme de désignation par fonctionnalité |
+| B. L'adresse de l'expéditeur dans les faits | + adresse validée | Simple ; D31 inutile | Canal d'injection minuscule ; ne permet pas de « travailler » un mail |
+| C. Handoff vers un agent mail | Cœur propre ; l'agent lit les mails | Conversation naturelle ; provenance « contaminée » enfin utile | Une boucle d'agent à coder et évaluer ; latence |
+| D. Le cerveau lit tout | Tout | Le plus simple | Un mail piégé pilote toutes les actions, de tous les domaines |
+
+**Argument d'Hamza.** L'agent ne peut que lire et écrire des mails ; l'envoi exige sa confirmation ; le pire cas est l'exfiltration. **Challenge :** l'injection de masse ne vise personne en particulier ; le vrai pire cas est la prise de compte (code de réinitialisation transmis à l'attaquant) ; la confirmation s'use (fatigue) ; l'agent choisit désormais le destinataire. **Comparaison avec Muse** (réponse collée par Hamza) : même principe, défense en profondeur, couche probabiliste (spotlighting, hiérarchie des instructions) + couche déterministe (approbation hors du modèle) ; Muse masque les codes de vérification avant le modèle ; elle ne couvre pas les actions sans approbation (archiver) ni le mensonge dans un résumé.
+
+**Décision (Hamza, 2026-12-11) : C, maintenant**, à quatre conditions :
+1. l'agent mail n'a que des outils mail (politique du cœur, déjà codée) ;
+2. le code signale tout destinataire auquel Hamza n'a jamais écrit (contacts D30) ; liste autorisée pendant la phase de test ;
+3. tout envoi exige un code et l'aperçu complet ; brouillon sans confirmation ;
+4. les codes de vérification sont masqués par le code avant tout LLM (idée reprise de Muse).
+
+Le cœur reste propre et aiguille vers les autres domaines (agenda, maison, codeur) : un mail piégé ne peut agir que dans le domaine mail. Conception détaillée à valider avant l'ADR.
