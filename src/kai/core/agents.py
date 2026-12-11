@@ -60,6 +60,10 @@ class AgentDecision(BaseModel):
             raise ValueError("call_capability sans capacité")
         if self.action is AgentAction.REPLY and not (self.reply and self.reply.strip()):
             raise ValueError("reply sans texte")
+        if self.final and self.action is not AgentAction.CALL_CAPABILITY:
+            # Évaluation de l'agent (W1, W2) : « final » sur une simple réponse servait à
+            # annoncer une action jamais appelée. Rejeté : l'agent doit réessayer.
+            raise ValueError("final seulement avec call_capability")
         return self
 
 

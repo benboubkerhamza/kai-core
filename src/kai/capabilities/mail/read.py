@@ -14,9 +14,9 @@ masqués) ; l'agent le reçoit délimité comme donnée.
 """
 
 import logging
-from typing import ClassVar, Protocol
+from typing import ClassVar, Protocol, Self
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from kai.capabilities.mail.capability import keep_most_recent, mails_from_session, register_listed
 from kai.capabilities.mail.models import (
@@ -52,7 +52,26 @@ class MailReader(MailSource, DraftContextSource, Protocol):
 
 
 class MailReadInput(MailSelection):
-    NON_QUERY_FIELDS: ClassVar[frozenset[str]] = frozenset({"refs", "show", "with_thread"})
+    NON_QUERY_FIELDS: ClassVar[frozenset[str]] = frozenset(
+        {"refs", "show", "with_thread", "position"}
+    )
+
+    position: int | None = Field(
+        default=None,
+        ge=1,
+        le=50,
+        description="« Le deuxième », « le dernier de la liste » : la position dans la DERNIÈRE "
+        "liste AFFICHÉE par le code (2). Le code retrouve le mail. Exclusif avec refs et la "
+        "requête.",
+    )
+
+    @model_validator(mode="after")
+    def _position_alone(self) -> Self:
+        if self.position is not None and (
+            self.refs or self.as_query().model_dump(exclude_none=True)
+        ):
+            raise ValueError("position seule : ni identifiants ni requête")
+        return self
 
     show: bool = Field(
         default=False,
@@ -104,6 +123,11 @@ class MailRead(Capability[MailReadInput]):
             return CapabilityResult(display="", error=ErrorCode.INTERNAL_ERROR)
 
     def _run(self, params: MailReadInput) -> CapabilityResult:
+        if params.position is not None:
+            ref = self._objects.at_position(params.position)
+            if ref is None:
+                return CapabilityResult(display="", error=ErrorCode.NOT_FOUND)
+            params = params.model_copy(update={"refs": [ref], "position": None})
         if params.refs:
             found = mails_from_session(self._objects, params.refs)
             if found is None:
@@ -126,6 +150,7 @@ class MailRead(Capability[MailReadInput]):
         read_refs = [refs[m.id] for m in ordered]
 
         if params.show and found:
+            self._objects.set_displayed([refs[m.id] for m in found])
             full = len(found) <= FULL_LIMIT
             display = (
                 render_full(label, found, refs)

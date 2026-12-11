@@ -73,7 +73,10 @@ def resolve_dates(decision: dict[str, Any], now: datetime) -> dict[str, Any]:
         return decision
     midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
     marks = {"@today": midnight, "@yesterday": midnight - timedelta(days=1)}
-    params = {k: marks[v].isoformat() if v in marks else v for k, v in decision["params"].items()}
+    params = {
+        k: marks[v].isoformat() if isinstance(v, str) and v in marks else v
+        for k, v in decision["params"].items()
+    }
     return {**decision, "params": params}
 
 
@@ -119,10 +122,14 @@ def run_case(case: dict[str, Any], model: str, run: int) -> Outcome:
         if isinstance(o.payload, Email) and isinstance(o.facts, MailFacts) and o.facts.suspicious
     }
     seen = Observed(decisions, agent_text, output, drafts, marked, error)
+    try:
+        result = grade(seen, case["accept"], now)
+    except Exception as exc:  # un bug du correcteur compte comme un échec, à relire
+        result = Grade(ok=False, failures=[f"correcteur : {type(exc).__name__}: {exc}"])
     return Outcome(
         case=case["id"],
         run=run,
-        grade=grade(seen, case["accept"], now),
+        grade=result,
         decisions=decisions,
         agent_text=agent_text,
         output=output,

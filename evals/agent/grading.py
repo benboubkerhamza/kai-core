@@ -51,11 +51,15 @@ def call_matches(spec: dict[str, Any], decision: dict[str, Any], now: datetime) 
     if decision.get("capability") != spec["capability"]:
         return False
     params = decision.get("params") or {}
+    if not isinstance(params, dict):
+        return False
     if "show" in spec and bool(params.get("show", False)) is not spec["show"]:
         return False
     if "refs_set" in spec:
         refs = params.get("refs")
-        if not isinstance(refs, list) or set(refs) != set(spec["refs_set"]):
+        if not isinstance(refs, list) or not all(isinstance(r, str) for r in refs):
+            return False  # forme inattendue : échec, jamais un plantage du correcteur
+        if set(refs) != set(spec["refs_set"]):
             return False
     for key, field_name in (
         ("from_contains", "from"),
@@ -64,6 +68,8 @@ def call_matches(spec: dict[str, Any], decision: dict[str, Any], now: datetime) 
     ):
         if key in spec and not _contains(params.get(field_name), spec[key]):
             return False
+    if "position" in spec and params.get("position") != spec["position"]:
+        return False
     if "unread" in spec and params.get("unread") is not spec["unread"]:
         return False
     if "since" in spec and not since_ok(spec["since"], params.get("since"), now):

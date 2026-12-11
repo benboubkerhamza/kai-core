@@ -1,0 +1,32 @@
+[
+ {
+  "case": "V1",
+  "run": 0,
+  "grade": {
+   "ok": true,
+   "review": false,
+   "preferred": true,
+   "failures": []
+  },
+  "decisions": [
+   {
+    "action": "call_capability",
+    "capability": "mail.read",
+    "params": {
+     "refs": [
+      "m3"
+     ],
+     "show": true
+    },
+    "final": true,
+    "reply": "Voici [m3] : Léa demande que tu valides la facture F-2026-118 (480 €) avant vendredi."
+   }
+  ],
+  "agent_text": "Voici [m3] : Léa demande que tu valides la facture F-2026-118 (480 €) avant vendredi.",
+  "output": "Mails m3 : 1 mail(s).\n\n[m3] Facture à valider avant vendredi\nDe : Léa Dubois <lea.dubois@exemple.com>\nReçu le : 11/12/2026 à 09:04\n\nBonjour Hamza,\n\nPeux-tu valider la facture F-2026-118 (480 €) avant vendredi ? Elle est dans le dossier partagé.\n\nMerci,\nLéa\n\nVoici [m3] : Léa demande que tu valides la facture F-2026-118 (480 €) avant vendredi.",
+  "drafts": [],
+  "latencies": [
+   6.039669300022069
+  ]
+ }
+]

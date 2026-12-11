@@ -33,6 +33,18 @@ class ObjectStore:
         self._kind_of_prefix: dict[str, str] = {}
         self._counters: dict[str, int] = {}
         self._brain_view_limit = brain_view_limit
+        self._displayed: tuple[str, ...] = ()
+
+    # « Le deuxième » : position dans la DERNIÈRE liste affichée par le code. C'est le code
+    # qui possède l'ordre d'affichage, jamais un LLM qui compte (bug « le deuxième »,
+    # évaluation de l'agent, cas S5).
+    def set_displayed(self, refs: list[str]) -> None:
+        self._displayed = tuple(refs)
+
+    def at_position(self, position: int) -> str | None:
+        if 1 <= position <= len(self._displayed):
+            return self._displayed[position - 1]
+        return None
 
     def register(self, *, kind: str, prefix: str, key: str, payload: Any, facts: SafeFacts) -> str:
         """Enregistre un objet et renvoie son identifiant.

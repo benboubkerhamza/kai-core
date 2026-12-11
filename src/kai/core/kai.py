@@ -626,7 +626,11 @@ class Kai:
                 decision = AgentDecision.model_validate(raw)
             except ValidationError:
                 logger.warning("décision de l'agent %s invalide, rejetée", agent.name)
-                memory.add(AgentRole.SYSTEM, "ta décision était invalide : le code l'a rejetée.")
+                memory.add(
+                    AgentRole.SYSTEM,
+                    "ta décision était invalide, le code l'a rejetée : final=true seulement avec "
+                    "call_capability ; une action n'existe que si tu appelles sa capacité.",
+                )
                 continue
 
             if decision.action is AgentAction.REPLY:
