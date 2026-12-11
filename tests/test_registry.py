@@ -7,7 +7,6 @@ from kai.core.contract import (
     ActionOutcome,
     Capability,
     CapabilityResult,
-    ErrorCode,
     Nature,
     Permission,
     Proposal,
@@ -86,7 +85,7 @@ class _Action(ActionCapability[NoInput]):
     permissions = frozenset({Permission.MAIL_WRITE})
     input_model = NoInput
 
-    def propose(self, params: NoInput, ctx: ActionContext) -> Proposal | ErrorCode:
+    def propose(self, params: NoInput, ctx: ActionContext) -> Proposal | CapabilityResult:
         return Proposal(preview="", count=1)
 
     def execute(self, proposal: Proposal, ctx: ActionContext) -> ActionOutcome:

@@ -47,10 +47,10 @@ class TagAction(ActionCapability[RefsInput]):
         self.tagged: set[str] = set()
         self.executions = 0
 
-    def propose(self, params: RefsInput, ctx: ActionContext) -> Proposal | ErrorCode:
+    def propose(self, params: RefsInput, ctx: ActionContext) -> Proposal | CapabilityResult:
         objects = [ctx.objects.get(ref) for ref in params.refs]
         if any(o is None for o in objects):
-            return ErrorCode.NOT_FOUND
+            return CapabilityResult(display="", error=ErrorCode.NOT_FOUND)
         suspicious = any(getattr(o.facts, "suspicious", False) for o in objects if o)
         return Proposal(
             preview=f"Étiqueter {', '.join(params.refs)} {PREVIEW_CANARY}",
@@ -83,7 +83,7 @@ class SendAction(ActionCapability[RefsInput]):
     def __init__(self) -> None:
         self.sent = 0
 
-    def propose(self, params: RefsInput, ctx: ActionContext) -> Proposal | ErrorCode:
+    def propose(self, params: RefsInput, ctx: ActionContext) -> Proposal | CapabilityResult:
         return Proposal(preview="Envoyer.", targets=tuple(params.refs), count=1)
 
     def execute(self, proposal: Proposal, ctx: ActionContext) -> ActionOutcome:

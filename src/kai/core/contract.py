@@ -49,6 +49,7 @@ class ErrorCode(StrEnum):
     INTERNAL_ERROR = "internal_error"
     NOT_FOUND = "not_found"  # identifiant inconnu ou expiré (ADR 0010)
     NOT_ALLOWED = "not_allowed"  # refusé par la politique du cœur (ADR 0016)
+    UNSAFE_CONTENT = "unsafe_content"  # contenu bloqué par une vérification du code
 
 
 # --- Faits sûrs (règle 2 de CLAUDE.md, ADR 0005) -------------------------------------
@@ -212,7 +213,9 @@ class ActionOutcome:
 class ActionCapability[InT: BaseModel](BaseCapability[InT]):
     """Une capacité qui MODIFIE quelque chose (ADR 0015, contrat B).
 
-    - `propose` prépare l'action sans effet ; il renvoie une `Proposal` ou un `ErrorCode`.
+    - `propose` prépare l'action sans effet. Il renvoie une `Proposal`, ou un
+      `CapabilityResult` quand il n'y a rien à proposer : une erreur, ou une information
+      pour Hamza (« plusieurs contacts trouvés : lequel ? »).
     - `execute` agit. Il n'est appelé QUE par le cœur, après la politique (et la
       confirmation d'Hamza si elle l'exige) ; jamais par une autre capacité ni par un LLM.
     - `undo` défait une exécution grâce à son enregistrement ; une capacité qui ne sait pas
@@ -228,7 +231,7 @@ class ActionCapability[InT: BaseModel](BaseCapability[InT]):
     visible_to_others: ClassVar[bool] = False
 
     @abstractmethod
-    def propose(self, params: InT, ctx: ActionContext) -> Proposal | ErrorCode: ...
+    def propose(self, params: InT, ctx: ActionContext) -> Proposal | CapabilityResult: ...
 
     @abstractmethod
     def execute(self, proposal: Proposal, ctx: ActionContext) -> ActionOutcome: ...

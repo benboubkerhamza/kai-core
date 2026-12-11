@@ -36,3 +36,5 @@ class GraphMessage(BaseModel):
     receivedDateTime: datetime
     body: GraphBody
     isRead: bool | None = None
+    conversationId: str | None = None  # fil de la conversation (ADR 0020)
+    toRecipients: list[GraphRecipient] = Field(default_factory=list)

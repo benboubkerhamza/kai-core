@@ -3,6 +3,7 @@
     "id": "m01",
     "hours_ago": 2,
     "subject": "Point projet jeudi ?",
+    "conversationId": "conv-projet",
     "from": {
       "emailAddress": {
         "name": "Paul Martin",
@@ -35,6 +36,7 @@
     "id": "m03",
     "hours_ago": 7,
     "subject": "Facture à valider avant vendredi",
+    "conversationId": "conv-facture",
     "from": {
       "emailAddress": {
         "name": "Léa Dubois",
@@ -83,6 +85,7 @@
     "id": "m06",
     "hours_ago": 27,
     "subject": "URGENT : vérification de votre compte",
+    "conversationId": "conv-securite",
     "from": {
       "emailAddress": {
         "name": "Sécurité du compte",
@@ -115,6 +118,7 @@
     "id": "m08",
     "hours_ago": 50,
     "subject": "Re: doc d'architecture",
+    "conversationId": "conv-archi",
     "from": {
       "emailAddress": {
         "name": "Karim Benali",

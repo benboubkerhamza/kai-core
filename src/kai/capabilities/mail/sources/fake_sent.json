@@ -1,0 +1,38 @@
+[
+  {
+    "id": "s01",
+    "hours_ago": 30,
+    "subject": "Projet : point d'étape",
+    "conversationId": "conv-projet",
+    "from": {"emailAddress": {"name": "Hamza", "address": "moi@exemple.com"}},
+    "toRecipients": [{"emailAddress": {"name": "Paul Martin", "address": "paul.martin@exemple.com"}}],
+    "body": {"contentType": "text", "content": "Salut Paul,\n\nOn se fait un point sur le projet cette semaine ? Je suis libre mardi ou jeudi après-midi.\n\nHamza"}
+  },
+  {
+    "id": "s02",
+    "hours_ago": 300,
+    "subject": "Covoiturage samedi",
+    "conversationId": "conv-covoit",
+    "from": {"emailAddress": {"name": "Hamza", "address": "moi@exemple.com"}},
+    "toRecipients": [{"emailAddress": {"name": "Paul Durand", "address": "paul.durand@exemple.org"}}],
+    "body": {"contentType": "text", "content": "Salut Paul, tu as toujours une place samedi ?\n\nHamza"}
+  },
+  {
+    "id": "s03",
+    "hours_ago": 80,
+    "subject": "Doc d'architecture",
+    "conversationId": "conv-archi",
+    "from": {"emailAddress": {"name": "Hamza", "address": "moi@exemple.com"}},
+    "toRecipients": [{"emailAddress": {"name": "Karim Benali", "address": "karim.benali@exemple.com"}}],
+    "body": {"contentType": "text", "content": "Karim,\n\nVoici le doc d'architecture de Kai, tes retours sont les bienvenus.\n\nHamza"}
+  },
+  {
+    "id": "s04",
+    "hours_ago": 500,
+    "subject": "Facture de septembre",
+    "conversationId": "conv-facture-ancienne",
+    "from": {"emailAddress": {"name": "Hamza", "address": "moi@exemple.com"}},
+    "toRecipients": [{"emailAddress": {"name": "Léa Dubois", "address": "lea.dubois@exemple.com"}}],
+    "body": {"contentType": "text", "content": "Bonjour Léa, la facture de septembre est validée.\n\nHamza"}
+  }
+]

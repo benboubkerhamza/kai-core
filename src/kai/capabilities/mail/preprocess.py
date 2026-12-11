@@ -126,4 +126,6 @@ def email_from_graph(message: GraphMessage) -> Email:
         received_at=message.receivedDateTime,
         body=truncate(strip_quoted_reply(text)),
         is_read=message.isRead,
+        sender_address=message.sender.emailAddress.address if message.sender else None,
+        conversation_id=message.conversationId,
     )

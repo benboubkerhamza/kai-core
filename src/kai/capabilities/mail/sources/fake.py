@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from kai.capabilities.mail.graph import GraphMessage
-from kai.capabilities.mail.models import Email
+from kai.capabilities.mail.models import Contact, DraftContent, Email, MailSourceError
 from kai.capabilities.mail.preprocess import email_from_graph
 from kai.capabilities.mail.query import MailQuery, apply_query
 
@@ -39,9 +39,58 @@ class FakeMailSource:
         else:
             text = fixture.read_text(encoding="utf-8")
         self._entries: list[dict[str, Any]] = json.loads(text)
+        sent = files(__package__).joinpath("fake_sent.json").read_text(encoding="utf-8")
+        self._sent: list[dict[str, Any]] = json.loads(sent)
         self._clock = clock
 
-    def find(self, query: MailQuery) -> list[Email]:
+    def _mails(self, entries: list[dict[str, Any]]) -> list[Email]:
         now = self._clock()
-        mails = [email_from_graph(graph_message_from_fixture(e, now)) for e in self._entries]
-        return apply_query(query, mails)
+        return [email_from_graph(graph_message_from_fixture(e, now)) for e in entries]
+
+    def find(self, query: MailQuery) -> list[Email]:
+        return apply_query(query, self._mails(self._entries))
+
+    # --- Contexte des brouillons (ADR 0020) ----------------------------------------------
+    def thread(self, mail: Email) -> list[Email]:
+        """Mails reçus et envoyés du même fil."""
+        if mail.conversation_id is None:
+            return [mail]
+        mails = self._mails(self._entries) + self._mails(self._sent)
+        return [m for m in mails if m.conversation_id == mail.conversation_id]
+
+    def sent_contacts(self) -> list[Contact]:
+        """Les personnes à qui Hamza a écrit (D30)."""
+        now = self._clock()
+        contacts = []
+        for entry in self._sent:
+            message = graph_message_from_fixture(entry, now)
+            for recipient in message.toRecipients:
+                address = recipient.emailAddress
+                if address.address:
+                    contacts.append(
+                        Contact(
+                            name=address.name or address.address,
+                            address=address.address,
+                            last_sent=message.receivedDateTime,
+                        )
+                    )
+        return contacts
+
+
+class FakeDraftWriter:
+    """Écrivain factice, en mémoire : rien ne quitte la machine. Ne sait que créer et
+    supprimer un brouillon, comme le vrai (ADR 0020)."""
+
+    def __init__(self) -> None:
+        self.drafts: dict[str, DraftContent] = {}
+        self._counter = 0
+
+    def create_draft(self, content: DraftContent) -> str:
+        self._counter += 1
+        draft_id = f"draft-{self._counter}"
+        self.drafts[draft_id] = content
+        return draft_id
+
+    def delete_draft(self, draft_id: str) -> None:
+        if self.drafts.pop(draft_id, None) is None:
+            raise MailSourceError("brouillon introuvable")

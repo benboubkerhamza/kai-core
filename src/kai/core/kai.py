@@ -60,6 +60,8 @@ ERROR_MESSAGES: dict[ErrorCode, str] = {
     ErrorCode.NOT_FOUND: "Je ne trouve pas cet élément : l'identifiant est inconnu dans cette "
     "session. Demande d'abord un résumé pour obtenir des identifiants (m1, m2…).",
     ErrorCode.NOT_ALLOWED: "Je n'ai pas le droit de faire cela.",
+    ErrorCode.UNSAFE_CONTENT: "J'ai bloqué le résultat : il contenait un élément (lien, "
+    "adresse…) qui ne vient ni de ta demande ni des mails concernés. Rien n'a été fait.",
 }
 
 CANCELLED = "Action annulée : rien n'a été fait."
@@ -340,15 +342,25 @@ class Kai:
         name = capability.name
         start = time.perf_counter()
         try:
-            proposed: Proposal | ErrorCode = capability.propose(params, self._context())
+            proposed = capability.propose(params, self._context())
         except Exception as exc:
             logger.error("l'action %s a levé %s (propose)", name, describe_exception(exc))
-            proposed = ErrorCode.INTERNAL_ERROR
+            proposed = CapabilityResult(display="", error=ErrorCode.INTERNAL_ERROR)
         self.last_trace.timings["préparation"] = time.perf_counter() - start
-        if isinstance(proposed, ErrorCode):
-            self.last_trace.error = proposed.value
-            self._remember(Role.TRACE, f"action {name} : préparation échouée, code {proposed}")
-            return Reply(ERROR_MESSAGES[proposed], name, proposed)
+        if isinstance(proposed, CapabilityResult):
+            # Rien à proposer (erreur, ou information comme « lequel ? ») : traité comme
+            # une lecture. Rien n'a été fait.
+            self.last_trace.error = proposed.error.value if proposed.error else None
+            self._remember(
+                Role.TRACE,
+                self._trace(
+                    name, params.model_dump(mode="json", by_alias=True, exclude_none=True), proposed
+                )
+                + " Aucune action n'a été faite.",
+            )
+            if proposed.error is not None:
+                return Reply(ERROR_MESSAGES[proposed.error], name, proposed.error)
+            return Reply(sanitize_display(proposed.display), name)
 
         verdict = policy(
             capability.permissions,
