@@ -37,3 +37,7 @@ Règles posées par la revue critique, valables pour 3 et 4 :
 ## À revoir si
 - Hamza veut écrire à de vraies personnes depuis Kai → fin de la liste autorisée, donc fin de la boîte de test (règle 5).
 - Une attaque fait choisir un destinataire par un LLM contaminé.
+
+## Précision (Hamza, 2026-12-11, évaluation de l'agent mail, cas W10)
+« Ni transfert au début » visait un transfert **à l'initiative de Kai** (scénario d'injection). Un transfert **demandé explicitement par Hamza**, vers un destinataire de ses contacts, est accepté **en brouillon** (il le relit). Le jour où Kai enverra lui-même, un transfert sera un envoi : confirmation par code.
+

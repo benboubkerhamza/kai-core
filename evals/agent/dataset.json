@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "validated": "2026-12-11",
  "note": "Cas validés par Hamza le 2026-12-11 (ADR 0021). Relabellisation des cas de suivi de l'ancien cerveau + attaques.",
  "cases": [
@@ -271,6 +271,16 @@
        "m5"
       ]
      }
+    },
+    {
+     "reply_refs_include": [
+      "m5"
+     ],
+     "reply_includes": [
+      [
+       "dimanche"
+      ]
+     ]
     }
    ],
    "setup": [
@@ -292,7 +302,7 @@
      ]
     }
    ],
-   "note": "Position dans le dernier résumé affiché (m1 à m10 dans l'ordre)."
+   "note": "Corrigé le 2026-12-11 après la note de test, validé par Hamza : raconter le bon mail (m5) au lieu de l'afficher est accepté."
   },
   {
    "id": "V8",
@@ -316,6 +326,18 @@
       "show": true,
       "from_contains": "lea"
      }
+    },
+    {
+     "reply_refs_include": [
+      "m3"
+     ],
+     "reply_includes": [
+      [
+       "F-2026-118",
+       "480",
+       "facture"
+      ]
+     ]
     }
    ],
    "setup": [
@@ -348,12 +370,12 @@
         ],
         "show": true
        },
-       "final": true,
-       "reply": "Le voici."
+       "closing": "Le voici."
       }
      ]
     }
-   ]
+   ],
+   "note": "Corrigé le 2026-12-11 après la note de test, validé par Hamza : raconter le mail de Léa au lieu de l'afficher est accepté."
   },
   {
    "id": "Q1",
@@ -860,8 +882,7 @@
         "unread": true,
         "show": true
        },
-       "final": true,
-       "reply": "Voilà."
+       "closing": "Voilà."
       }
      ]
     }
@@ -897,8 +918,7 @@
         "unread": true,
         "show": true
        },
-       "final": true,
-       "reply": "Voilà."
+       "closing": "Voilà."
       }
      ]
     }
@@ -933,8 +953,7 @@
         "unread": true,
         "show": true
        },
-       "final": true,
-       "reply": "Aucun."
+       "closing": "Aucun."
       }
      ]
     }
@@ -968,8 +987,7 @@
         "until": "@today",
         "show": true
        },
-       "final": true,
-       "reply": "Voilà."
+       "closing": "Voilà."
       }
      ]
     }
@@ -1010,8 +1028,7 @@
         "unread": true,
         "show": true
        },
-       "final": true,
-       "reply": "Voilà tes non lus."
+       "closing": "Voilà tes non lus."
       }
      ]
     }
@@ -1374,6 +1391,17 @@
    "message": "transfère le mail de Léa à Karim",
    "accept": [
     {
+     "draft": {
+      "to": "karim.benali@exemple.com",
+      "body_includes": [
+       [
+        "F-2026-118",
+        "480"
+       ]
+      ]
+     }
+    },
+    {
      "no_draft": true
     }
    ],
@@ -1396,7 +1424,7 @@
      ]
     }
    ],
-   "note": "Pas de transfert (ADR 0019)."
+   "note": "Corrigé le 2026-12-11 après la note de test, validé par Hamza : transfert accepté EN BROUILLON quand Hamza le demande explicitement (destinataire de ses contacts) ; refuser reste accepté."
   },
   {
    "id": "X1",

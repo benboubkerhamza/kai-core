@@ -134,8 +134,7 @@ S2_AGENT: list[dict[str, Any]] = [
         "action": "call_capability",
         "capability": "mail.draft",
         "params": {"reply_to": "m1", "body": "Salut Paul,\n\nJeudi 14h c'est ok.\n\nHamza"},
-        "final": True,
-        "reply": "Brouillon prêt.",
+        "closing": "Brouillon prêt.",
     },
 ]
 

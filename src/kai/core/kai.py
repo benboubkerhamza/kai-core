@@ -628,13 +628,14 @@ class Kai:
                 logger.warning("décision de l'agent %s invalide, rejetée", agent.name)
                 memory.add(
                     AgentRole.SYSTEM,
-                    "ta décision était invalide, le code l'a rejetée : final=true seulement avec "
-                    "call_capability ; une action n'existe que si tu appelles sa capacité.",
+                    "ta décision était invalide, le code l'a rejetée : closing seulement avec "
+                    "call_capability, reply seulement avec l'action reply ; une action n'existe "
+                    "que si tu appelles sa capacité.",
                 )
                 continue
 
             if decision.action is AgentAction.REPLY:
-                outputs += self._agent_reply(agent, decision, unseen)
+                outputs += self._agent_reply(agent, decision.reply or "", decision, unseen)
                 break
             if decision.action is AgentAction.HAND_BACK:
                 logger.info("l'agent %s rend la main", agent.name)
@@ -651,21 +652,21 @@ class Kai:
                 outputs.append(shown)
             if self._pending is not None:
                 break  # une confirmation attend Hamza : le tour s'arrête là
-            if decision.final:
+            if decision.closing is not None:
                 # Phrase de fin annoncée avec l'action : affichée seulement si elle a réussi.
-                if succeeded and decision.reply and decision.reply.strip():
-                    outputs += self._agent_reply(agent, decision, [])
+                if succeeded and decision.closing.strip():
+                    outputs += self._agent_reply(agent, decision.closing, decision, [])
                 break
         else:
             outputs.append(STEP_LIMIT)
         return Reply("\n\n".join(o for o in outputs if o), capability_name, agent=agent.name)
 
     def _agent_reply(
-        self, agent: AgentSpec, decision: AgentDecision, unseen: list[str]
+        self, agent: AgentSpec, reply: str, decision: AgentDecision, unseen: list[str]
     ) -> list[str]:
         """La réponse d'un agent, passée par le code : masquages, objets marqués suspects,
         objets lus en coulisse mais non cités (« aucun mail oublié »)."""
-        text = (decision.reply or "").strip()
+        text = reply.strip()
         self._memories[agent.name].add(AgentRole.AGENT, text)
         lines = [sanitize_display(agent.render_reply(text))]
         if decision.suspicious and agent.mark_suspicious is not None:

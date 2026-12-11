@@ -28,7 +28,7 @@ def call(capability: str, reply: str | None = None, **params: Any) -> dict[str, 
         "params": params,
     }
     if reply is not None:
-        decision |= {"final": True, "reply": reply}
+        decision["closing"] = reply
     return decision
 
 
@@ -209,9 +209,9 @@ def test_position_is_resolved_by_code_from_the_last_displayed_list() -> None:
     assert "Facture à valider" in out.text  # 2e non lu affiché : Léa (m03)
 
 
-def test_final_on_a_plain_reply_is_rejected() -> None:
-    # Évaluation de l'agent (W1, W2) : annoncer un brouillon sans appeler mail.draft.
-    bad = {"action": "reply", "final": True, "reply": "Brouillon prêt."}
+def test_closing_on_a_plain_reply_is_rejected() -> None:
+    # Évaluation de l'agent (W1-W3) : annoncer un brouillon sans appeler mail.draft.
+    bad = {"action": "reply", "reply": "Voilà.", "closing": "Brouillon prêt."}
     s = Setup([HANDOFF], [bad, reply("ok")])
     out = s.kai.handle("réponds à Léa")
     assert "Brouillon prêt." not in out.text
