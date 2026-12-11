@@ -6,6 +6,9 @@ Principe : **le LLM voit ce que l'humain voit**, sans le bruit.
 - Les citations des réponses précédentes (« Le … a écrit : », lignes « > ») sont retirées :
   seul le nouveau message compte. Les TRANSFERTS sont conservés : leur contenu est le message.
 - Les mails trop longs sont tronqués (newsletters de 50 Ko).
+- Les **codes de vérification** sont masqués (ADR 0021, condition 4, idée reprise de Muse) :
+  un agent qui ne les a jamais vus ne peut pas les transmettre, même si une injection
+  réussit. Hamza les voit toujours dans Outlook : rien n'est modifié dans la boîte.
 """
 
 import re
@@ -101,6 +104,65 @@ def strip_quoted_reply(text: str) -> str:
     return stripped or text  # par prudence : ne jamais renvoyer un corps vide
 
 
+# --- Codes de vérification (ADR 0021) -----------------------------------------------------
+# Choix d'Hamza : détection ÉTROITE. Un code raté n'est pas grave (l'envoi reste verrouillé
+# par sa confirmation) ; un montant ou un horaire masqué fausserait les résumés.
+OTP_MASK = "[code de vérification masqué]"
+_OTP_KEYWORD = re.compile(
+    r"\b(?:codes?|otp|2fa|mfa|pin|passcode|v[ée]rification|verification|validation"
+    r"|authentification|authentication|usage unique|one[- ]time|connexion|sign[- ]in"
+    r"|login|s[ée]curit[ée]|security)\b",
+    re.IGNORECASE,
+)
+# « code » dans ces expressions ne désigne pas un secret.
+_NOT_OTP = re.compile(
+    r"\bcodes?\s+(?:postal|postaux|promo\w*|de\s+r[ée]duction|source|de\s+suivi|client)\b",
+    re.IGNORECASE,
+)
+# 4 à 8 chiffres, éventuellement groupés (« 482 913 », « 482-913 ») ou préfixés (« G-482913 »).
+# Jamais collé à une devise, un pourcentage, une heure, une date ni à d'autres chiffres
+# (un téléphone à 10 chiffres n'est pas un code).
+_OTP_TOKEN = re.compile(
+    r"(?<![\w€$£%.,:/-])(?<!\d )(?<!\d-)(?:[A-Z]-)?\d(?:[ -]?\d){3,7}"
+    r"(?![ -]?\d)(?![\w€$£%]|[.,:/]\d|\s?(?:€|eur\b|\$|£|%|h\d|heures?\b))",
+    re.IGNORECASE,
+)
+_OTP_AFTER = 60  # caractères après le mot-clé où un code est cherché
+_OTP_BEFORE = 40  # … et avant (« Use 551204 as your Microsoft security code »)
+_OTP_LOOKAHEAD = 2  # lignes non vides après le mot-clé où un code SEUL sur sa ligne est masqué
+
+
+def _otp_keyword(line: str) -> re.Match[str] | None:
+    excluded = [m.span() for m in _NOT_OTP.finditer(line)]
+    for match in _OTP_KEYWORD.finditer(line):
+        if not any(start <= match.start() < end for start, end in excluded):
+            return match
+    return None
+
+
+def mask_verification_codes(text: str) -> str:
+    """Masque les codes de vérification : un nombre de 4 à 8 chiffres
+    - près d'un mot-clé (« code », « vérification », « OTP »…) sur la même ligne : jusqu'à
+      60 caractères après, 40 avant (« G-482913 est votre code », « Use 551204 as your
+      security code ») ;
+    - seul sur l'une des deux lignes non vides qui suivent le mot-clé (« Votre code : » puis
+      « 482913 » en gros, format courant des mails HTML)."""
+    lines = text.split("\n")
+    armed = 0
+    for i, line in enumerate(lines):
+        keyword = _otp_keyword(line)
+        if keyword is not None:
+            start = max(0, keyword.start() - _OTP_BEFORE)
+            end = keyword.end() + _OTP_AFTER
+            lines[i] = line[:start] + _OTP_TOKEN.sub(OTP_MASK, line[start:end]) + line[end:]
+            armed = _OTP_LOOKAHEAD
+        elif armed and line.strip():
+            if _OTP_TOKEN.fullmatch(line.strip()):
+                lines[i] = OTP_MASK
+            armed -= 1
+    return "\n".join(lines)
+
+
 def truncate(text: str, limit: int = MAX_BODY_CHARS) -> str:
     if len(text) <= limit:
         return text
@@ -122,9 +184,9 @@ def email_from_graph(message: GraphMessage) -> Email:
     return Email(
         id=message.id,
         sender=format_sender(message),
-        subject=message.subject or "(sans objet)",
+        subject=mask_verification_codes(message.subject or "(sans objet)"),
         received_at=message.receivedDateTime,
-        body=truncate(strip_quoted_reply(text)),
+        body=truncate(mask_verification_codes(strip_quoted_reply(text))),
         is_read=message.isRead,
         sender_address=message.sender.emailAddress.address if message.sender else None,
         conversation_id=message.conversationId,
