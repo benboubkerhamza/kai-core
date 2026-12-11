@@ -4,7 +4,7 @@
 - **Date :** 2026-12-11
 - **Décideur :** Hamza
 - **Type de porte :** 🚪↔️
-- **Backlog :** D29
+- **Backlog :** D29, D30
 
 ## Contexte
 L'ADR 0019 fait du brouillon la première écriture réelle. Le cerveau ne voit pas les mails (règle 2) : il connaît les mots d'Hamza, pas la situation. Recommandation initiale : le cerveau écrit le corps d'après les mots d'Hamza (A), le rédacteur qui lit le mail viendrait plus tard (B).
@@ -26,6 +26,7 @@ Objection d'Hamza, retenue : un brouillon doit être **exact**. Un rédacteur qu
 
    Il ne voit **jamais le reste de la boîte** (minimisation du contexte : un agent ne peut fuiter que ce qu'il voit).
 3. **Le destinataire n'est jamais choisi par un LLM** : tapé par Hamza (nouveau mail) ou rempli par Microsoft (`createReply` sur l'identifiant résolu par le code). Le rédacteur ne renvoie que l'objet et le corps.
+   - **Par son nom (D30)** : le code cherche parmi les **personnes à qui Hamza a écrit** (mails envoyés), jamais parmi les expéditeurs (usurpation du nom affiché). Un résultat → pris, avec l'adresse complète dans l'aperçu ; plusieurs → liste `c1`, `c2`… et Hamza désigne ; aucun → Kai demande l'adresse.
 4. **Le code vérifie le corps avant l'écriture** : il refuse les adresses e-mail et les liens qui ne figurent ni dans la consigne ni dans le fil. Il signale aussi un fil contenant un mail suspect.
 5. **L'écrivain remis à la capacité n'expose que « créer un brouillon » et « supprimer ce brouillon »** (pour l'annulation), avec les jetons de `kai-write` (ADR 0016, Q3 et Q4).
 6. **Niveau 1** : le brouillon est réversible, invisible pour les autres, et Hamza le relit dans Outlook avant tout envoi. **Le brouillon est lui-même la confirmation.**

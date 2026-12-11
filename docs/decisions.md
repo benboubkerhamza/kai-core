@@ -35,6 +35,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D17 | Provenance des décisions et permissions appliquées par le cœur | 🚪➡️ (sécurité de toutes les actions) | ✅ [ADR 0016](adr/0016-provenance-et-permissions.md) — provenance par l'appelant, politique dans le cœur, outils selon les droits |
 | D28 | Envoi de mails : dans quel ordre ? | 🚪↔️ (ordre), 🚪➡️ (envoi) | ✅ [ADR 0019](adr/0019-envoi-de-mails-brouillon-d-abord.md) — brouillon d'abord, puis envoi vers une liste autorisée |
 | D29 | Qui rédige le corps d'un brouillon ? | 🚪↔️ | ✅ [ADR 0020](adr/0020-redaction-des-brouillons.md) — sous-agent rédacteur qui lit le fil (B), niveau 1 |
+| D30 | Trouver un destinataire par son nom (contacts) | 🚪↔️ | ✅ [ADR 0020](adr/0020-redaction-des-brouillons.md) — seulement les personnes à qui Hamza a écrit (A) |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -567,3 +568,19 @@ Non abordées : contenu non fiable (fichiers), taille, formats, stockage. À cad
 **Question liée — niveau de la politique pour un brouillon.** Réversible (supprimer le brouillon), invisible pour les autres, et Hamza le relit dans Outlook avant tout envoi : **exécuter puis annuler** (niveau 1). À revoir avec B : un corps rédigé sous influence du contenu pourrait passer en « confirmer ».
 
 **Décision (Hamza, 2026-12-11).** Niveau 1 validé. Ma recommandation A est **écartée par Hamza**, à raison : un brouillon doit être exact, et un rédacteur qui ne connaît pas la situation répond à côté. Retenu : **B**, avec deux garde-fous acceptés : le rédacteur lit le **fil** du mail visé, jamais toute la boîte ; le niveau 1 tient parce que le brouillon est relu dans Outlook (il redevient niveau 3 à l'envoi par Kai).
+
+---
+
+## D30 — Trouver un destinataire par son nom ✅ → [ADR 0020](adr/0020-redaction-des-brouillons.md)
+
+**Demande d'Hamza (2026-12-11).** « Écris à Hamza Ben Bouker » : Kai cherche le nom ; un seul résultat → il le prend ; plusieurs → il les liste et Hamza choisit.
+
+**Piège : usurpation du nom affiché.** N'importe qui peut écrire en s'affichant « Hamza Benboubker » avec une autre adresse. Chercher parmi tous les expéditeurs de la boîte fabrique des contacts pour l'attaquant.
+
+| Option | Source | Pour | Contre |
+|---|---|---|---|
+| A. Personnes à qui Hamza a écrit | Mails envoyés | Fiable (adresses choisies par Hamza) ; `Mail.Read` suffit | Un inconnu n'est pas trouvé : Hamza tape l'adresse |
+| B. A + tous les expéditeurs | Toute la boîte | Tout le monde est trouvé | Usurpation possible |
+| C. Contacts Outlook | Carnet d'adresses | Fiable | Nouveau droit ; boîte de test sans contacts |
+
+**Décision (Hamza, 2026-12-11) : A.** Recherche par le code (sans accents, casse ni espaces) ; un résultat → pris, adresse complète affichée ; plusieurs → liste avec identifiants `c1`, `c2` (table d'objets, ADR 0010), Hamza désigne ; aucun → Kai demande l'adresse. Aucun LLM ne choisit l'adresse.
