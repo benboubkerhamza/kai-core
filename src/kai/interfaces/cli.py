@@ -14,6 +14,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from kai.capabilities.mail.agent import build_mail_agent
+from kai.capabilities.mail.models import DraftWriter
 from kai.capabilities.mail.read import MailReader
 from kai.capabilities.mail.sources.fake import FakeDraftWriter, FakeMailSource
 from kai.core.kai import Kai, TurnTrace
@@ -48,6 +49,32 @@ def build_mail_source() -> MailReader:
     sys.exit(f"KAI_MAIL_SOURCE inconnu : {kind!r} (valeurs : fake, graph).")
 
 
+def build_graph_writer() -> DraftWriter | None:
+    """Brouillons dans la vraie boîte de TEST : application « kai-write » distincte, cache
+    distinct (ADR 0016 Q3, ADR 0019). Sans elle, l'agent mail lit seulement."""
+    from kai.capabilities.mail.sources.graph_auth import (
+        WRITE_SCOPES,
+        MsalTokenProvider,
+        build_app,
+        default_cache_path,
+        write_client_id,
+    )
+    from kai.capabilities.mail.sources.graph_write import GraphDraftWriter
+
+    client_id = write_client_id()
+    if client_id is None:
+        print("Brouillons désactivés : KAI_GRAPH_WRITE_CLIENT_ID absent (voir .env.example).\n")
+        return None
+    provider = MsalTokenProvider(
+        build_app(client_id, default_cache_path(write=True)), scopes=WRITE_SCOPES
+    )
+    if not provider.is_logged_in():
+        print(
+            "Brouillons : pas encore connecté à kai-write : lance « uv run kai-login --write ».\n"
+        )
+    return GraphDraftWriter(provider)
+
+
 def build_kai() -> Kai:
     # Un modèle par rôle (ADR 0013, 0021) : Haiku pour le cerveau, qui ne fait qu'aiguiller ;
     # Sonnet pour l'agent mail, qui agit (évaluation : Haiku annonçait des brouillons jamais
@@ -58,7 +85,7 @@ def build_kai() -> Kai:
     source = build_mail_source()
     # Brouillons : sur la fausse boîte seulement, avec un écrivain en mémoire, tant que
     # l'application d'écriture « kai-write » n'est pas branchée (ADR 0019).
-    writer = FakeDraftWriter() if isinstance(source, FakeMailSource) else None
+    writer = FakeDraftWriter() if isinstance(source, FakeMailSource) else build_graph_writer()
     mail_agent = build_mail_agent(source, objects, llm=agent, writer=writer)
     # ADR 0021, Q5 : le cerveau n'a plus de capacité mail ; il passe la main à l'agent.
     return Kai(brain, CapabilityRegistry(), objects=objects, agents=[mail_agent])

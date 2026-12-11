@@ -28,7 +28,7 @@ Fondées sur [ADR 0004](docs/adr/0004-boucle-de-kai-en-python.md) et [ADR 0005](
 1. **Le LLM n'a aucun outil.** `claude -p` est toujours appelé avec `--tools ""` et `--strict-mcp-config`, dans un dossier vide. Il produit une décision JSON ; **le code valide (forme + sens) puis exécute**.
 2. **Le cerveau de Kai ne reçoit jamais de contenu non fiable** : ni contenu de mail, ni `CapabilityResult.display`, ni message d'erreur externe, ni texte libre dérivé d'une source. Seulement : traces rédigées par le code, `ErrorCode`, et `facts` aux types sûrs (`int`, `bool`, enums, adresses e-mail validées).
 3. **`display` est affiché par le code directement à l'utilisateur.** Pas de reformulation par le cerveau.
-4. **Moindre privilège** : chaque capacité déclare ses `permissions` ; scope Graph `Mail.Read` uniquement. Toute future capacité d'écriture exige une confirmation d'Hamza.
+4. **Moindre privilège** : chaque capacité déclare ses `permissions`. Lecture : application `kai`, scope `Mail.Read`. Écriture (brouillons seulement, ADR 0019) : application **distincte** `kai-write` (`Mail.ReadWrite`), cache de jetons distinct, `kai-login --write` ; l'écrivain n'expose que « créer / supprimer un brouillon ». Toute nouvelle capacité d'écriture (envoi…) exige une confirmation d'Hamza.
 5. **Données de test uniquement** tant que le moteur passe par l'abonnement Claude Enterprise d'Accenture ([ADR 0002](docs/adr/0002-moteur-llm-claude-code-headless.md)). Ne jamais brancher la vraie boîte mail d'Hamza.
 6. **Aucun secret dans le code ni dans git** (jetons, identifiants, `.env`). Vérifier le `.gitignore` avant d'ajouter un fichier sensible.
 7. **Les logs ne contiennent pas de contenu de mail en clair.**
