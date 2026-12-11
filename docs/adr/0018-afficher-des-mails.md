@@ -1,6 +1,6 @@
 # ADR 0018 — Une seule capacité pour afficher des mails ; la forme dépend du nombre, pas des mots
 
-- **Statut :** Accepté — **révise l'ADR 0012** (qui gardait `search` et `show` séparés)
+- **Statut :** ⚠️ Révisé par l'[ADR 0021](0021-agent-mail-et-handoff.md) : `mail.show` devient un outil de l'agent mail. Statut d'origine : Accepté — **révise l'ADR 0012** (qui gardait `search` et `show` séparés)
 - **Date :** 2026-12-10
 - **Décideur :** Hamza
 - **Type de porte :** 🚪↔️ (capacités de lecture)

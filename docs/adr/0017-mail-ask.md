@@ -1,6 +1,6 @@
 # ADR 0017 — `mail.ask` : une question précise sur des mails, réponse en quarantaine avec sources
 
-- **Statut :** Accepté
+- **Statut :** ⚠️ Révisé par l'[ADR 0021](0021-agent-mail-et-handoff.md) : `mail.ask` disparaît, l'agent mail répond lui-même. Statut d'origine : Accepté
 - **Date :** 2026-12-10
 - **Décideur :** Hamza
 - **Type de porte :** 🚪↔️ (une capacité de lecture de plus)

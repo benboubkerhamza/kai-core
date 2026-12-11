@@ -37,7 +37,8 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D29 | Qui rédige le corps d'un brouillon ? | 🚪↔️ | ✅ [ADR 0020](adr/0020-redaction-des-brouillons.md) — sous-agent rédacteur qui lit le fil (B), niveau 1 |
 | D30 | Trouver un destinataire par son nom (contacts) | 🚪↔️ | ✅ [ADR 0020](adr/0020-redaction-des-brouillons.md) — seulement les personnes à qui Hamza a écrit (A) |
 | D31 | Répondre à un mail désigné par son expéditeur (« réponds à Paul ») | 🚪↔️ | ❌ Abandonné : remplacé par D32 (l'agent mail sait qui est Paul) |
-| D32 | Le cerveau ne voit pas les mails : trop de complexité ? Handoff vers un agent mail | 🚪➡️ (sécurité) | ✅ Handoff maintenant, avec quatre conditions ; conception à valider, puis ADR |
+| D32 | Le cerveau ne voit pas les mails : trop de complexité ? Handoff vers un agent mail | 🚪➡️ (sécurité) | ✅ [ADR 0021](adr/0021-agent-mail-et-handoff.md) — agent mail, cœur propre, journal écrit par le code |
+| D33 | Échanges entre agents ; description libre pour un agent « propre » | 🚪↔️ | 🕒 Quand un deuxième agent existera (principe fixé par l'ADR 0021 : en étoile, références) |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -614,3 +615,9 @@ Non abordées : contenu non fiable (fichiers), taille, formats, stockage. À cad
 4. les codes de vérification sont masqués par le code avant tout LLM (idée reprise de Muse).
 
 Le cœur reste propre et aiguille vers les autres domaines (agenda, maison, codeur) : un mail piégé ne peut agir que dans le domaine mail. Conception détaillée à valider avant l'ADR.
+
+**Conception validée (Hamza, 2026-12-11) → [ADR 0021](adr/0021-agent-mail-et-handoff.md).** Q1 à Q7 validés. Q4 : Hamza voulait que le cœur ait un contexte ; challenge : une description écrite par l'agent ferait passer la contamination dans le cœur (*taint propagation*) ; retenu : un journal **écrit par le code** (identifiants, adresses validées, statuts), et le cœur repasse la main quand le contenu est nécessaire. Q5 : **tout le mail passe par l'agent** (option B), `mail.ask` disparaît. Mémoire de l'agent gardée pendant la session. Principe général : agents confinés, mémoire privée, journal du code, échanges en étoile par références. Hamza : la conception inter-agents est prématurée (YAGNI) → D33.
+
+## D33 — Échanges entre agents 🕒
+
+Reporté (YAGNI). Principe déjà fixé par l'ADR 0021 : tout passe par le cœur, qui transmet des **références** (« le compte rendu r1 du codeur »), jamais le contenu. À concevoir avec le deuxième agent : format des références, description libre pour un agent qui ne lit rien d'écrit par des inconnus (maison).

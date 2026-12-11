@@ -1,6 +1,6 @@
 # ADR 0020 — Rédaction des brouillons : un sous-agent rédacteur qui lit le fil
 
-- **Statut :** Accepté ; à implémenter (étape 3 de l'ADR 0019)
+- **Statut :** Accepté ; ⚠️ révisé par l'[ADR 0021](0021-agent-mail-et-handoff.md) : le rédacteur devient l'agent mail ; le reste (destinataire par le code, contacts, vérification des liens, niveau 1) tient
 - **Date :** 2026-12-11
 - **Décideur :** Hamza
 - **Type de porte :** 🚪↔️
