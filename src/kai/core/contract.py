@@ -32,6 +32,8 @@ class Permission(StrEnum):
     # Écriture dans la boîte (ADR 0015, 0016, 0019). Aucune capacité réelle ne la porte
     # encore : elle exigera l'application Microsoft séparée « kai-write ».
     MAIL_WRITE = "mail:write"
+    # Agenda en lecture seule (ADR 0023). Revue : lecture, aucun effet.
+    CALENDAR_READ = "calendar:read"
 
 
 # Droits qui modifient quelque chose : réservés aux `ActionCapability` (ADR 0016, Q4).
