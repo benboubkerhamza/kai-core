@@ -41,7 +41,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D33 | Échanges entre agents ; description libre pour un agent « propre » | 🚪↔️ | 🕒 Quand un deuxième agent existera (principe fixé par l'ADR 0021 : en étoile, références) |
 | D34 | Latence : supprimer les ~4 s de démarrage de `claude` par appel | 🚪↔️ | ✅ [ADR 0022](adr/0022-processus-pre-demarres.md) — processus pré-démarrés à usage unique (B) |
 | D35 | Agenda : périmètre, agent séparé ou « secrétaire », questions entre domaines | 🚪➡️ (organisation des agents) | ✅ [ADR 0023](adr/0023-agenda-agent-separe.md) — agent séparé, `Calendars.Read` sur `kai`, Hamza fait le lien entre domaines |
-| D36 | Vraies données : moteur personnel, puis Gmail et Google Agenda | 🚪➡️ (données personnelles) | 🕒 À cadrer : c'est ce qui rendra Kai utile au quotidien |
+| D36 | Vraies données : moteur personnel, puis Gmail et Google Agenda | 🚪➡️ (données personnelles) | ⏳ D36a ✅ [ADR 0024](adr/0024-moteur-personnel-api-anthropic.md) (API, compte personnel) ; D36b et D36c à venir |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -719,3 +719,4 @@ Recommandation : **A**. Sorties structurées natives (`output_config.format`), l
 
 **Lecture :** B est une zone grise (un programme qui pilote `claude -p` ressemble à l'« accès par script » que les conditions excluent, et l'API est la voie que les deux pages désignent) ; A est la voie explicitement prévue, sans entraînement par défaut, avec une conservation de 30 jours. Recommandation : **A** confirmée.
 
+**Décision D36a (Hamza, 2026-12-13) : A** → [ADR 0024](adr/0024-moteur-personnel-api-anthropic.md).
