@@ -686,3 +686,4 @@ Reporté (YAGNI). Principe déjà fixé par l'ADR 0021 : tout passe par le cœur
 
 **Conséquence immédiate (Hamza, 2026-12-13) :** l'agent agenda se construit sur un **faux agenda** ; le spike de l'agenda Outlook réel est abandonné (les vraies données seront sur Google).
 
+**Implémenté (2026-12-13).** Agent agenda en lecture seule sur un faux agenda, disponibilité calculée par le code. Le cœur n'a changé que d'une ligne de vocabulaire (`calendar:read`) : la promesse « ajouter un domaine sans toucher au cœur » tient. Évaluations : cerveau dev 32/33 puis test 13/13 ; agenda dev (après une correction de prompt et trois étiquettes revues avec Hamza) puis test 3/3.

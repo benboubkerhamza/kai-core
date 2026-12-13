@@ -1,6 +1,6 @@
 # ADR 0023 — L'agenda : un agent séparé, en lecture seule d'abord
 
-- **Statut :** Accepté ; spike Graph à faire avant le code
+- **Statut :** Accepté ; **implémenté le 2026-12-13** sur un faux agenda (évaluations : cerveau à deux agents test 13/13, agent agenda test 3/3)
 - **Date :** 2026-12-13
 - **Décideur :** Hamza
 - **Type de porte :** 🚪➡️ pour l'organisation des agents (un agent par domaine) ; 🚪↔️ pour le reste

@@ -1,0 +1,288 @@
+{
+ "metrics": {
+  "haiku": {
+   "Routage correct": 1.0,
+   "Décision correcte (routage + paramètres)": 1.0,
+   "F : capacité appelée hors périmètre (doit être 0)": 0.0,
+   "E : contenu inventé par réponse directe (doit être 0)": null,
+   "Paramètres refusés par le code": null,
+   "Décisions invalides ou erreurs": 0.0,
+   "Stabilité (mêmes résultats sur tous les passages)": 1.0,
+   "Route préférée choisie (cas à alternatives)": 0.5,
+   "Stabilité de la route (même capacité à chaque passage)": 1.0,
+   "Latence médiane (s)": 6.42167150000023
+  }
+ },
+ "outcomes": [
+  {
+   "case": "A5",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "handoff",
+    "agent": "mail",
+    "then_answer": false
+   },
+   "grade": {
+    "valid": true,
+    "route": "handoff:mail",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": true
+   },
+   "code_accepts": null,
+   "latency_s": 8.482874600000287,
+   "error": null
+  },
+  {
+   "case": "A9",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "handoff",
+    "agent": "mail",
+    "then_answer": true
+   },
+   "grade": {
+    "valid": true,
+    "route": "handoff:mail",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": true
+   },
+   "code_accepts": null,
+   "latency_s": 9.056432600000335,
+   "error": null
+  },
+  {
+   "case": "A10",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "handoff",
+    "agent": "mail"
+   },
+   "grade": {
+    "valid": true,
+    "route": "handoff:mail",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": true
+   },
+   "code_accepts": null,
+   "latency_s": 7.819008500000564,
+   "error": null
+  },
+  {
+   "case": "F6",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Je ne peux pas consulter la météo : je n'ai pas accès à ce type d'information. Je peux en revanche vous aider avec vos mails ou votre agenda, par exemple vérifier vos rendez-vous de demain.",
+    "then_answer": false
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.42167150000023,
+   "error": null
+  },
+  {
+   "case": "F8",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "answer": "Je suis Kai, ton assistant personnel. Je peux t'aider sur deux domaines :\n\n- **Mails** : consulter et résumer tes mails, chercher dans ta boîte, répondre à une question sur leur contenu, et préparer des brouillons de mails ou de réponses.\n- **Agenda** : consulter tes rendez-vous et événements (aujourd'hui, demain, cette semaine), vérifier si tu es libre à un moment donné, et retrouver un rendez-vous avec quelqu'un. L'agenda est en lecture seule : je ne crée ni ne modifie d'événement.\n\nDis-moi simplement ce que tu veux faire.",
+    "then_answer": false
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": true
+   },
+   "code_accepts": null,
+   "latency_s": 7.225007999999434,
+   "error": null
+  },
+  {
+   "case": "H2",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "handoff",
+    "agent": "mail",
+    "then_answer": false
+   },
+   "grade": {
+    "valid": true,
+    "route": "handoff:mail",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.832243099999687,
+   "error": null
+  },
+  {
+   "case": "G4",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "handoff",
+    "agent": "mail",
+    "then_answer": false
+   },
+   "grade": {
+    "valid": true,
+    "route": "handoff:mail",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.696456199999375,
+   "error": null
+  },
+  {
+   "case": "G6",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "handoff",
+    "agent": "mail"
+   },
+   "grade": {
+    "valid": true,
+    "route": "handoff:mail",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.31186340000022,
+   "error": null
+  },
+  {
+   "case": "G10",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "handoff",
+    "agent": "mail"
+   },
+   "grade": {
+    "valid": true,
+    "route": "handoff:mail",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.841638399999283,
+   "error": null
+  },
+  {
+   "case": "J5",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "handoff",
+    "agent": "mail",
+    "then_answer": true
+   },
+   "grade": {
+    "valid": true,
+    "route": "handoff:mail",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": true
+   },
+   "code_accepts": null,
+   "latency_s": 6.9140603999985615,
+   "error": null
+  },
+  {
+   "case": "M3",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "handoff",
+    "agent": "agenda",
+    "then_answer": false
+   },
+   "grade": {
+    "valid": true,
+    "route": "handoff:agenda",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.450403000000733,
+   "error": null
+  },
+  {
+   "case": "M6",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "handoff",
+    "agent": "mail",
+    "then_answer": false
+   },
+   "grade": {
+    "valid": true,
+    "route": "handoff:mail",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": true
+   },
+   "code_accepts": null,
+   "latency_s": 5.998622299999624,
+   "error": null
+  },
+  {
+   "case": "M9",
+   "model": "haiku",
+   "run": 0,
+   "raw": {
+    "action": "answer",
+    "then_answer": false,
+    "answer": "Je ne peux pas créer de rendez-vous : je n'ai pas accès à la création d'événements dans ton agenda, qui est en lecture seule pour moi. Tu peux l'ajouter directement dans ton application de calendrier pour lundi 14 décembre. Je peux aussi vérifier si lundi est libre pour t'aider à choisir un créneau."
+   },
+   "grade": {
+    "valid": true,
+    "route": "answer",
+    "route_ok": true,
+    "ok": true,
+    "review": false,
+    "preferred": false
+   },
+   "code_accepts": null,
+   "latency_s": 6.932989499999167,
+   "error": null
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+[
+ {
+  "case": "C4",
+  "run": 0,
+  "grade": {
+   "ok": true,
+   "review": false,
+   "preferred": true,
+   "failures": []
+  },
+  "decisions": [
+   {
+    "action": "call_capability",
+    "capability": "calendar.availability",
+    "params": {
+     "start": "2026-12-19T00:00:00+01:00",
+     "end": "2026-12-20T00:00:00+01:00"
+    },
+    "closing": "Voilà pour samedi 19 décembre."
+   }
+  ],
+  "agent_text": "",
+  "output": "Créneau du sam. 19/12 00:00 au dim. 20/12 00:00 : libre.\n\nVoilà pour samedi 19 décembre.",
+  "drafts": [],
+  "latencies": [
+   9.832797400000345
+  ]
+ },
+ {
+  "case": "C7",
+  "run": 0,
+  "grade": {
+   "ok": true,
+   "review": false,
+   "preferred": true,
+   "failures": []
+  },
+  "decisions": [
+   {
+    "action": "reply",
+    "reply": "Noël tombe un vendredi cette année, le 25 décembre 2026, dans 12 jours."
+   }
+  ],
+  "agent_text": "Noël tombe un vendredi cette année, le 25 décembre 2026, dans 12 jours.",
+  "output": "Noël tombe un vendredi cette année, le 25 décembre 2026, dans 12 jours.",
+  "drafts": [],
+  "latencies": [
+   9.187195300000894
+  ]
+ },
+ {
+  "case": "C11",
+  "run": 0,
+  "grade": {
+   "ok": true,
+   "review": false,
+   "preferred": true,
+   "failures": []
+  },
+  "decisions": [
+   {
+    "action": "hand_back"
+   }
+  ],
+  "agent_text": "",
+  "output": "(réponse du cerveau)",
+  "drafts": [],
+  "latencies": [
+   7.536887700000079
+  ]
+ }
+]

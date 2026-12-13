@@ -13,6 +13,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from kai.capabilities.calendar.agent import build_calendar_agent
+from kai.capabilities.calendar.sources.fake import FakeCalendarSource
 from kai.capabilities.mail.agent import build_mail_agent
 from kai.capabilities.mail.models import DraftWriter
 from kai.capabilities.mail.read import MailReader
@@ -90,8 +92,17 @@ def build_kai() -> tuple[Kai, list[ClaudeCliClient]]:
     # l'application d'écriture « kai-write » n'est pas branchée (ADR 0019).
     writer = FakeDraftWriter() if isinstance(source, FakeMailSource) else build_graph_writer()
     mail_agent = build_mail_agent(source, objects, llm=agent, writer=writer)
+    # Agenda (ADR 0023) : faux agenda en attendant les vraies sources (D36). Son propre
+    # client, un seul processus en réserve (un appel par message le plus souvent).
+    agenda_llm = ClaudeCliClient(model=os.environ.get("KAI_AGENT_MODEL") or "sonnet", warm=1)
+    agenda_agent = build_calendar_agent(FakeCalendarSource(), objects, agenda_llm)
     # ADR 0021, Q5 : le cerveau n'a plus de capacité mail ; il passe la main à l'agent.
-    return Kai(brain, CapabilityRegistry(), objects=objects, agents=[mail_agent]), [brain, agent]
+    agents = [mail_agent, agenda_agent]
+    return Kai(brain, CapabilityRegistry(), objects=objects, agents=agents), [
+        brain,
+        agent,
+        agenda_llm,
+    ]
 
 
 def _setup_logging() -> Path:
