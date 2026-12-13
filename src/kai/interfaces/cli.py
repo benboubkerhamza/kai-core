@@ -75,12 +75,15 @@ def build_graph_writer() -> DraftWriter | None:
     return GraphDraftWriter(provider)
 
 
-def build_kai() -> Kai:
+def build_kai() -> tuple[Kai, list[ClaudeCliClient]]:
+    """Kai, et les clients LLM dont il faut relancer la réserve après chaque réponse (D34)."""
     # Un modèle par rôle (ADR 0013, 0021) : Haiku pour le cerveau, qui ne fait qu'aiguiller ;
     # Sonnet pour l'agent mail, qui agit (évaluation : Haiku annonçait des brouillons jamais
     # créés ; décision d'Hamza du 2026-12-11).
-    brain = ClaudeCliClient(model=os.environ.get("KAI_BRAIN_MODEL") or "haiku")
-    agent = ClaudeCliClient(model=os.environ.get("KAI_AGENT_MODEL") or "sonnet")
+    # D34 : processus pré-démarrés (1 pour le cerveau, 2 pour l'agent, qui enchaîne lire
+    # puis écrire dans le même message).
+    brain = ClaudeCliClient(model=os.environ.get("KAI_BRAIN_MODEL") or "haiku", warm=1)
+    agent = ClaudeCliClient(model=os.environ.get("KAI_AGENT_MODEL") or "sonnet", warm=2)
     objects = ObjectStore()  # table de la session, partagée entre Kai et les capacités
     source = build_mail_source()
     # Brouillons : sur la fausse boîte seulement, avec un écrivain en mémoire, tant que
@@ -88,7 +91,7 @@ def build_kai() -> Kai:
     writer = FakeDraftWriter() if isinstance(source, FakeMailSource) else build_graph_writer()
     mail_agent = build_mail_agent(source, objects, llm=agent, writer=writer)
     # ADR 0021, Q5 : le cerveau n'a plus de capacité mail ; il passe la main à l'agent.
-    return Kai(brain, CapabilityRegistry(), objects=objects, agents=[mail_agent])
+    return Kai(brain, CapabilityRegistry(), objects=objects, agents=[mail_agent]), [brain, agent]
 
 
 def _setup_logging() -> Path:
@@ -171,7 +174,7 @@ def main() -> None:
         sys.stdin.reconfigure(encoding="utf-8")  # texte envoyé par un tube (tests, scripts)
     load_dotenv()  # configuration NON secrète uniquement (ADR 0009)
     log_file = _setup_logging()
-    kai = build_kai()
+    kai, warm_clients = build_kai()
 
     print("Kai — Knowledge Adaptive Intelligence")
     source = os.environ.get("KAI_MAIL_SOURCE", "fake")
@@ -203,7 +206,10 @@ def main() -> None:
         if debug:
             print(render_trace(kai.last_trace))
         speaker = f"Kai·{reply.agent}" if reply.agent else "Kai"
-        print(f"\n{speaker} > {reply.text}\n")
+        print(f"\n{speaker} > {reply.text}\n", flush=True)
+        # D34 : les processus de réserve démarrent pendant qu'Hamza lit, pas avant.
+        for client in warm_clients:
+            client.refill()
 
 
 if __name__ == "__main__":

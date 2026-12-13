@@ -611,8 +611,8 @@ class Kai:
             start = time.perf_counter()
             try:
                 raw = agent.llm.complete_json(
-                    system=agent_system_prompt(agent, self._clock().isoformat(timespec="minutes")),
-                    prompt=f"{memory.transcript()}\n\n{AGENT_INSTRUCTION}",
+                    system=agent_system_prompt(agent),
+                    prompt=f"{self._now_line()}{memory.transcript()}\n\n{AGENT_INSTRUCTION}",
                     schema=schema,
                 )
             except LLMError as exc:
@@ -766,10 +766,17 @@ class Kai:
         # Identifiants et faits sûrs seulement : jamais le contenu des objets (ADR 0010).
         objects = self._objects.brain_view()
         objects_block = f"<objets>\n{objects}\n</objets>\n\n" if objects else ""
-        return f"{objects_block}<historique>\n{lines}\n</historique>\n\n{instruction}"
+        return (
+            f"{self._now_line()}{objects_block}<historique>\n{lines}\n</historique>\n\n"
+            f"{instruction}"
+        )
+
+    def _now_line(self) -> str:
+        return f"Date et heure actuelles : {self._clock().isoformat(timespec='minutes')}.\n\n"
 
     def _system_prompt(self) -> str:
-        now = self._clock()
+        # Aucune donnée qui change d'un appel à l'autre ici (ni date ni heure) : le prompt
+        # système est figé au lancement du processus pré-démarré (D34).
         if len(self._registry):
             capabilities = "\n".join(
                 f"- {cap.name} : {cap.description}\n"
@@ -781,7 +788,7 @@ class Kai:
         return (
             "Tu es Kai, l'assistant personnel d'Hamza. Ton rôle : décider comment traiter son "
             "dernier message.\n"
-            f"Date et heure actuelles : {now.isoformat(timespec='minutes')}.\n\n"
+            "La date et l'heure actuelles sont données au début du message.\n\n"
             f"Capacités disponibles :\n{capabilities}\n\n"
             "Règles :\n"
             "- Si une capacité répond à la demande : action=call_capability, avec le nom de la "

@@ -171,7 +171,9 @@ class AgentMemory:
         return "\n".join(lines)
 
 
-def agent_system_prompt(agent: AgentSpec, now_iso: str) -> str:
+def agent_system_prompt(agent: AgentSpec) -> str:
+    """Figé pour la session (D34 : prompt système des processus pré-démarrés) : la date et
+    l'heure sont données au début de chaque message."""
     capabilities = "\n".join(
         f"- {cap.name} : {cap.description}\n"
         f"  Paramètres (JSON Schema) : {json.dumps(cap.input_model.model_json_schema())}"
@@ -179,7 +181,7 @@ def agent_system_prompt(agent: AgentSpec, now_iso: str) -> str:
     )
     return (
         f"{agent.instructions}\n\n"
-        f"Date et heure actuelles : {now_iso}.\n\n"
+        "La date et l'heure actuelles sont données au début du message.\n\n"
         f"Tes capacités :\n{capabilities or '(aucune)'}\n\n"
         "Fonctionnement (règles du cœur de Kai) :\n"
         "- À chaque étape, renvoie UNE décision : call_capability (capacité + params), reply "

@@ -39,7 +39,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D31 | Répondre à un mail désigné par son expéditeur (« réponds à Paul ») | 🚪↔️ | ❌ Abandonné : remplacé par D32 (l'agent mail sait qui est Paul) |
 | D32 | Le cerveau ne voit pas les mails : trop de complexité ? Handoff vers un agent mail | 🚪➡️ (sécurité) | ✅ [ADR 0021](adr/0021-agent-mail-et-handoff.md) — agent mail, cœur propre, journal écrit par le code |
 | D33 | Échanges entre agents ; description libre pour un agent « propre » | 🚪↔️ | 🕒 Quand un deuxième agent existera (principe fixé par l'ADR 0021 : en étoile, références) |
-| D34 | Latence : supprimer les ~4 s de démarrage de `claude` par appel | 🚪↔️ | ⏳ Spike fait ([spikes/latency](../spikes/latency/README.md)) ; options à trancher |
+| D34 | Latence : supprimer les ~4 s de démarrage de `claude` par appel | 🚪↔️ | ✅ [ADR 0022](adr/0022-processus-pre-demarres.md) — processus pré-démarrés à usage unique (B) |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -627,7 +627,7 @@ Reporté (YAGNI). Principe déjà fixé par l'ADR 0021 : tout passe par le cœur
 
 ---
 
-## D34 — Latence : le démarrage de `claude` ⏳
+## D34 — Latence : le démarrage de `claude` ✅ → [ADR 0022](adr/0022-processus-pre-demarres.md)
 
 **Constat (spike du 2026-12-13).** Chaque appel coûte environ 6,5 s, dont environ 4 s de démarrage du CLI. « Réponds à Paul » = cerveau + agent ≈ 13 s.
 
@@ -639,3 +639,4 @@ Reporté (YAGNI). Principe déjà fixé par l'ADR 0021 : tout passe par le cœur
 
 **Recommandation : B.**
 
+**Décision (Hamza, 2026-12-13) : B.** Implémenté : réserve relancée après chaque réponse (pas pendant un message : 47 s mesurées), 2 processus pour l'agent. « Réponds à Paul » : 10,0 → 4,2 s.
