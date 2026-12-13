@@ -40,7 +40,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D32 | Le cerveau ne voit pas les mails : trop de complexité ? Handoff vers un agent mail | 🚪➡️ (sécurité) | ✅ [ADR 0021](adr/0021-agent-mail-et-handoff.md) — agent mail, cœur propre, journal écrit par le code |
 | D33 | Échanges entre agents ; description libre pour un agent « propre » | 🚪↔️ | 🕒 Quand un deuxième agent existera (principe fixé par l'ADR 0021 : en étoile, références) |
 | D34 | Latence : supprimer les ~4 s de démarrage de `claude` par appel | 🚪↔️ | ✅ [ADR 0022](adr/0022-processus-pre-demarres.md) — processus pré-démarrés à usage unique (B) |
-| D35 | Agenda : périmètre, agent séparé ou « secrétaire », questions entre domaines | 🚪➡️ (organisation des agents) | ⏳ Options prêtes, à trancher par Hamza |
+| D35 | Agenda : périmètre, agent séparé ou « secrétaire », questions entre domaines | 🚪➡️ (organisation des agents) | ✅ [ADR 0023](adr/0023-agenda-agent-separe.md) — agent séparé, `Calendars.Read` sur `kai`, Hamza fait le lien entre domaines |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -644,7 +644,7 @@ Reporté (YAGNI). Principe déjà fixé par l'ADR 0021 : tout passe par le cœur
 
 ---
 
-## D35 — L'agenda, deuxième domaine ⏳
+## D35 — L'agenda, deuxième domaine ✅ → [ADR 0023](adr/0023-agenda-agent-separe.md)
 
 **Périmètre proposé (lecture seule d'abord) :** « qu'est-ce que j'ai demain ? », « suis-je libre jeudi 14h ? », « quand est mon prochain rendez-vous avec Paul ? ». L'écriture (créer, accepter une invitation : visible par d'autres) viendra ensuite, avec la politique des actions.
 
@@ -668,3 +668,4 @@ Reporté (YAGNI). Principe déjà fixé par l'ADR 0021 : tout passe par le cœur
 
 **Recommandation : Q1 A, Q2 A, Q3 B.** Et d'abord un petit spike Graph sur l'agenda de la boîte de test (fuseaux horaires, invitations récurrentes).
 
+**Décision (Hamza, 2026-12-13) : Q1 A, Q2 A, Q3 A.** Q3 : ma recommandation B (pont par faits typés) écartée par Hamza : cas rare, deux messages suffisent, coût d'environ une journée pour un message gagné (YAGNI). Reporté à D33 ; à rouvrir si le va-et-vient devient fréquent.
