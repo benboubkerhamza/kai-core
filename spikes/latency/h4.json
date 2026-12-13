@@ -1,0 +1,20 @@
+[
+ {
+  "après_envoi_s": 2.35,
+  "api_s": 3.197,
+  "réponse": "Non",
+  "erreur": false
+ },
+ {
+  "après_envoi_s": 1.93,
+  "api_s": 2.767,
+  "réponse": "Non. « pomme » est un mot, qui désigne le fruit, mais le mot lui-même n'est pas un fruit.",
+  "erreur": false
+ },
+ {
+  "après_envoi_s": 3.34,
+  "api_s": 4.244,
+  "réponse": "aucun",
+  "erreur": false
+ }
+]

@@ -1,0 +1,20 @@
+[
+ {
+  "after_send_s": 1.18,
+  "api_s": 2.285,
+  "answer": "noté",
+  "is_error": false
+ },
+ {
+  "after_send_s": 0.67,
+  "api_s": 2.927,
+  "answer": "oui",
+  "is_error": false
+ },
+ {
+  "after_send_s": 0.9,
+  "api_s": 3.811,
+  "answer": "GIRAFE-42",
+  "is_error": false
+ }
+]

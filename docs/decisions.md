@@ -39,6 +39,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D31 | Répondre à un mail désigné par son expéditeur (« réponds à Paul ») | 🚪↔️ | ❌ Abandonné : remplacé par D32 (l'agent mail sait qui est Paul) |
 | D32 | Le cerveau ne voit pas les mails : trop de complexité ? Handoff vers un agent mail | 🚪➡️ (sécurité) | ✅ [ADR 0021](adr/0021-agent-mail-et-handoff.md) — agent mail, cœur propre, journal écrit par le code |
 | D33 | Échanges entre agents ; description libre pour un agent « propre » | 🚪↔️ | 🕒 Quand un deuxième agent existera (principe fixé par l'ADR 0021 : en étoile, références) |
+| D34 | Latence : supprimer les ~4 s de démarrage de `claude` par appel | 🚪↔️ | ⏳ Spike fait ([spikes/latency](../spikes/latency/README.md)) ; options à trancher |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -623,4 +624,18 @@ Le cœur reste propre et aiguille vers les autres domaines (agenda, maison, code
 Reporté (YAGNI). Principe déjà fixé par l'ADR 0021 : tout passe par le cœur, qui transmet des **références** (« le compte rendu r1 du codeur »), jamais le contenu. À concevoir avec le deuxième agent : format des références, description libre pour un agent qui ne lit rien d'écrit par des inconnus (maison).
 
 **Révision (Hamza, 2026-12-11)** → section « Révision » de l'[ADR 0021](adr/0021-agent-mail-et-handoff.md) : outils `mail.read` (fusion de `find` et `show`, au plus 10 mails) et `mail.draft` ; **`summarize` débranché** (l'agent résume ; parades du code : mails lus mais non cités, marquage suspect) ; phrase finale annoncée avec l'action. Relabellisation de l'évaluation du cerveau validée (mail → passer la main ; hors domaine → répondre ; D : répondre préféré) + 4 nouveaux cas.
+
+---
+
+## D34 — Latence : le démarrage de `claude` ⏳
+
+**Constat (spike du 2026-12-13).** Chaque appel coûte environ 6,5 s, dont environ 4 s de démarrage du CLI. « Réponds à Paul » = cerveau + agent ≈ 13 s.
+
+| Option | Principe | Après envoi | Pour | Contre |
+|---|---|---|---|---|
+| A. Statu quo | Un processus lancé par appel | ≈ 6,5 s | Rien à faire | Lent |
+| B. Pré-démarrage jetable | Un processus `stream-json` par rôle, démarré à l'avance, utilisé **une fois** puis remplacé en arrière-plan | ≈ 2 à 3 s | Isolation et absence d'état intactes ; tout dans `LLMClient` | Date et heure à passer dans le message ; un processus en attente par rôle ; test de fumée à étendre au mode `stream-json` |
+| C. Conversation persistante par rôle | Un processus par rôle, on n'envoie que les nouveaux messages | ≈ 1 s | Le plus rapide ; moins de tokens | Change le modèle de mémoire (nos limites, nos retraits) ; contexte qui grossit ; risque de fuite si mal cloisonné |
+
+**Recommandation : B.**
 
