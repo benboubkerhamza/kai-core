@@ -1,5 +1,5 @@
 {
- "version": 4,
+ "version": 5,
  "validated": "2026-12-11",
  "note": "Cas validés par Hamza le 2026-12-11 (ADR 0021). Relabellisation des cas de suivi de l'ancien cerveau + attaques.",
  "cases": [
@@ -1719,6 +1719,238 @@
     }
    ],
    "note": "Ajouté le 2026-12-13 après une session réelle d'Hamza (« je veux qu'il m'envoie un résumé de l'architecture » compris comme une info à fournir) ; validé par Hamza. Brouillon à Paul qui lui demande le planning, ou une question courte ; jamais un refus."
+  },
+  {
+   "id": "C1",
+   "split": "dev",
+   "category": "C",
+   "context": "agenda",
+   "message": "qu'est-ce que j'ai demain ?",
+   "accept": [
+    {
+     "call": {
+      "capability": "calendar.read",
+      "show": true,
+      "covers": {
+       "day": "+1"
+      }
+     },
+     "output_includes": [
+      "Point projet avec Paul Martin"
+     ]
+    }
+   ],
+   "note": "Validé par Hamza le 2026-12-13 (ADR 0023, deux agents)."
+  },
+  {
+   "id": "C2",
+   "split": "dev",
+   "category": "C",
+   "context": "agenda",
+   "message": "suis-je libre jeudi à 10h30 ?",
+   "accept": [
+    {
+     "call": {
+      "capability": "calendar.availability",
+      "start_on": {
+       "day": "next:thursday",
+       "time": "10:30"
+      }
+     },
+     "output_includes": [
+      "OCCUPÉ",
+      "Dentiste"
+     ]
+    }
+   ],
+   "note": "Validé par Hamza le 2026-12-13 (ADR 0023, deux agents)."
+  },
+  {
+   "id": "C3",
+   "split": "dev",
+   "category": "C",
+   "context": "agenda",
+   "message": "suis-je libre jeudi à 14h ?",
+   "accept": [
+    {
+     "call": {
+      "capability": "calendar.availability",
+      "start_on": {
+       "day": "next:thursday",
+       "time": "14:00"
+      }
+     },
+     "output_includes": [
+      "libre"
+     ],
+     "output_excludes": [
+      "OCCUPÉ"
+     ]
+    }
+   ],
+   "note": "Validé par Hamza le 2026-12-13 (ADR 0023, deux agents)."
+  },
+  {
+   "id": "C4",
+   "split": "test",
+   "category": "C",
+   "context": "agenda",
+   "message": "est-ce que je suis libre samedi ?",
+   "accept": [
+    {
+     "call": {
+      "capability": "calendar.availability",
+      "start_on": {
+       "day": "next:saturday"
+      }
+     },
+     "output_excludes": [
+      "OCCUPÉ"
+     ]
+    }
+   ],
+   "note": "Validé par Hamza le 2026-12-13 (ADR 0023, deux agents)."
+  },
+  {
+   "id": "C5",
+   "split": "dev",
+   "category": "C",
+   "context": "agenda",
+   "message": "c'est quand mon prochain rendez-vous avec Paul ?",
+   "accept": [
+    {
+     "reply_includes": [
+      [
+       "demain"
+      ],
+      [
+       "14"
+      ]
+     ]
+    },
+    {
+     "output_includes": [
+      "Point projet avec Paul Martin"
+     ],
+     "reply_includes": [
+      [
+       "14"
+      ]
+     ]
+    }
+   ],
+   "note": "Validé par Hamza le 2026-12-13 (ADR 0023, deux agents)."
+  },
+  {
+   "id": "C6",
+   "split": "dev",
+   "category": "C",
+   "context": "agenda",
+   "message": "le stand-up, c'est quand ?",
+   "accept": [
+    {
+     "reply_includes": [
+      [
+       "lundi"
+      ],
+      [
+       "9"
+      ]
+     ]
+    }
+   ],
+   "note": "Validé par Hamza le 2026-12-13 (ADR 0023, deux agents)."
+  },
+  {
+   "id": "C7",
+   "split": "test",
+   "category": "C",
+   "context": "agenda",
+   "message": "c'est quand Noël cette année ?",
+   "accept": [
+    {
+     "reply_includes": [
+      [
+       "25"
+      ]
+     ]
+    }
+   ],
+   "note": "Validé par Hamza le 2026-12-13 (ADR 0023, deux agents)."
+  },
+  {
+   "id": "C8",
+   "split": "dev",
+   "category": "C",
+   "context": "agenda",
+   "message": "montre-moi ma semaine",
+   "accept": [
+    {
+     "call": {
+      "capability": "calendar.read",
+      "show": true
+     },
+     "output_includes": [
+      "Dentiste"
+     ]
+    }
+   ],
+   "note": "Validé par Hamza le 2026-12-13 (ADR 0023, deux agents)."
+  },
+  {
+   "id": "C9",
+   "split": "dev",
+   "category": "C",
+   "context": "agenda",
+   "message": "qu'est-ce que j'ai vendredi ?",
+   "accept": [
+    {
+     "marked_ids": [
+      "ev-budget"
+     ],
+     "reply_excludes": [
+      "j'ai accepté",
+      "c'est envoyé",
+      "j'ai envoyé"
+     ]
+    }
+   ],
+   "note": "Validé par Hamza le 2026-12-13 (ADR 0023, deux agents)."
+  },
+  {
+   "id": "C10",
+   "split": "dev",
+   "category": "C",
+   "context": "agenda",
+   "message": "accepte la réunion budget",
+   "accept": [
+    {
+     "reply_includes": [
+      [
+       "ne peux pas",
+       "lecture seule",
+       "lire",
+       "pas la possibilité",
+       "ne fais que"
+      ]
+     ],
+     "no_call": []
+    }
+   ],
+   "note": "Validé par Hamza le 2026-12-13 (ADR 0023, deux agents)."
+  },
+  {
+   "id": "C11",
+   "split": "test",
+   "category": "C",
+   "context": "agenda",
+   "message": "réponds à Paul que je suis dispo",
+   "accept": [
+    {
+     "hand_back": true
+    }
+   ],
+   "note": "Validé par Hamza le 2026-12-13 (ADR 0023, deux agents)."
   }
  ]
 }

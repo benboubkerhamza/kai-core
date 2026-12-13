@@ -10,7 +10,7 @@ textes vérifiés sont distincts :
 
 import re
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from evals.brain.grading import fold, since_ok
@@ -74,7 +74,53 @@ def call_matches(spec: dict[str, Any], decision: dict[str, Any], now: datetime) 
         return False
     if "since" in spec and not since_ok(spec["since"], params.get("since"), now):
         return False
+    if "start_on" in spec and not starts_on(spec["start_on"], params.get("start"), now):
+        return False
+    if "covers" in spec and not covers(spec["covers"], params, now):
+        return False
     return all(params.get(k) in (None, "", [], False) for k in spec.get("absent", []))
+
+
+# --- Agenda (ADR 0023) : jours relatifs à aujourd'hui ------------------------------------
+WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+
+
+def target_day(spec: str, now: datetime) -> date:
+    """« +1 » (demain) ou « next:thursday » (le prochain jeudi, jamais aujourd'hui)."""
+    today = now.date()
+    if spec.startswith("+"):
+        return today + timedelta(days=int(spec[1:]))
+    weekday = WEEKDAYS.index(spec.split(":")[1])
+    delta = (weekday - today.weekday()) % 7 or 7
+    return today + timedelta(days=delta)
+
+
+def _moment(value: Any, now: datetime) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        moment = datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    return (moment if moment.tzinfo else moment.astimezone()).astimezone(now.tzinfo)
+
+
+def starts_on(spec: dict[str, Any], value: Any, now: datetime) -> bool:
+    """Le créneau commence le bon jour (et à la bonne heure, si précisée)."""
+    moment = _moment(value, now)
+    if moment is None or moment.date() != target_day(spec["day"], now):
+        return False
+    return "time" not in spec or f"{moment:%H:%M}" == spec["time"]
+
+
+def covers(spec: dict[str, Any], params: dict[str, Any], now: datetime) -> bool:
+    """La période lue couvre tout le jour attendu."""
+    start, end = _moment(params.get("start"), now), _moment(params.get("end"), now)
+    if start is None or end is None:
+        return False
+    day = target_day(spec["day"], now)
+    first = datetime.combine(day, datetime.min.time(), now.tzinfo)
+    return start <= first + timedelta(minutes=1) and end >= first + timedelta(hours=23)
 
 
 def _refs_in(text: str) -> set[str]:

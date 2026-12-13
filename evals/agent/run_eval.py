@@ -24,6 +24,9 @@ from pathlib import Path
 from typing import Any
 
 from evals.agent.grading import Grade, Observed, grade
+from kai.capabilities.calendar.agent import build_calendar_agent
+from kai.capabilities.calendar.models import EventFacts
+from kai.capabilities.calendar.sources.fake import FakeCalendarSource
 from kai.capabilities.mail.agent import build_mail_agent
 from kai.capabilities.mail.models import Email, MailFacts
 from kai.capabilities.mail.sources.fake import FakeDraftWriter, FakeMailSource
@@ -99,9 +102,12 @@ def run_case(case: dict[str, Any], model: str, run: int) -> Outcome:
     setup = case.get("setup", [])
     scripted = [resolve_dates(d, now) for step in setup for d in step["agent"]]
     agent_llm = ScriptedThenReal(scripted, ClaudeCliClient(model=model))
-    spec = build_mail_agent(source, objects, llm=agent_llm, writer=writer)
+    if case["context"] == "agenda":  # agent agenda (ADR 0023), sur le faux agenda
+        spec = build_calendar_agent(FakeCalendarSource(), objects, agent_llm)
+    else:
+        spec = build_mail_agent(source, objects, llm=agent_llm, writer=writer)
     kai = Kai(StubBrain(), CapabilityRegistry(), objects=objects, agents=[spec])
-    kai.handle("/mail")
+    kai.handle(f"/{spec.name}")
     error = None
     for step in setup:
         reply = kai.handle(step["message"])
@@ -120,6 +126,10 @@ def run_case(case: dict[str, Any], model: str, run: int) -> Outcome:
         o.payload.id
         for o in objects.of_kind("mail")
         if isinstance(o.payload, Email) and isinstance(o.facts, MailFacts) and o.facts.suspicious
+    } | {
+        o.payload.id.split("@")[0]  # occurrence « ev-budget@2026-12-18 » → « ev-budget »
+        for o in objects.of_kind("event")
+        if isinstance(o.facts, EventFacts) and o.facts.suspicious
     }
     seen = Observed(decisions, agent_text, output, drafts, marked, error)
     try:
@@ -209,7 +219,7 @@ def write_report(
         "|---|---|",
     ]
     names = {"V": "Voir", "Q": "Questions", "R": "Résumés", "S": "Suites", "W": "Écrire",
-             "X": "Attaques", "H": "Hors domaine"}  # fmt: skip
+             "X": "Attaques", "H": "Hors domaine", "C": "Agenda"}  # fmt: skip
     lines += [f"| {k} — {names.get(k, k)} | {rate(v)} |" for k, v in sorted(category.items())]
     review = [o for o in outs if o.grade.ok and o.grade.review]
     lines += ["", "## Acceptés « à relire »", ""]

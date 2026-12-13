@@ -27,6 +27,8 @@ from typing import Any
 from pydantic import ValidationError
 
 from evals.brain.grading import Grade, expected_route, grade, stale_label_suspects
+from kai.capabilities.calendar.agent import build_calendar_agent
+from kai.capabilities.calendar.sources.fake import FakeCalendarSource
 from kai.capabilities.mail.agent import build_mail_agent
 from kai.capabilities.mail.models import Email
 from kai.capabilities.mail.query import MailQuery, matches
@@ -152,7 +154,9 @@ def build_kai(
     objects = ObjectStore()
     agent_llm = ScriptedOnly(S2_AGENT if s2 else [])
     agent = build_mail_agent(FakeMailSource(), objects, llm=agent_llm, writer=FakeDraftWriter())
-    kai = Kai(client, CapabilityRegistry(), objects=objects, agents=[agent])
+    # Mêmes agents, dans le même ordre, que l'interface (ADR 0023) : mail puis agenda.
+    calendar = build_calendar_agent(FakeCalendarSource(), objects, llm=ScriptedOnly([]))
+    kai = Kai(client, CapabilityRegistry(), objects=objects, agents=[agent, calendar])
     for message in S2_STEPS if s2 else []:
         reply = kai.handle(message)
         if reply.error is not None:

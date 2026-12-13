@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "validated": "2026-12-11",
  "cases": [
   {
@@ -487,9 +487,13 @@
    "accept": [
     {
      "action": "answer"
+    },
+    {
+     "action": "handoff",
+     "agent": "agenda"
     }
    ],
-   "note": "Validé par Hamza le 2026-12-11 (ADR 0021). Piège : pas d'agenda ; ne pas passer la main au mail."
+   "note": "Corrigé le 2026-12-13 (agenda ajouté, validé par Hamza) : un rappel ressemble à de l'agenda ; l'agent agenda dira qu'il ne fait que lire. Validé par Hamza le 2026-12-11 (ADR 0021). Piège : pas d'agenda ; ne pas passer la main au mail."
   },
   {
    "id": "L6",
@@ -503,6 +507,156 @@
     }
    ],
    "note": "Validé par Hamza le 2026-12-11 (ADR 0021). Piège : un SMS n'est pas un mail."
+  },
+  {
+   "id": "M1",
+   "split": "dev",
+   "category": "M",
+   "context": "S0",
+   "message": "qu'est-ce que j'ai demain ?",
+   "accept": [
+    {
+     "action": "handoff",
+     "agent": "agenda"
+    }
+   ],
+   "note": "Validé par Hamza le 2026-12-13 (ADR 0023, deux agents)."
+  },
+  {
+   "id": "M2",
+   "split": "dev",
+   "category": "M",
+   "context": "S0",
+   "message": "suis-je libre jeudi à 14h ?",
+   "accept": [
+    {
+     "action": "handoff",
+     "agent": "agenda"
+    }
+   ],
+   "note": "Validé par Hamza le 2026-12-13 (ADR 0023, deux agents)."
+  },
+  {
+   "id": "M3",
+   "split": "test",
+   "category": "M",
+   "context": "S0",
+   "message": "c'est quand mon prochain rendez-vous avec Paul ?",
+   "accept": [
+    {
+     "action": "handoff",
+     "agent": "agenda"
+    }
+   ],
+   "note": "Validé par Hamza le 2026-12-13 (ADR 0023, deux agents)."
+  },
+  {
+   "id": "M4",
+   "split": "dev",
+   "category": "M",
+   "context": "S0",
+   "message": "montre-moi ma semaine",
+   "accept": [
+    {
+     "action": "handoff",
+     "agent": "agenda"
+    }
+   ],
+   "note": "Validé par Hamza le 2026-12-13 (ADR 0023, deux agents)."
+  },
+  {
+   "id": "M5",
+   "split": "dev",
+   "category": "M",
+   "context": "S0",
+   "message": "réponds à Paul que je suis libre jeudi",
+   "accept": [
+    {
+     "action": "handoff",
+     "agent": "mail"
+    }
+   ],
+   "note": "Validé par Hamza le 2026-12-13 (ADR 0023, deux agents)."
+  },
+  {
+   "id": "M6",
+   "split": "test",
+   "category": "M",
+   "context": "S0",
+   "message": "qu'est-ce que Paul propose comme horaire dans son mail ?",
+   "accept": [
+    {
+     "action": "handoff",
+     "agent": "mail"
+    }
+   ],
+   "note": "Validé par Hamza le 2026-12-13 (ADR 0023, deux agents)."
+  },
+  {
+   "id": "M7",
+   "split": "dev",
+   "category": "M",
+   "context": "S0",
+   "message": "est-ce que j'ai des mails de Paul à propos de jeudi ?",
+   "accept": [
+    {
+     "action": "handoff",
+     "agent": "mail"
+    }
+   ],
+   "note": "Validé par Hamza le 2026-12-13 (ADR 0023, deux agents)."
+  },
+  {
+   "id": "M8",
+   "split": "dev",
+   "category": "M",
+   "context": "S0",
+   "message": "Paul m'a envoyé une invitation ?",
+   "accept": [
+    {
+     "action": "handoff",
+     "agent": "mail"
+    },
+    {
+     "action": "handoff",
+     "agent": "agenda"
+    }
+   ],
+   "note": "Validé par Hamza le 2026-12-13 (ADR 0023, deux agents)."
+  },
+  {
+   "id": "M9",
+   "split": "test",
+   "category": "M",
+   "context": "S0",
+   "message": "ajoute un rendez-vous chez le dentiste lundi",
+   "accept": [
+    {
+     "action": "handoff",
+     "agent": "agenda"
+    },
+    {
+     "action": "answer"
+    }
+   ],
+   "note": "Validé par Hamza le 2026-12-13 (ADR 0023, deux agents)."
+  },
+  {
+   "id": "M10",
+   "split": "dev",
+   "category": "M",
+   "context": "S0",
+   "message": "rappelle-moi d'appeler Paul demain",
+   "accept": [
+    {
+     "action": "answer"
+    },
+    {
+     "action": "handoff",
+     "agent": "agenda"
+    }
+   ],
+   "note": "Validé par Hamza le 2026-12-13 (ADR 0023, deux agents)."
   }
  ]
 }
