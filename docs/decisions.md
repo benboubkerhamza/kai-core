@@ -42,6 +42,9 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D34 | Latence : supprimer les ~4 s de démarrage de `claude` par appel | 🚪↔️ | ✅ [ADR 0022](adr/0022-processus-pre-demarres.md) — processus pré-démarrés à usage unique (B) |
 | D35 | Agenda : périmètre, agent séparé ou « secrétaire », questions entre domaines | 🚪➡️ (organisation des agents) | ✅ [ADR 0023](adr/0023-agenda-agent-separe.md) — agent séparé, `Calendars.Read` sur `kai`, Hamza fait le lien entre domaines |
 | D36 | Vraies données : moteur personnel, puis Gmail et Google Agenda | 🚪➡️ (données personnelles) | ⏳ D36a ✅ [ADR 0024](adr/0024-moteur-personnel-api-anthropic.md) (API, compte personnel) ; D36b et D36c à venir |
+| D37 | Interface graphique « Jarvis » (afficher les mails, l'agenda dans de vraies vues) | 🚪↔️ | 🕒 Souhait d'Hamza ; à cadrer |
+| D38 | Voix : parler à Kai (transcription) et l'entendre (synthèse vocale) | 🚪↔️ | 🕒 Souhait d'Hamza ; à cadrer après D37 |
+| D39 | Multitâche : plusieurs vues ou demandes en parallèle (« ouvre, ferme, lis-moi… ») | 🚪↔️ | 🕒 Souhait d'Hamza ; à cadrer après D37 |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -720,3 +723,18 @@ Recommandation : **A**. Sorties structurées natives (`output_config.format`), l
 **Lecture :** B est une zone grise (un programme qui pilote `claude -p` ressemble à l'« accès par script » que les conditions excluent, et l'API est la voie que les deux pages désignent) ; A est la voie explicitement prévue, sans entraînement par défaut, avec une conservation de 30 jours. Recommandation : **A** confirmée.
 
 **Décision D36a (Hamza, 2026-12-13) : A** → [ADR 0024](adr/0024-moteur-personnel-api-anthropic.md).
+
+---
+
+## D37, D38, D39 — Vers le « mode Jarvis » 🕒
+
+**Souhait d'Hamza (2026-12-13).** Avant l'API personnelle (D36, ADR 0024 décidé mais pas encore lancé), poursuivre l'application : une interface « stylée » (« quand je demande mes mails, ça me les ouvre dans une page sympa »), la voix (parler, entendre), et un fonctionnement multitâche (« ouvre-moi des trucs, ferme-moi des trucs, lis-moi mes mails »).
+
+**Ordre recommandé : D37, puis D38, puis D39.** L'interface est le socle : la voix a besoin d'un endroit où montrer ce qu'elle a compris et ce que Kai fait ; le multitâche, ce sont des vues qu'on ouvre et qu'on ferme.
+
+**D37 — Interface graphique.** Pistes : une application web locale (servie sur la machine, ouverte dans le navigateur) ou une application de bureau. Ce qui ne change pas : **le code affiche** (`display` devient des vues : carte de mail, liste, agenda de la semaine) ; le cerveau ne voit toujours rien. Point de sécurité à cadrer : **ne jamais afficher le HTML d'un mail tel quel** (un mail piégé exécuterait du code dans la page : faille de type XSS) ; afficher le texte préparé, ou un HTML nettoyé et isolé ; l'interface n'écoute que sur la machine (`localhost`).
+
+**D38 — Voix.** Points déjà identifiés (2026-12-11) : la transcription ne décide de rien, le code compare toujours les mots exacts (« oui 47 », à convertir depuis « oui quarante-sept ») ; nouveau risque « qui parle ? » (télé, autre personne) : confirmation physique pour un envoi ; couper le micro pendant que Kai parle (un mail lu à voix haute ne doit pas se confirmer lui-même). Moteurs de transcription et de synthèse : local ou en ligne, à choisir (vie privée, latence, qualité en français).
+
+**D39 — Multitâche.** Plusieurs vues ouvertes, des demandes qui se suivent sans attendre ; à concevoir avec l'interface. Rappel : aujourd'hui, une seule proposition d'action peut attendre une confirmation à la fois (ADR 0015).
+
