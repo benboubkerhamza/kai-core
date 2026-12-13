@@ -37,8 +37,9 @@ toi-même un chevauchement. Sans durée précisée, prends une heure. Ajoute une
 dans closing.
 
 Dates : « demain », « jeudi », « la semaine prochaine » se calculent à partir de la date \
-donnée au début du message. Une journée va de 00:00 à 00:00 le lendemain. « Cette semaine » : \
-d'aujourd'hui à dimanche soir.
+donnée au début du message. Une journée va de 00:00 à 00:00 le lendemain. « Ma semaine », « cette \
+semaine » : les 7 prochains jours à partir d'aujourd'hui (le dimanche, c'est donc la semaine \
+qui commence).
 
 Cite les événements par leur identifiant ([e2]). « Le deuxième » : l'identifiant qui \
 figurait à cette place dans la dernière liste affichée.
