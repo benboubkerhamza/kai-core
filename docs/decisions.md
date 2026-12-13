@@ -40,6 +40,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D32 | Le cerveau ne voit pas les mails : trop de complexité ? Handoff vers un agent mail | 🚪➡️ (sécurité) | ✅ [ADR 0021](adr/0021-agent-mail-et-handoff.md) — agent mail, cœur propre, journal écrit par le code |
 | D33 | Échanges entre agents ; description libre pour un agent « propre » | 🚪↔️ | 🕒 Quand un deuxième agent existera (principe fixé par l'ADR 0021 : en étoile, références) |
 | D34 | Latence : supprimer les ~4 s de démarrage de `claude` par appel | 🚪↔️ | ✅ [ADR 0022](adr/0022-processus-pre-demarres.md) — processus pré-démarrés à usage unique (B) |
+| D35 | Agenda : périmètre, agent séparé ou « secrétaire », questions entre domaines | 🚪➡️ (organisation des agents) | ⏳ Options prêtes, à trancher par Hamza |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -640,3 +641,30 @@ Reporté (YAGNI). Principe déjà fixé par l'ADR 0021 : tout passe par le cœur
 **Recommandation : B.**
 
 **Décision (Hamza, 2026-12-13) : B.** Implémenté : réserve relancée après chaque réponse (pas pendant un message : 47 s mesurées), 2 processus pour l'agent. « Réponds à Paul » : 10,0 → 4,2 s.
+
+---
+
+## D35 — L'agenda, deuxième domaine ⏳
+
+**Périmètre proposé (lecture seule d'abord) :** « qu'est-ce que j'ai demain ? », « suis-je libre jeudi 14h ? », « quand est mon prochain rendez-vous avec Paul ? ». L'écriture (créer, accepter une invitation : visible par d'autres) viendra ensuite, avec la politique des actions.
+
+**Q1 — Qui s'occupe de l'agenda ?**
+| Option | Pour | Contre |
+|---|---|---|
+| A. Un agent agenda séparé (principe de l'ADR 0021 : un agent par domaine) | Cloisonnement ; le cerveau apprend à choisir entre deux agents (vrai test de l'architecture) | Les questions qui mêlent mail et agenda passent par le cœur (Q3) |
+| B. Un agent « secrétaire » (mail + agenda, idée de D27) | Les questions mêlées sont naturelles | Un agent qui grossit à chaque domaine voisin ; même niveau de confiance, donc peu de perte de sûreté aujourd'hui, mais le cloisonnement disparaît |
+
+**Q2 — Le droit `Calendars.Read`.**
+| Option | Pour | Contre |
+|---|---|---|
+| A. Sur l'application de lecture `kai` (lecture mail + agenda) | Une connexion de plus seulement ; lecture seule de toute façon | Le jeton de lecture couvre deux domaines |
+| B. Une application par domaine | Cloisonnement maximal | Une application et une connexion par domaine |
+
+**Q3 — Les questions entre domaines** (« Paul propose jeudi 14h, est-ce que je suis libre ? ») avec deux agents séparés :
+| Option | Principe | Pour | Contre |
+|---|---|---|---|
+| A. Hamza fait le lien | L'agent mail dit « jeudi 14h », Hamza demande ensuite à l'agenda | Rien à concevoir | Lourd |
+| B. Des faits typés comme pont (D33) | L'agent mail renvoie aussi un fait SÛR (`datetime` proposé) ; le code l'inscrit au journal ; le cerveau passe la main à l'agent agenda avec ce créneau | Une date ne peut porter aucune instruction : la contamination ne traverse pas | Un mécanisme de plus (faits typés produits par un agent) |
+
+**Recommandation : Q1 A, Q2 A, Q3 B.** Et d'abord un petit spike Graph sur l'agenda de la boîte de test (fuseaux horaires, invitations récurrentes).
+
