@@ -2,7 +2,7 @@
 
 - **Date :** 2026-12-13 · Claude Code 2.1.339 · Windows 11 · modèle Haiku
 - **Décision éclairée :** D34 (latence) — voir [docs/decisions.md](../../docs/decisions.md)
-- **Code :** [spike.py](spike.py) (jetable) · résultats bruts : `results.json`, `h3.json`, `h4.json`
+- **Code :** [spike.py](spike.py) (jetable) · résultats bruts : `h3.json`, `h4.json` (H1 et H2 : chiffres ci-dessous, le script a planté sur H2)
 - **Précédent :** [spike claude_headless](../claude_headless/README.md) (2026-12-08) : environ 4 s de démarrage du CLI par appel.
 
 ## Hypothèses & résultats
