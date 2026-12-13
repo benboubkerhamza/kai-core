@@ -687,3 +687,21 @@ Reporté (YAGNI). Principe déjà fixé par l'ADR 0021 : tout passe par le cœur
 **Conséquence immédiate (Hamza, 2026-12-13) :** l'agent agenda se construit sur un **faux agenda** ; le spike de l'agenda Outlook réel est abandonné (les vraies données seront sur Google).
 
 **Implémenté (2026-12-13).** Agent agenda en lecture seule sur un faux agenda, disponibilité calculée par le code. Le cœur n'a changé que d'une ligne de vocabulaire (`calendar:read`) : la promesse « ajouter un domaine sans toucher au cœur » tient. Évaluations : cerveau dev 32/33 puis test 13/13 ; agenda dev (après une correction de prompt et trois étiquettes revues avec Hamza) puis test 3/3.
+
+### Cadrage (2026-12-13)
+
+D36 se découpe en trois décisions, dans l'ordre :
+
+**D36a — Le moteur personnel.**
+| Option | Coût | Latence | Sécurité | Contre |
+|---|---|---|---|---|
+| A. API Anthropic, compte personnel (à l'usage) | Estimation : environ 1 $ par jour pour 30 messages (cerveau Haiku 5.5 à 0,10 $/0,50 $ le million de tokens ; agents Sonnet 5.5 à 2 $/10 $), soit environ 30 à 40 $ par mois | **≈ 1 à 3 s par appel** : plus de démarrage du CLI (la réserve de processus, l'ADR 0022, devient inutile) | **Plus simple** : l'API n'a aucun outil sauf ceux qu'on lui donne ; plus de CLI qui se met à jour seul, plus de test de fumée | Un secret à garder (la clé : chiffrée DPAPI, jamais dans `.env`) ; une facture variable (plafond de dépense à fixer) |
+| B. Abonnement Claude personnel + `claude -p` | Forfait fixe | Comme aujourd'hui (≈ 2 à 3 s pré-chauffé) | Le CLI actuel, avec ses garde-fous | Limites d'usage de l'abonnement ; **conditions d'utilisation d'un usage automatisé à vérifier** |
+| C. Modèle local | Gratuit à l'usage | Dépend du matériel | Rien ne sort de la machine | Qualité et résistance aux injections bien plus faibles ; toutes nos évaluations à refaire |
+
+Recommandation : **A**. Sorties structurées natives (`output_config.format`), latence divisée par 2 à 3, sécurité simplifiée. Le changement tient dans une nouvelle implémentation de `LLMClient` (ADR 0002). À vérifier avant de trancher : la politique de conservation et d'usage des données de l'API pour un compte personnel.
+
+**D36b — Les sources Google** (après D36a) : spike Gmail et Google Agenda avec un compte Google de TEST d'abord (projet Google Cloud, `gmail.readonly`, `calendar.readonly`, connexion qui expire au bout de 7 jours en mode test).
+
+**D36c — Revue de sécurité « vraies données »** (avant de brancher le vrai Gmail) : réécrire la règle 5 ; ce qui quitte la machine (contenu de mails envoyé à l'API) ; les injections réelles (spam) ; des brouillons vers de vraies personnes ; les évaluations à refaire sur le nouveau moteur.
+
