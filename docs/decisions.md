@@ -41,6 +41,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D33 | Échanges entre agents ; description libre pour un agent « propre » | 🚪↔️ | 🕒 Quand un deuxième agent existera (principe fixé par l'ADR 0021 : en étoile, références) |
 | D34 | Latence : supprimer les ~4 s de démarrage de `claude` par appel | 🚪↔️ | ✅ [ADR 0022](adr/0022-processus-pre-demarres.md) — processus pré-démarrés à usage unique (B) |
 | D35 | Agenda : périmètre, agent séparé ou « secrétaire », questions entre domaines | 🚪➡️ (organisation des agents) | ✅ [ADR 0023](adr/0023-agenda-agent-separe.md) — agent séparé, `Calendars.Read` sur `kai`, Hamza fait le lien entre domaines |
+| D36 | Vraies données : moteur personnel, puis Gmail et Google Agenda | 🚪➡️ (données personnelles) | 🕒 À cadrer : c'est ce qui rendra Kai utile au quotidien |
 
 > **Les décisions se contraignent entre elles.** D1 (pas de clé API) élimine d'office les frameworks multi-agents classiques (LangGraph, CrewAI, AutoGen…) branchés sur une API : ils ont besoin d'une clé API. Une bonne décision réduit l'espace des options suivantes.
 
@@ -669,3 +670,19 @@ Reporté (YAGNI). Principe déjà fixé par l'ADR 0021 : tout passe par le cœur
 **Recommandation : Q1 A, Q2 A, Q3 B.** Et d'abord un petit spike Graph sur l'agenda de la boîte de test (fuseaux horaires, invitations récurrentes).
 
 **Décision (Hamza, 2026-12-13) : Q1 A, Q2 A, Q3 A.** Q3 : ma recommandation B (pont par faits typés) écartée par Hamza : cas rare, deux messages suffisent, coût d'environ une journée pour un message gagné (YAGNI). Reporté à D33 ; à rouvrir si le va-et-vient devient fréquent.
+
+---
+
+## D36 — Vraies données : moteur personnel, puis Gmail et Google Agenda 🕒
+
+**Constat d'Hamza (2026-12-13).** Ses vraies données (mails, agenda) sont sur **Gmail / Google Agenda**, pas sur Outlook ; la boîte Outlook n'est qu'une boîte de test, vide.
+
+**Blocage :** la règle 5 (ADR 0002) interdit toute vraie donnée tant que le moteur passe par l'abonnement Claude d'Accenture. Brancher Google aujourd'hui exigerait aussi une boîte de test.
+
+**À cadrer, dans l'ordre :**
+1. **Le moteur personnel** : clé d'API Anthropic personnelle, ou abonnement Claude personnel avec `claude -p` ; coût, conditions d'utilisation, isolation (le moteur est derrière `LLMClient`, ADR 0002).
+2. **Les sources Google** : `GmailSource`, source Google Agenda (projet Google Cloud, `gmail.readonly`, `calendar.readonly`). L'architecture les prévoit : l'agent, le cœur et la politique ne changent pas.
+3. **Contrainte Google connue** : une application non vérifiée (mode « test ») voit sa connexion expirer au bout de 7 jours.
+
+**Conséquence immédiate (Hamza, 2026-12-13) :** l'agent agenda se construit sur un **faux agenda** ; le spike de l'agenda Outlook réel est abandonné (les vraies données seront sur Google).
+

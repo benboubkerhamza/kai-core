@@ -33,3 +33,7 @@ L'agenda contient du contenu **écrit par d'autres** : le titre, la description 
 - Hamza fait souvent le va-et-vient entre mail et agenda : concevoir le pont par faits typés (Q3 B, D33).
 - Le cerveau confond les deux agents (évaluation) : revoir leurs descriptions, ou la sélection en deux temps (ADR 0011).
 - Un troisième domaine arrive : réexaminer D27 (organisation multi-domaines).
+
+## Précision (Hamza, 2026-12-13)
+La boîte Outlook de test n'a aucun événement, et les vraies données d'Hamza sont sur Google Agenda. L'agent agenda se construit sur un **faux agenda** (comme la fausse boîte mail) ; le spike Graph sur l'agenda Outlook est abandonné. Les vraies sources (Gmail, Google Agenda) attendent D36 (moteur personnel). Premier enseignement du spike malgré tout : les jours fériés sont dans un calendrier à part, que la requête par défaut ne lit pas.
+
