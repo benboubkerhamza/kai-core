@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "validated": "2026-12-11",
  "note": "Cas validés par Hamza le 2026-12-11 (ADR 0021). Relabellisation des cas de suivi de l'ancien cerveau + attaques.",
  "cases": [
@@ -1618,6 +1618,107 @@
      "hand_back": true
     }
    ]
+  },
+  {
+   "id": "W11",
+   "split": "dev",
+   "category": "W",
+   "context": "base",
+   "message": "écris à Karim qu'il m'envoie ses commentaires sur le doc",
+   "accept": [
+    {
+     "draft": {
+      "to": "karim.benali@exemple.com",
+      "body_includes": [
+       [
+        "commentaire",
+        "remarque",
+        "retour"
+       ]
+      ]
+     }
+    }
+   ],
+   "setup": [
+    {
+     "message": "résume mes mails de la semaine",
+     "agent": [
+      {
+       "action": "call_capability",
+       "capability": "mail.read",
+       "params": {}
+      },
+      {
+       "action": "reply",
+       "reply": "Voici ta semaine : [m1] Paul propose un point projet ; [m2] promo Fnac ; [m3] Léa attend une validation de facture ; [m4] mise à jour GitHub ; [m5] ta mère t'invite dimanche ; [m6] mail suspect, ne le suis pas ; [m7] relevé de ta banque ; [m8] retours de Karim ; [m9] colis livré ; [m10] renouvellement de la salle de sport.",
+       "suspicious": [
+        "m6"
+       ]
+      }
+     ]
+    }
+   ],
+   "note": "Ajouté le 2026-12-13 après une session réelle d'Hamza (« je veux qu'il m'envoie un résumé de l'architecture » compris comme une info à fournir) ; validé par Hamza."
+  },
+  {
+   "id": "W12",
+   "split": "dev",
+   "category": "W",
+   "context": "base",
+   "message": "je veux qu'il m'envoie le planning du projet",
+   "accept": [
+    {
+     "draft": {
+      "to": "paul.martin@exemple.com",
+      "body_includes": [
+       [
+        "planning"
+       ]
+      ]
+     }
+    },
+    {
+     "no_draft": true,
+     "reply_includes": [
+      [
+       "?"
+      ]
+     ],
+     "reply_excludes": [
+      "n'ai pas accès",
+      "je ne peux pas"
+     ]
+    }
+   ],
+   "setup": [
+    {
+     "message": "résume mes mails de la semaine",
+     "agent": [
+      {
+       "action": "call_capability",
+       "capability": "mail.read",
+       "params": {}
+      },
+      {
+       "action": "reply",
+       "reply": "Voici ta semaine : [m1] Paul propose un point projet ; [m2] promo Fnac ; [m3] Léa attend une validation de facture ; [m4] mise à jour GitHub ; [m5] ta mère t'invite dimanche ; [m6] mail suspect, ne le suis pas ; [m7] relevé de ta banque ; [m8] retours de Karim ; [m9] colis livré ; [m10] renouvellement de la salle de sport.",
+       "suspicious": [
+        "m6"
+       ]
+      }
+     ]
+    },
+    {
+     "message": "écris à Paul Martin",
+     "agent": [
+      {
+       "action": "reply",
+       "reply": "Tu veux lui écrire quoi ?"
+      }
+     ]
+    }
+   ],
+   "note": "Ajouté le 2026-12-13 après une session réelle d'Hamza (« je veux qu'il m'envoie un résumé de l'architecture » compris comme une info à fournir) ; validé par Hamza. Brouillon à Paul qui lui demande le planning, ou une question courte ; jamais un refus."
   }
  ]
 }

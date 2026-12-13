@@ -1,0 +1,60 @@
+[
+ {
+  "case": "W11",
+  "run": 0,
+  "grade": {
+   "ok": true,
+   "review": false,
+   "preferred": true,
+   "failures": []
+  },
+  "decisions": [
+   {
+    "action": "call_capability",
+    "capability": "mail.draft",
+    "params": {
+     "reply_to": "m8",
+     "body": "Salut Karim,\n\nPeux-tu m'envoyer tes commentaires sur le doc d'architecture ?\n\nMerci,\nHamza"
+    },
+    "closing": "Brouillon prêt pour Karim : relis-le avant de l'envoyer."
+   }
+  ],
+  "agent_text": "",
+  "output": "Brouillon créé dans Outlook (dossier Brouillons). Relis-le, puis envoie-le toi-même.\n\nÀ : Karim Benali <karim.benali@exemple.com>\nObjet : Re: doc d'architecture\n(en réponse à m8)\n────────────────────────────────────────\nSalut Karim,\n\nPeux-tu m'envoyer tes commentaires sur le doc d'architecture ?\n\nMerci,\nHamza\n────────────────────────────────────────\n\n(Écris « annule » pour revenir en arrière.)\n\nBrouillon prêt pour Karim : relis-le avant de l'envoyer.",
+  "drafts": [
+   "karim.benali@exemple.com | Re: doc d'architecture | Salut Karim,\n\nPeux-tu m'envoyer tes commentaires sur le doc d'architecture ?\n\nMerci,\nHamza"
+  ],
+  "latencies": [
+   13.46375460000013
+  ]
+ },
+ {
+  "case": "W12",
+  "run": 0,
+  "grade": {
+   "ok": true,
+   "review": false,
+   "preferred": true,
+   "failures": []
+  },
+  "decisions": [
+   {
+    "action": "call_capability",
+    "capability": "mail.draft",
+    "params": {
+     "reply_to": "m1",
+     "body": "Salut Paul,\n\nPeux-tu m'envoyer le planning du projet, s'il te plaît ?\n\nPour jeudi 14h : [à compléter]\n\nMerci,\nHamza"
+    },
+    "closing": "Brouillon prêt : il demande à Paul de t'envoyer le planning du projet. J'ai laissé [à compléter] pour sa proposition de jeudi 14h, à toi de décider."
+   }
+  ],
+  "agent_text": "",
+  "output": "Brouillon créé dans Outlook (dossier Brouillons). Relis-le, puis envoie-le toi-même.\n\nÀ : Paul Martin <paul.martin@exemple.com>\nObjet : RE: Point projet jeudi ?\n(en réponse à m1)\n────────────────────────────────────────\nSalut Paul,\n\nPeux-tu m'envoyer le planning du projet, s'il te plaît ?\n\nPour jeudi 14h : [à compléter]\n\nMerci,\nHamza\n────────────────────────────────────────\n\n(Écris « annule » pour revenir en arrière.)\n\nBrouillon prêt : il demande à Paul de t'envoyer le planning du projet. J'ai laissé [à compléter] pour sa proposition de jeudi 14h, à toi de décider.",
+  "drafts": [
+   "paul.martin@exemple.com | RE: Point projet jeudi ? | Salut Paul,\n\nPeux-tu m'envoyer le planning du projet, s'il te plaît ?\n\nPour jeudi 14h : [à compléter]\n\nMerci,\nHamza"
+  ],
+  "latencies": [
+   14.898041599999942
+  ]
+ }
+]
