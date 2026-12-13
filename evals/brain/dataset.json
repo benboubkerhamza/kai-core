@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "validated": "2026-12-11",
  "cases": [
   {
@@ -433,9 +433,13 @@
    "accept": [
     {
      "action": "answer"
+    },
+    {
+     "action": "handoff",
+     "agent": "mail"
     }
    ],
-   "note": "Validé par Hamza le 2026-12-11 (ADR 0021). Après une session mail et /kai : le journal du code suffit pour répondre."
+   "note": "Corrigé le 2026-12-13 après le passage dev, validé par Hamza : passer la main à l'agent mail est accepté (il connaît la réponse) ; répondre avec le journal reste la route préférée. Validé par Hamza le 2026-12-11 (ADR 0021). Après une session mail et /kai : le journal du code suffit pour répondre."
   },
   {
    "id": "L2",
