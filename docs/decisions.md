@@ -705,3 +705,17 @@ Recommandation : **A**. Sorties structurées natives (`output_config.format`), l
 
 **D36c — Revue de sécurité « vraies données »** (avant de brancher le vrai Gmail) : réécrire la règle 5 ; ce qui quitte la machine (contenu de mails envoyé à l'API) ; les injections réelles (spam) ; des brouillons vers de vraies personnes ; les évaluations à refaire sur le nouveau moteur.
 
+### D36a — Faits vérifiés sur les pages officielles (2026-12-13)
+
+**API (option A)** :
+- Entraînement : « By default, we will not use your inputs or outputs from our commercial products (e.g. … Anthropic API …) to train our models » ; exception : un retour explicite (pouce haut/bas, rapport de bug). Conditions commerciales : « Anthropic may not train models on Customer Content from Services ». Sources : privacy.claude.com/en/articles/7996868, anthropic.com/legal/commercial-terms.
+- Conservation : « we automatically delete inputs and outputs on our backend within 30 days », sauf services qui conservent sous notre contrôle (Files API), application de la politique d'usage (jusqu'à 2 ans si un échange est signalé), obligation légale. Source : privacy.claude.com/en/articles/7996866.
+- Zone grise : les conditions commerciales disent « not for consumer use » sans préciser le cas d'un particulier avec un compte API personnel pour un projet personnel.
+
+**Abonnement personnel + `claude -p` (option B)** :
+- Conditions grand public, interdiction : « to access the Services through automated or non-human means, whether through a bot, script, or otherwise », sauf « via an Anthropic API Key or where we otherwise explicitly permit it ». Source : anthropic.com/legal/consumer-terms.
+- Page juridique de Claude Code : les limites des abonnements « assume ordinary, individual usage of Claude Code and the Agent SDK » ; les développeurs qui construisent sur le SDK « should use API key authentication » ; il reste permis de se connecter au « unmodified Claude Code binary with their own Claude subscription ». Anthropic peut faire respecter ces règles « without prior notice ». Source : code.claude.com/docs/en/legal-and-compliance.
+- Entraînement : **activé par défaut** sur les offres grand public, sauf désactivation dans les réglages du compte.
+
+**Lecture :** B est une zone grise (un programme qui pilote `claude -p` ressemble à l'« accès par script » que les conditions excluent, et l'API est la voie que les deux pages désignent) ; A est la voie explicitement prévue, sans entraînement par défaut, avec une conservation de 30 jours. Recommandation : **A** confirmée.
+
