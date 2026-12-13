@@ -157,7 +157,7 @@ class FakeMsalApp:
         return self.accounts
 
     def acquire_token_silent(self, scopes: list[str], account: Any) -> dict[str, str] | None:
-        assert scopes == ["Mail.Read"]
+        assert scopes == ["Mail.Read", "Calendars.Read"]  # lecture seule (ADR 0023)
         return self.result
 
 

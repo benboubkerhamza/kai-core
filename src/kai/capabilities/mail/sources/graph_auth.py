@@ -23,7 +23,8 @@ from msal_extensions import PersistedTokenCache, build_encrypted_persistence
 from kai.capabilities.mail.models import MailAuthError, MailSourceError
 
 AUTHORITY = "https://login.microsoftonline.com/consumers"  # comptes Microsoft perso
-SCOPES = ["Mail.Read"]  # moindre privilège ; MSAL ajoute openid, profile, offline_access
+# Lecture seule (ADR 0003, 0023) : mails et agenda ; MSAL ajoute openid, profile, offline_access.
+SCOPES = ["Mail.Read", "Calendars.Read"]
 # Microsoft n'a pas de droit « brouillon seulement » : la limite tient par l'écrivain
 # restreint (créer / supprimer un brouillon) et par ce cache séparé (ADR 0019).
 WRITE_SCOPES = ["Mail.ReadWrite"]
