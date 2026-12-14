@@ -13,6 +13,7 @@ from typing import Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from kai.capabilities.calendar.models import CalendarSource, CalendarSourceError, Event, EventFacts
+from kai.capabilities.calendar.views import AgendaView, EventCard, SlotView
 from kai.core.contract import (
     Capability,
     CapabilityResult,
@@ -201,9 +202,18 @@ class CalendarRead(Capability[CalendarReadInput]):
         facts = CalendarReadFacts(
             count=len(events), refs=[Ref(refs[e.id]) for e in events], shown=params.show
         )
+        agenda = (
+            AgendaView(
+                title=label,
+                events=[event_card(self._objects, refs[e.id], e) for e in events],
+            )
+            if params.show
+            else None
+        )
         return CapabilityResult(
             display=display,
             facts=facts,
+            view=agenda,
             agent_view=f"{label} : {len(events)} événement(s).\n\n{view}" if events else display,
         )
 
@@ -243,7 +253,30 @@ class CalendarAvailability(Capability[Period]):
         facts = CalendarAvailabilityFacts(
             free=not conflicts, conflicts=[Ref(refs[e.id]) for e in conflicts]
         )
-        return CapabilityResult(display=display, facts=facts)
+        view = SlotView(
+            start=params.start,
+            end=params.end,
+            free=not conflicts,
+            conflicts=[event_card(self._objects, refs[e.id], e) for e in conflicts],
+        )
+        return CapabilityResult(display=display, facts=facts, view=view)
+
+
+def event_card(objects: ObjectStore, ref: str, event: Event) -> EventCard:
+    """La carte d'un événement : jamais sa description (elle reste à l'agent)."""
+    obj = objects.get(ref)
+    facts = obj.facts if obj and isinstance(obj.facts, EventFacts) else None
+    return EventCard(
+        ref=ref,
+        title=event.subject,
+        start=event.start,
+        end=event.end,
+        all_day=event.all_day,
+        location=event.location,
+        calendar=event.calendar,
+        busy=event.show_as == "busy",
+        suspicious=facts.suspicious if facts else None,
+    )
 
 
 def availability_conflicts(events: list[Event], start: datetime, end: datetime) -> list[Event]:

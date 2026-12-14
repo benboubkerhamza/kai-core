@@ -29,6 +29,7 @@ from kai.capabilities.mail.models import (
 )
 from kai.capabilities.mail.query import MailSelection, describe
 from kai.capabilities.mail.show import FULL_LIMIT, LIST_LIMIT, render_full, render_list
+from kai.capabilities.mail.views import MailCard, MailsView
 from kai.core.contract import (
     Capability,
     CapabilityResult,
@@ -149,9 +150,16 @@ class MailRead(Capability[MailReadInput]):
         ordered = sorted(read, key=lambda m: m.received_at)
         read_refs = [refs[m.id] for m in ordered]
 
+        view = None
         if params.show and found:
             self._objects.set_displayed([refs[m.id] for m in found])
             full = len(found) <= FULL_LIMIT
+            view = MailsView(
+                title=label,
+                cards=[mail_card(self._objects, refs[m.id], m, full) for m in found],
+                full=full,
+                truncated=len(found) >= LIST_LIMIT,
+            )
             display = (
                 render_full(label, found, refs)
                 if full
@@ -173,7 +181,23 @@ class MailRead(Capability[MailReadInput]):
             agent_view=render_for_agent(self._objects, label, ordered, refs, skipped),
             # Ce qu'Hamza n'a pas vu en entier : la réponse de l'agent doit le citer.
             unseen_refs=() if params.show else tuple(read_refs),
+            view=view,
         )
+
+
+def mail_card(objects: ObjectStore, ref: str, mail: Email, full: bool) -> MailCard:
+    obj = objects.get(ref)
+    facts = obj.facts if obj and isinstance(obj.facts, MailFacts) else None
+    return MailCard(
+        ref=ref,
+        sender=mail.sender,
+        subject=mail.subject,
+        received_at=mail.received_at,
+        body=mail.body if full else None,
+        unread=None if mail.is_read is None else not mail.is_read,
+        to_handle=facts.needs_action if facts else None,
+        suspicious=facts.suspicious if facts else None,
+    )
 
 
 def with_threads(source: MailReader, mails: list[Email]) -> list[Email]:

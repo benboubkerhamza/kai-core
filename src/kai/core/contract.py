@@ -11,7 +11,7 @@ from datetime import date, datetime
 from enum import Enum, StrEnum
 from typing import TYPE_CHECKING, Any, ClassVar, Literal, Union, get_args, get_origin
 
-from pydantic import BaseModel, ConfigDict, GetCoreSchemaHandler
+from pydantic import BaseModel, ConfigDict, GetCoreSchemaHandler, SerializeAsAny
 from pydantic_core import core_schema
 
 if TYPE_CHECKING:
@@ -123,6 +123,22 @@ class SafeFacts(BaseModel):
                 )
 
 
+class View(BaseModel):
+    """Une VUE pour l'interface graphique (ADR 0025) : les DONNÉES de ce qu'il faut montrer,
+    construites par le CODE (une liste de mails, un brouillon, une semaine d'agenda…). La
+    page décide de la façon de les dessiner.
+
+    Chaque domaine définit ses vues (sous-classes, avec `type` fixé par un `Literal`) ; le
+    cœur ne les connaît pas. Comme `display`, une vue peut contenir du texte NON FIABLE (un
+    mail) : elle n'est jamais transmise au cerveau, et la page l'affiche toujours comme du
+    texte, jamais comme du HTML.
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    type: str
+
+
 class CapabilityResult(BaseModel):
     """Résultat d'une capacité, renvoyé au CODE (jamais directement au cerveau).
 
@@ -144,6 +160,8 @@ class CapabilityResult(BaseModel):
     # Objets de session que l'agent a lus SANS qu'Hamza les voie : le cœur vérifie que la
     # réponse de l'agent les cite (ADR 0021, révision : « aucun mail oublié »).
     unseen_refs: tuple[str, ...] = ()
+    # Vue pour l'interface graphique (ADR 0025) ; le terminal se contente de `display`.
+    view: SerializeAsAny[View] | None = None
 
     @property
     def ok(self) -> bool:
@@ -211,6 +229,7 @@ class Proposal(BaseModel):
     count: int
     touches_suspicious: bool = False
     payload: Any = None
+    view: SerializeAsAny[View] | None = None  # l'aperçu, pour l'interface graphique
 
 
 @dataclass(frozen=True)

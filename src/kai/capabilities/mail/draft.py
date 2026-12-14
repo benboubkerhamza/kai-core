@@ -32,6 +32,7 @@ from kai.capabilities.mail.models import (
     MailFacts,
     MailSourceError,
 )
+from kai.capabilities.mail.views import ContactCard, ContactsView, DraftView
 from kai.core.contract import (
     REF_PATTERN,
     ActionCapability,
@@ -190,6 +191,14 @@ class MailDraft(ActionCapability[MailDraftInput]):
             count=1,
             touches_suspicious=known_suspicious,
             payload=content,
+            view=DraftView(
+                status="proposed",
+                to=recipient_line(content),
+                subject=content.subject,
+                body=content.body,
+                reply_to=params.reply_to,
+                warnings=draft_warnings(known_suspicious, unknown),
+            ),
         )
 
     def _resolve(
@@ -235,7 +244,14 @@ class MailDraft(ActionCapability[MailDraftInput]):
             f"toi-même.\n\n{proposal.preview}"
         )
         facts = MailDraftFacts(created=True, suspicious=proposal.touches_suspicious)
-        return ActionOutcome(CapabilityResult(display=display, facts=facts), undo_record=draft_id)
+        view = (
+            proposal.view.model_copy(update={"status": "created"})
+            if isinstance(proposal.view, DraftView)
+            else None
+        )
+        return ActionOutcome(
+            CapabilityResult(display=display, facts=facts, view=view), undo_record=draft_id
+        )
 
     def undo(self, record: Any, ctx: ActionContext) -> CapabilityResult:
         try:
@@ -308,14 +324,23 @@ def render_preview(
     if reply_to:
         lines.append(f"(en réponse à {reply_to})")
     lines += ["─" * 40, content.body, "─" * 40]
-    if unknown_recipient:
-        lines.append(UNKNOWN_RECIPIENT)
-    if suspicious:
-        lines.append(
-            "⚠️ Le mail auquel tu réponds semble suspect : relis ce brouillon avec attention "
-            "et vérifie l'expéditeur par un autre moyen."
-        )
+    lines += draft_warnings(suspicious, unknown_recipient)
     return "\n".join(lines)
+
+
+SUSPICIOUS_REPLY = (
+    "⚠️ Le mail auquel tu réponds semble suspect : relis ce brouillon avec attention "
+    "et vérifie l'expéditeur par un autre moyen."
+)
+
+
+def draft_warnings(suspicious: bool, unknown_recipient: bool) -> list[str]:
+    warnings = []
+    if unknown_recipient:
+        warnings.append(UNKNOWN_RECIPIENT)
+    if suspicious:
+        warnings.append(SUSPICIOUS_REPLY)
+    return warnings
 
 
 def render_candidates(
@@ -345,4 +370,13 @@ def render_candidates(
     ]
     if len(candidates) > len(shown):
         lines.append(f"(et {len(candidates) - len(shown)} autre(s) : précise le nom)")
-    return CapabilityResult(display="\n".join(lines), facts=ContactChoiceFacts(candidates=refs))
+    view = ContactsView(
+        title=lines[0],
+        candidates=[
+            ContactCard(ref=ref, name=c.name, address=c.address, last_sent=c.last_sent)
+            for ref, c in zip(refs, shown, strict=True)
+        ],
+    )
+    return CapabilityResult(
+        display="\n".join(lines), facts=ContactChoiceFacts(candidates=refs), view=view
+    )

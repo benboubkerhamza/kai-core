@@ -19,7 +19,7 @@ import re
 import secrets
 import time
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from enum import StrEnum
 from typing import Any
@@ -53,6 +53,7 @@ from kai.core.contract import (
     ErrorCode,
     Permission,
     Proposal,
+    View,
 )
 from kai.core.decision import Action, Decision, decision_schema
 from kai.core.objects import ObjectStore
@@ -158,6 +159,9 @@ class Reply:
     capability: str | None = None
     error: ErrorCode | None = None
     agent: str | None = None  # l'agent qui a répondu (l'interface l'affiche)
+    # Vues produites pendant ce message, dans l'ordre (ADR 0025) : pour l'interface
+    # graphique seulement ; jamais vues par le cerveau.
+    views: tuple[View, ...] = ()
 
 
 def _local_now() -> datetime:
@@ -197,6 +201,7 @@ class Kai:
         self._session_events: list[str] = []  # journal du code pendant le mode
         self._session_messages = 0
         self._executed = False  # la dernière action proposée a-t-elle été exécutée ?
+        self._views: list[View] = []  # vues du message en cours (ADR 0025)
 
     @property
     def history(self) -> tuple[Turn, ...]:
@@ -231,6 +236,15 @@ class Kai:
         return raw
 
     def handle(self, message: str) -> Reply:
+        self._views = []
+        reply = self._handle(message)
+        return replace(reply, views=tuple(self._views))
+
+    def _show(self, view: View | None) -> None:
+        if view is not None:
+            self._views.append(view)
+
+    def _handle(self, message: str) -> Reply:
         # ADR 0015 : les réponses à une action (« oui », « oui 47 », « annule ») sont lues
         # par le CODE, avant le cerveau. Une proposition expire au message suivant.
         if self._pending is not None:
@@ -339,6 +353,7 @@ class Kai:
         # Étapes 4-5 : le code exécute la capacité.
         start = time.perf_counter()
         result = self._run(capability, params)
+        self._show(result.view)
         self.last_trace.timings["capacité"] = time.perf_counter() - start
         self.last_trace.error = result.error.value if result.error else None
 
@@ -425,6 +440,7 @@ class Kai:
             proposed = CapabilityResult(display="", error=ErrorCode.INTERNAL_ERROR)
         self.last_trace.timings["préparation"] = time.perf_counter() - start
         if isinstance(proposed, CapabilityResult):
+            self._show(proposed.view)
             # Rien à proposer (erreur, ou information comme « lequel ? ») : traité comme
             # une lecture. Rien n'a été fait.
             self.last_trace.error = proposed.error.value if proposed.error else None
@@ -463,6 +479,7 @@ class Kai:
         if verdict is Verdict.EXECUTE:
             return self._execute(capability, proposed, owner)
 
+        self._show(proposed.view)  # l'aperçu de l'action qui attend une confirmation
         code = self._code_generator() if verdict is Verdict.CONFIRM_WITH_CODE else None
         pending = PendingAction(capability, proposed, verdict, code, owner)
         self._pending = pending
@@ -496,6 +513,7 @@ class Kai:
             outcome = ActionOutcome(CapabilityResult(display="", error=ErrorCode.INTERNAL_ERROR))
         self.last_trace.timings["exécution"] = time.perf_counter() - start
         result = outcome.result
+        self._show(result.view)
         undoable = result.ok and not capability.irreversible and outcome.undo_record is not None
         if undoable:
             self._journal.push(JournalEntry(capability, outcome.undo_record, owner))
@@ -730,6 +748,7 @@ class Kai:
             self._log(agent.name, f"capacité {capability.name} refusée par la politique du cœur.")
             return ERROR_MESSAGES[ErrorCode.NOT_ALLOWED], False, []
         result = self._run(capability, params)
+        self._show(result.view)
         observation = result.agent_view if result.agent_view is not None else result.display
         self._log(
             agent.name,
