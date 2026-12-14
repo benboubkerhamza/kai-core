@@ -42,7 +42,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D34 | Latence : supprimer les ~4 s de démarrage de `claude` par appel | 🚪↔️ | ✅ [ADR 0022](adr/0022-processus-pre-demarres.md) — processus pré-démarrés à usage unique (B) |
 | D35 | Agenda : périmètre, agent séparé ou « secrétaire », questions entre domaines | 🚪➡️ (organisation des agents) | ✅ [ADR 0023](adr/0023-agenda-agent-separe.md) — agent séparé, `Calendars.Read` sur `kai`, Hamza fait le lien entre domaines |
 | D36 | Vraies données : moteur personnel, puis Gmail et Google Agenda | 🚪➡️ (données personnelles) | ⏳ D36a ✅ [ADR 0024](adr/0024-moteur-personnel-api-anthropic.md) (API, compte personnel) ; D36b et D36c à venir |
-| D37 | Interface graphique « Jarvis » (afficher les mails, l'agenda dans de vraies vues) | 🚪➡️ (contrat d'affichage) | ⏳ Cadrage prêt, à trancher par Hamza |
+| D37 | Interface graphique « Jarvis » (afficher les mails, l'agenda dans de vraies vues) | 🚪➡️ (contrat d'affichage) | ✅ [ADR 0025](adr/0025-interface-hybride.md) — fenêtre native + HTML, vues typées, aucun serveur |
 | D38 | Voix : parler à Kai (transcription) et l'entendre (synthèse vocale) | 🚪↔️ | 🕒 Souhait d'Hamza ; à cadrer après D37 |
 | D39 | Multitâche : plusieurs vues ou demandes en parallèle (« ouvre, ferme, lis-moi… ») | 🚪↔️ | 🕒 Souhait d'Hamza ; à cadrer après D37 |
 
@@ -767,3 +767,4 @@ Recommandation : **A**. Sorties structurées natives (`output_config.format`), l
 
 **Décision Q1 (Hamza, 2026-12-14) : l'hybride**, une fenêtre native qui affiche du HTML (`pywebview`, moteur WebView2 de Windows), Python et la page se parlant directement, **sans serveur réseau**. Comparé à la page web locale (onglet, serveur à protéger) et à l'application classique (Electron : Node et Chromium embarqué ; Tauri : Rust ; Qt : plus rigide). **Spike d'abord** : fenêtre, carte HTML, appel de Python depuis la page, micro (pour D38), sur le poste d'Hamza. Q2 à Q5 : selon la recommandation (le jeton réseau de Q4 devient inutile sans serveur ; la discipline anti-XSS reste). ADR après le spike.
 
+**ADR 0025 (2026-12-14)** : spike concluant ; cadrage complet adopté. Question d'Hamza sur la « mise en prod » : pour un outil personnel, la prod est sa machine ; un accès téléphone ou multi-utilisateurs serait une décision à part (API Kai hébergée).
