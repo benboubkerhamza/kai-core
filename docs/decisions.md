@@ -42,7 +42,7 @@ Légende : 🚪➡️ porte à sens unique (coûteuse à défaire) · 🚪↔️
 | D34 | Latence : supprimer les ~4 s de démarrage de `claude` par appel | 🚪↔️ | ✅ [ADR 0022](adr/0022-processus-pre-demarres.md) — processus pré-démarrés à usage unique (B) |
 | D35 | Agenda : périmètre, agent séparé ou « secrétaire », questions entre domaines | 🚪➡️ (organisation des agents) | ✅ [ADR 0023](adr/0023-agenda-agent-separe.md) — agent séparé, `Calendars.Read` sur `kai`, Hamza fait le lien entre domaines |
 | D36 | Vraies données : moteur personnel, puis Gmail et Google Agenda | 🚪➡️ (données personnelles) | ⏳ D36a ✅ [ADR 0024](adr/0024-moteur-personnel-api-anthropic.md) (API, compte personnel) ; D36b et D36c à venir |
-| D37 | Interface graphique « Jarvis » (afficher les mails, l'agenda dans de vraies vues) | 🚪↔️ | 🕒 Souhait d'Hamza ; à cadrer |
+| D37 | Interface graphique « Jarvis » (afficher les mails, l'agenda dans de vraies vues) | 🚪➡️ (contrat d'affichage) | ⏳ Cadrage prêt, à trancher par Hamza |
 | D38 | Voix : parler à Kai (transcription) et l'entendre (synthèse vocale) | 🚪↔️ | 🕒 Souhait d'Hamza ; à cadrer après D37 |
 | D39 | Multitâche : plusieurs vues ou demandes en parallèle (« ouvre, ferme, lis-moi… ») | 🚪↔️ | 🕒 Souhait d'Hamza ; à cadrer après D37 |
 
@@ -737,4 +737,31 @@ Recommandation : **A**. Sorties structurées natives (`output_config.format`), l
 **D38 — Voix.** Points déjà identifiés (2026-12-11) : la transcription ne décide de rien, le code compare toujours les mots exacts (« oui 47 », à convertir depuis « oui quarante-sept ») ; nouveau risque « qui parle ? » (télé, autre personne) : confirmation physique pour un envoi ; couper le micro pendant que Kai parle (un mail lu à voix haute ne doit pas se confirmer lui-même). Moteurs de transcription et de synthèse : local ou en ligne, à choisir (vie privée, latence, qualité en français).
 
 **D39 — Multitâche.** Plusieurs vues ouvertes, des demandes qui se suivent sans attendre ; à concevoir avec l'interface. Rappel : aujourd'hui, une seule proposition d'action peut attendre une confirmation à la fois (ADR 0015).
+
+### D37 — Cadrage (2026-12-14)
+
+**Q1 — La forme.**
+| Option | Pour | Contre |
+|---|---|---|
+| A. Application web locale (serveur Python sur la machine, page dans le navigateur) | Le plus beau et le plus souple (CSS, animations) ; le micro du navigateur servira la voix (D38) ; le même serveur pourrait un jour servir le téléphone | Un serveur local à sécuriser |
+| B. Application de bureau (fenêtre native) | Une vraie application | Plus lourd à construire ; moins souple visuellement |
+| C. Terminal enrichi (panneaux, couleurs) | Rapide | Pas « Jarvis » |
+
+**Q2 — La technique de la page (si A).**
+| Option | Pour | Contre |
+|---|---|---|
+| A. Sans outillage : HTML + CSS + un peu de JavaScript léger, servis par Python | Rien à installer (pas de Node) ; tout reste en Python côté serveur | Moins confortable si l'interface devient très riche |
+| B. Un framework web (Svelte ou React, avec Vite) | Composants, animations riches | Une chaîne d'outils Node à installer et maintenir |
+
+**Q3 — Le contrat d'affichage (porte à sens unique).** Aujourd'hui `display` est du texte. Pour de vraies vues, une capacité renvoie aussi une **vue typée, construite par le code** (Pydantic) : liste de mails, mail complet, brouillon, semaine d'agenda, créneau. Le navigateur sait dessiner chaque type. Le cerveau ne voit toujours rien (règle 2) ; le terminal garde le texte.
+
+**Q4 — Sécurité (propositions non négociables).**
+1. Le serveur n'écoute que sur la machine (`127.0.0.1`), avec un **jeton de session** aléatoire : un site web ouvert dans le navigateur ne doit pas pouvoir parler à Kai (attaques de type CSRF ou DNS rebinding).
+2. **Jamais le HTML d'un mail tel quel** : on affiche le texte préparé (comme aujourd'hui) ; une politique de sécurité de contenu (CSP) stricte interdit tout script venu d'ailleurs.
+3. **Aucune ressource distante** chargée depuis un mail (une image distante signale à l'expéditeur que le mail a été ouvert).
+4. Les confirmations (« oui 47 ») restent lues par le code ; un bouton est permis pour « oui », mais un envoi exige toujours de recopier le code.
+
+**Q5 — Le périmètre du premier jet.** Une conversation à gauche, un **espace de vues** à droite où Kai ouvre des cartes : liste de mails, mail complet, brouillon (avec « annule »), semaine d'agenda, créneau libre ou occupé. On ferme une vue d'un clic. Une indication de ce que fait Kai pendant qu'il travaille (« l'agent mail lit tes mails… »). La voix (D38) et les commandes « ferme les mails » (D39) viendront ensuite.
+
+**Recommandation : Q1 A, Q2 A, Q3 oui, Q4 tout, Q5 tel quel.**
 
