@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<!-- ADR 0025 : rien ne vient d'ailleurs. Ni script en ligne, ni image (pas de pixel espion),
+     ni connexion réseau. Le contenu non fiable est affiché en texte (textContent). -->
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'none'; connect-src 'none'; font-src 'none'; media-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Kai</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="chat">
+    <header>
+      <h1>Kai</h1>
+      <div id="source" class="muted"></div>
+    </header>
+    <div id="messages" class="messages" aria-live="polite"></div>
+    <form id="composer" class="composer">
+      <input id="input" autocomplete="off" placeholder="Écris à Kai…" maxlength="4000" disabled>
+      <button id="send" type="submit" disabled>Envoyer</button>
+    </form>
+    <div id="status" class="status">● démarrage…</div>
+  </main>
+  <section id="views" class="views"></section>
+  <script src="app.js"></script>
+</body>
+</html>
