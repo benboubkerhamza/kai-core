@@ -765,3 +765,5 @@ Recommandation : **A**. Sorties structurées natives (`output_config.format`), l
 
 **Recommandation : Q1 A, Q2 A, Q3 oui, Q4 tout, Q5 tel quel.**
 
+**Décision Q1 (Hamza, 2026-12-14) : l'hybride**, une fenêtre native qui affiche du HTML (`pywebview`, moteur WebView2 de Windows), Python et la page se parlant directement, **sans serveur réseau**. Comparé à la page web locale (onglet, serveur à protéger) et à l'application classique (Electron : Node et Chromium embarqué ; Tauri : Rust ; Qt : plus rigide). **Spike d'abord** : fenêtre, carte HTML, appel de Python depuis la page, micro (pour D38), sur le poste d'Hamza. Q2 à Q5 : selon la recommandation (le jeton réseau de Q4 devient inutile sans serveur ; la discipline anti-XSS reste). ADR après le spike.
+
